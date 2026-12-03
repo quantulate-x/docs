@@ -1,0 +1,89 @@
+# Quantum Development Platform — Roadmap
+
+> **Status:** Proposed sequence; no milestone is complete merely because it appears here.  
+> **Rule:** Each phase has explicit exit criteria. Do not advance by adding features while correctness contracts remain ambiguous.
+
+## Phase 0 — Direction and semantic baseline
+
+- [x] Define the platform as a modular Quantum Development Platform, not a universal emulator.
+- [x] Record hard constraints around 3,000,000-qubit scale claims, simulation complexity, proof scope, and approximation.
+- [x] Establish proposed component responsibilities and dependency direction.
+- [ ] Review and freeze the minimum `qir` semantic subset.
+- [ ] Add canonical fixtures for gate ordering, indexing, and validation failures.
+
+**Exit criteria:** the IR subset has unambiguous semantics, versioning rules, and executable conformance tests.
+
+## Phase 1 — qshrink MVP (first flagship)
+
+- [ ] Define a stable shrinker API over the IR.
+- [ ] Define a pluggable, deterministic failure-oracle contract.
+- [ ] Implement operation/range deletion with validity-preserving candidate generation.
+- [ ] Record accepted/rejected reductions and oracle outcomes.
+- [ ] Support cancellation, call/time budgets, and best-known-result return.
+- [ ] Report completion state and the exact minimization guarantee.
+- [ ] Add tests where the failure is preserved, removed, or oracle execution is inconclusive.
+
+**Exit criteria:** on deterministic fixtures, the shrinker returns a valid failing circuit and, when it reports completion, a 1-minimal result relative to its enabled reduction operators. It never labels an interrupted run as fully minimized.
+
+## Phase 2 — Testing integration
+
+- [ ] Add property-based circuit generation.
+- [ ] Add adapters for differential tests between independent implementations.
+- [ ] Add regression fixture format for minimized counterexamples.
+- [ ] Preserve seeds, oracle configuration, tool versions, and failure diagnostics.
+
+**Exit criteria:** a deliberately introduced mismatch can be reproduced and reduced into a stable regression fixture.
+
+## Phase 3 — qproof foundation
+
+- [ ] Formalize a deliberately small gate semantics.
+- [ ] Prove a small set of exact identities and inverses.
+- [ ] Define exact equality versus equality up to global phase.
+- [ ] Version rewrite-rule identifiers and preconditions.
+- [ ] Document the trusted computing base and unverified implementation layers.
+
+**Exit criteria:** every rule marked formally verified has a checked theorem matching its documented semantics and preconditions.
+
+## Phase 4 — qopt foundation
+
+- [ ] Generate candidate rewrites using explicit rule metadata.
+- [ ] Prototype e-graph/equality-saturation only where it helps.
+- [ ] Add backend-aware cost estimates and uncertainty reporting.
+- [ ] Reject or visibly label candidates whose proof obligations are missing or failed.
+- [ ] Preserve source-operation provenance.
+
+**Exit criteria:** optimizer output can be checked against the declared equivalence contract; proof status and cost assumptions are inspectable.
+
+## Phase 5 — qsim backend portfolio
+
+- [ ] Maintain a small state-vector backend as a reference for tractable circuits.
+- [ ] Add a stabilizer backend for a declared Clifford subset.
+- [ ] Prototype MPS/tensor-network execution for favorable structures.
+- [ ] Evaluate decision diagrams and other representations experimentally.
+- [ ] Add capability declarations, planner explanations, and hard resource checks.
+- [ ] Differential-test backends on overlapping tractable workloads.
+
+**Exit criteria:** each backend publishes real capabilities and benchmark evidence; the planner rejects unsupported or over-budget plans instead of silently changing semantics.
+
+## Phase 6 — optional acceleration and scale-out
+
+- [ ] Prototype CUDA for a CPU-validated bottleneck.
+- [ ] Measure transfer overhead, temporary buffers, peak VRAM, and numerical behavior.
+- [ ] Add GPU support only for demonstrated useful workload classes.
+- [ ] Evaluate job orchestration and remote workers only after independent local jobs are stable.
+
+**Exit criteria:** GPU/distributed additions have repeatable benchmark wins, explicit failure semantics, and no mandatory dependency imposed on CPU-only users.
+
+## Benchmark reporting
+
+Every scale claim must identify the circuit family, generator/seed, logical width, operation count, structure metrics, backend, exact/approximate mode, precision, host/device budgets, observed peak memory, runtime, and completion status.
+
+Keep separate results for:
+- very large circuit representation and validation;
+- large Clifford simulation;
+- low-entanglement MPS/tensor-network workloads;
+- large-circuit shrinking under a specified oracle;
+- generic state-vector simulation at tractable sizes;
+- optimizer candidate search and proof checking.
+
+A successful result on one family must not be generalized to arbitrary circuits.
