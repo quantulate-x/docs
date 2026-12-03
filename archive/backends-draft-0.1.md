@@ -1,11 +1,11 @@
-> **Historical draft — not normative.** This draft predates the current platform direction and QSim design. It is preserved for reference only. For current requirements, use [QSim design](../specifications/qsim.md), [QIR specification](../specifications/qir.md), and [Platform direction](../vision/platform-direction.md). In particular, this archived draft's language assignments and implementation suggestions are not current commitments.
+> **Historical draft — not normative.** This draft predates the current platform direction and QSim design. It is preserved for reference only. For current requirements, use [QSim design](../specifications/qsim.md), [QCI specification](../specifications/qci.md), and [Platform direction](../vision/platform-direction.md). In particular, this archived draft's language assignments and implementation suggestions are not current commitments.
 
 ---
 
 # Quantulatex Backend Architecture
 
 > **Document status:** Proposed specification, draft 0.1  
-> **Related documents:** [Architecture](../architecture/overview.md), [Circuit IR](../specifications/qir.md)  
+> **Related documents:** [Architecture](../architecture/overview.md), [Circuit IR](../specifications/qci.md)  
 > **Implementation status:** Design contract only; this document does not claim that any backend is implemented or benchmarked.
 
 This document defines how Quantulatex represents, selects, budgets, and executes simulation backends. Backend selection is an explicit, explainable decision based on circuit semantics, structural estimates, requested outputs, and available resources.
