@@ -1,7 +1,7 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
 > **Status:** Initial component specification v0.1  
-> **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QIR](../specifications/qir.md).  
+> **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
 > **Implementation status:** Design target only.
 
 ## 1. Purpose
@@ -14,7 +14,7 @@ QShrink is not a general circuit compressor, a quantum-state compression algorit
 
 A shrink request contains:
 
-- a valid circuit expressed in a supported QIR version;
+- a valid circuit expressed in a supported QCI version;
 - a failure oracle that evaluates a candidate circuit;
 - an explicit set of enabled reduction operators;
 - execution limits (oracle-call budget, wall-time budget, and cancellation);
@@ -38,12 +38,12 @@ The initial reduction families are:
 1. **Operation deletion:** remove individual operations or contiguous ranges.
 2. **Block deletion:** remove structured regions where doing so leaves a valid circuit.
 3. **Unused-qubit removal:** remove qubits that are genuinely unreferenced, then remap remaining indices consistently.
-4. **Subgraph/component removal:** remove independent components only when QIR dependencies and the failure oracle permit it.
+4. **Subgraph/component removal:** remove independent components only when QCI dependencies and the failure oracle permit it.
 5. **Parameter simplification:** move numeric parameters toward a declared set of simpler values (for example, zero or selected special angles), retaining only candidates that reproduce the failure.
-6. **Operand/structure simplification:** simplify controls, targets, or structured constructs only when the resulting candidate remains valid under QIR.
+6. **Operand/structure simplification:** simplify controls, targets, or structured constructs only when the resulting candidate remains valid under QCI.
 7. **Output/condition reduction:** reduce measured outputs or classical conditions only when the failure predicate's meaning is preserved by the oracle.
 
-Each operator must be deterministic under a fixed request configuration, produce valid candidate QIR, and declare its preconditions. The initial MVP may implement only operation/range deletion and safe unused-qubit removal; other operators are added independently.
+Each operator must be deterministic under a fixed request configuration, produce valid candidate QCI, and declare its preconditions. The initial MVP may implement only operation/range deletion and safe unused-qubit removal; other operators are added independently.
 
 ### 3.1 Causal-cone reduction
 
@@ -69,7 +69,7 @@ If the budget expires, cancellation occurs, or the oracle becomes inconclusive b
 
 ## 5. Correctness and identity
 
-- Every candidate must pass QIR validation before the oracle is invoked.
+- Every candidate must pass QCI validation before the oracle is invoked.
 - Only a candidate with oracle outcome FAIL may replace the current best result.
 - The original request and oracle configuration must remain immutable during a run.
 - Candidate identity should use a canonical representation/digest whose version and canonicalization rules are recorded.
@@ -83,7 +83,7 @@ A completed or interrupted result should include:
 
 - original and final circuit identities;
 - original and final qubit and operation counts;
-- QIR version and canonicalization version;
+- QCI version and canonicalization version;
 - oracle identity/version and configuration digest;
 - final oracle observations;
 - reduction operators enabled and algorithm/order;
@@ -107,7 +107,7 @@ Benchmarks must report input/output size, reduction operators, oracle cost and c
 
 The first MVP should contain:
 
-1. QIR parsing/construction and validation integration.
+1. QCI parsing/construction and validation integration.
 2. A pluggable oracle interface with FAIL/PASS/INCONCLUSIVE outcomes.
 3. Operation and contiguous-range deletion.
 4. Safe removal of unreferenced qubits with consistent index remapping.
