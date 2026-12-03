@@ -194,7 +194,7 @@ The planner MUST NOT silently approximate or ignore non-Clifford operations. It 
 
 ### 4.3 Representation and complexity
 
-A conventional pure stabilizer tableau stores \(2n\) generator rows with \(O(n)\) binary data per row, giving \(O(n^2)\) bits of core tableau storage, plus metadata and scratch space. Gate and measurement costs depend on the chosen tableau algorithm and are polynomial in n; the implementation MUST document the actual algorithm and measured complexity.
+A conventional pure stabilizer tableau stores \(2n\) generator rows with \(O(n)\) binary data per row, giving \(O(n^2)\) bits of core tableau storage, plus metadata and scratch space. Gate and measurement costs depend on the chosen tableau algorithm and are polynomial in \(n\); the implementation MUST document the actual algorithm and measured complexity.
 
 Use packed bitsets where practical. The implementation MUST test phase-bit updates, row operations, measurement determinism, and reset carefully; phase bugs can produce plausible but incorrect results.
 
