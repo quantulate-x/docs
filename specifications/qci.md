@@ -3,7 +3,7 @@
 > **Document status:** Proposed specification, draft 0.1  
 > **IR schema version:** `1.0` (proposed)  
 > **Related design:** [`docs/architecture.md`](../architecture/overview.md)   
-> **Implementation status:** Proposed normative contract. The initial Rust implementation in [`quantulatex/qci`](https://github.com/quantulatex/qci) provides a JSON reader/writer, circuit validation, a unitary state-vector reference runner, and a seeded single-trajectory runner for Z measurement and reset. Structured `if`, source spans, circuit metadata, symbolic parameters, and non-reference backends are not yet implemented. This draft remains subject to review.
+> **Implementation status:** Proposed normative contract. The initial Rust implementation in [`quantulatex/qci`](https://github.com/quantulatex/qci) provides a JSON reader/writer, circuit validation, a unitary state-vector reference runner, a seeded single-trajectory runner for Z measurement and reset, backend capability declarations with preflight validation, and a conservative Clifford classifier. Structured `if`, source spans, circuit metadata, symbolic parameters, and non-reference backends are not yet implemented. This draft remains subject to review.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -717,6 +717,8 @@ The IR is designed to support incremental implementation.
 **Exit criteria:** State-vector backend passes analytic measurement/reset tests.
 
 ### IR-2: Stabilizer-compatible subset
+
+**Implementation status:** Backend capability declarations, preflight validation, and an initial conservative Clifford classifier are implemented in the Rust crate. A stabilizer backend and cross-backend conformance tests are not yet implemented.
 
 - Add capability declarations and Clifford gate classification.
 - Ensure canonical controlled-X and CZ semantics are consistent across backends.
