@@ -1,0 +1,28 @@
+# Quantulatex Documentation
+
+This repository is the documentation source of truth for the Quantulatex Quantum Development Platform.
+
+## Documentation
+
+- [Platform direction](vision/platform-direction.md) — product scope, goals, constraints, component responsibilities, and development order.
+- [Architecture overview](architecture/overview.md) — system boundaries and component relationships.
+- [QIR specification](specifications/qir.md) — shared quantum-circuit representation and semantics.
+- [QShrink design](specifications/qshrink.md) — failure-oracle contract, reduction operators, and minimization guarantees.
+- [QSim design](specifications/qsim.md) — simulation backends, planning, resource safety, and diagnostics.
+- [Roadmap](roadmap/roadmap.md) — proposed phases and exit criteria.
+
+## Authority and status
+
+The platform direction defines the overall scope and hard constraints. Component specifications refine it and must not silently contradict it. If a conflict is found, record and resolve it explicitly rather than silently changing semantics.
+
+These documents describe design targets and proposed milestones. A capability or scale objective documented here is not evidence that it has already been implemented, tested, or achieved.
+
+## Repository boundaries
+
+This repository owns platform-wide direction, architecture, specifications, and roadmap. Component repositories own implementation details, build instructions, API references, and component-specific testing documentation.
+
+Cross-component decisions that change contracts or architectural boundaries should be recorded as Architecture Decision Records (ADRs) under [decisions/](decisions/).
+
+## Contributing
+
+Keep normative requirements explicit (for example, MUST/SHOULD/MAY), state implementation status honestly, and update affected cross-component documents when a contract changes. Avoid duplicating component implementation documentation here.
