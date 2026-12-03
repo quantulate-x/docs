@@ -27,3 +27,14 @@ Cross-component decisions that change contracts or architectural boundaries shou
 ## Contributing
 
 Keep normative requirements explicit (for example, MUST/SHOULD/MAY), state implementation status honestly, and update affected cross-component documents when a contract changes. Avoid duplicating component implementation documentation here.
+
+## Mathematical notation
+
+Use standard Markdown with LaTeX math delimiters for mathematical content:
+
+- Inline expressions MUST use `\\(...\\)`, for example, `\\(O(n^2)\\)`.
+- Display equations MUST use `\\[...\\]` on separate lines.
+- Do not leave equations as bare prose or parenthesized pseudo-math (for example, write `\\(2^n\\)`, not `(2^n)`).
+- Define symbols near their first use, use consistent subscripts and operators, and distinguish mathematical variables from literal identifiers using code formatting.
+- Keep units attached to quantities and state assumptions needed to interpret an equation.
+- Archived documents are included in this notation policy, while their historical and non-normative status remains explicit.
