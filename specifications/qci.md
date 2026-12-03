@@ -2,8 +2,8 @@
 
 > **Document status:** Proposed specification, draft 0.1  
 > **IR schema version:** `1.0` (proposed)  
-> **Related design:** [`docs/architecture.md`](../architecture/overview.md)  
-> **Implementation status:** Normative design target; this document does not claim that a parser, serializer, or backend already implements it.
+> **Related design:** [`docs/architecture.md`](../architecture/overview.md)   
+> **Implementation status:** Proposed normative contract. The initial Rust implementation in [`quantulatex/qci`](https://github.com/quantulatex/qci) provides a JSON reader/writer, circuit validation, a unitary state-vector reference runner, and a seeded single-trajectory runner for Z measurement and reset. Structured `if`, source spans, circuit metadata, symbolic parameters, and non-reference backends are not yet implemented. This draft remains subject to review.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
