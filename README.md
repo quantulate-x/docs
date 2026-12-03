@@ -6,7 +6,7 @@ This repository is the documentation source of truth for the Quantulatex Quantum
 
 - [Platform direction](vision/platform-direction.md) — product scope, goals, constraints, component responsibilities, and development order.
 - [Architecture overview](architecture/overview.md) — system boundaries and component relationships.
-- [QIR specification](specifications/qir.md) — shared quantum-circuit representation and semantics.
+- [QCI specification](specifications/qci.md) — shared quantum-circuit representation and semantics.
 - [QShrink design](specifications/qshrink.md) — failure-oracle contract, reduction operators, and minimization guarantees.
 - [QSim design](specifications/qsim.md) — simulation backends, planning, resource safety, and diagnostics.
 - [Roadmap](roadmap/roadmap.md) — proposed phases and exit criteria.
