@@ -10,7 +10,7 @@ Quantulatex is the current development and integration workspace for the Quantum
 
 The proposed component boundaries are:
 
-- `qir`: canonical, versioned circuit semantics;
+- `qci`: canonical, versioned circuit semantics;
 - `qshrink`: failure-preserving circuit reduction;
 - `qproof`: Lean 4 formal semantics and selected rewrite proofs;
 - `qopt`: candidate optimization, e-graphs, and cost models;
@@ -26,7 +26,7 @@ The repository split is a future organizational choice. Until it provides concre
        frontends / generators
                 |
                 v
-               qir
+               qci
           /     |      \
          v      v       v
      qshrink  qopt     qsim
@@ -43,7 +43,7 @@ All components consume the shared IR contract or a documented derived format. Th
 
 ### 3.1 Circuit representation
 
-[The IR specification](../specifications/qir.md) is the source of truth for gate meaning, ordering, qubit/classical-bit indexing, measurement, reset, dynamic control, validation, and serialization requirements.
+[The IR specification](../specifications/qci.md) is the source of truth for gate meaning, ordering, qubit/classical-bit indexing, measurement, reset, dynamic control, validation, and serialization requirements.
 
 Implementations must:
 - reject unsupported required features before execution;
