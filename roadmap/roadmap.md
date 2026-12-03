@@ -6,7 +6,7 @@
 ## Phase 0 — Direction and semantic baseline
 
 - [x] Define the platform as a modular Quantum Development Platform, not a universal emulator.
-- [x] Record hard constraints around 3,000,000-qubit scale claims, simulation complexity, proof scope, and approximation.
+- [x] Record hard constraints around unsupported scale claims, simulation complexity, proof scope, and approximation.
 - [x] Establish proposed component responsibilities and dependency direction.
 - [ ] Review and freeze the minimum `qir` semantic subset.
 - [ ] Add canonical fixtures for gate ordering, indexing, and validation failures.
