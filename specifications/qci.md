@@ -698,6 +698,8 @@ The IR is designed to support incremental implementation.
 
 ### IR-0: Semantic core
 
+**Implementation status:** Implemented in the initial Rust reference crate. The crate has versioned circuit/operation types, validation, canonical JSON fixtures (including invalid fixtures), gate execution, and bit-order/serialization tests. The specification itself remains a draft pending review.
+
 - Define versioned circuit and operation data types.
 - Implement range, arity, uniqueness, and parameter validation.
 - Implement canonical JSON fixtures.
@@ -706,6 +708,8 @@ The IR is designed to support incremental implementation.
 **Exit criteria:** Rust can parse/construct a straight-line circuit, validate it, and execute it with a small state-vector backend.
 
 ### IR-1: Measurements and reset
+
+**Implementation status:** Initial Rust single-trajectory support is implemented: Z-basis collapse, classical-bit overwrite, seeded replay, and reset. Statistical Hadamard measurement tests are included. A shot-batch API and cross-backend RNG compatibility are not yet implemented.
 
 - Add Z-basis measurement, classical writes, seeded trajectory execution, and reset.
 - Test state collapse, reset, and reproducibility.
