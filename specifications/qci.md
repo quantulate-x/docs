@@ -613,7 +613,7 @@ The IR implementation MUST include tests for:
 
 - Measuring \(\lvert 0\rangle\) always returns 0.
 - Measuring \(\lvert 1\rangle\) always returns 1.
-- Measuring H|0> yields 0/1 with equal probabilities within statistical tolerance.
+- Measuring \(H\lvert 0\rangle\) yields outcomes \(0\) and \(1\) with equal probabilities within statistical tolerance.
 - Measurement collapses the measured subsystem and writes the result to the designated classical bit.
 - A later gate acts on the post-measurement state.
 - Reset maps either computational basis state to \(\lvert 0\rangle\).
