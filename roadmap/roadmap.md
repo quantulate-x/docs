@@ -58,6 +58,7 @@
 
 - [ ] Maintain a small state-vector backend as a reference for tractable circuits.
 - [x] Add an initial CPU stabilizer backend for a declared Clifford subset, with randomized differential sampling tests against the state-vector reference (performance optimization remains).
+- [x] Add a synchronous multi-shot API with one-time circuit preflight and deterministic per-shot seed derivation.
 - [ ] Prototype MPS/tensor-network execution for favorable structures.
 - [ ] Evaluate decision diagrams and other representations experimentally.
 - [ ] Add capability declarations, planner explanations, and hard resource checks.
