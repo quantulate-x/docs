@@ -88,3 +88,5 @@ Keep separate results for:
 - optimizer candidate search and proof checking.
 
 A successful result on one family must not be generalized to arbitrary circuits.
+
+- [x] Add aggregated multi-shot classical-register counts and empirical probability lookup (sequential execution; deeper allocation optimization remains).
