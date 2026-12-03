@@ -32,7 +32,7 @@ The platform should help developers work with large quantum circuits even when a
 
 ## 3. Non-goals and hard constraints
 
-- No claim that an arbitrary 3,000,000-qubit state can be stored or simulated on an RTX 4050 (6 GB VRAM), or on any fixed commodity machine.
+- No claim that an arbitrary large quantum state can be stored or simulated on a particular machine. Feasibility depends on circuit structure, representation, algorithm, and available resources.
 - No inference that a circuit is easy merely because its qubit count is small, or hard merely because its qubit count is large.
 - No promise that MPS, tensor networks, stabilizer methods, decision diagrams, or hybrid methods avoid exponential worst cases.
 - No claim that shrinking always produces a globally smallest circuit or that a large input will shrink to a predetermined size.
@@ -190,7 +190,7 @@ For interchange, begin with a versioned semantic schema and human-readable canon
 Report results by workload class, not by a single headline qubit count.
 
 Separate benchmark tracks:
-1. **Circuit representation:** parse, validate, store, traverse, and serialize very wide/sparse circuits (including a 3,000,000-qubit logical width where the format and implementation permit it).
+1. **Circuit representation:** parse, validate, store, traverse, and serialize very wide and sparse circuits where the format and implementation permit them.
 2. **Shrinking:** reduce large failing circuits under a specified oracle; report initial/final qubits and operations, oracle calls, wall time, budget, and achieved minimization status.
 3. **Clifford simulation:** process large circuits that remain within the chosen stabilizer algorithm's practical limits.
 4. **Low-entanglement tensor simulation:** process large circuits only where the measured/estimated bond dimension and contraction intermediates fit the configured budget.
