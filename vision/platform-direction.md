@@ -51,7 +51,7 @@ The intended logical flow is:
 Circuit sources / generators
           |
           v
-         qir  <---------------- shared versioned circuit contract
+         qci  <---------------- shared versioned circuit contract
           |
           +-------------------------------+
           |               |               |
@@ -76,7 +76,7 @@ This is a logical component map, not a requirement to build a distributed servic
 
 ## 5. Component responsibilities
 
-### 5.1 `qir` — canonical quantum circuit representation
+### 5.1 `qci` — canonical quantum circuit representation
 
 The shared semantic contract for frontends, shrinkers, optimizers, verifiers, and simulators.
 
@@ -94,7 +94,7 @@ The existing `docs/ir.md` is the detailed starting specification. The IR describ
 The first flagship component and the first user-facing research deliverable.
 
 Input:
-- a circuit or test case expressed through `qir`;
+- a circuit or test case expressed through `qci`;
 - a caller-supplied failure predicate/oracle;
 - a declared set of permitted reduction operations;
 - execution budget, reproducibility settings, and optional diagnostics.
@@ -226,7 +226,7 @@ The intended component split is:
 
 | Repository | Responsibility |
 |---|---|
-| `qir` | Canonical circuit IR and conformance fixtures |
+| `qci` | Canonical circuit IR and conformance fixtures |
 | `qshrink` | Failure-preserving circuit reduction |
 | `qproof` | Lean 4 semantics and checked rewrite proofs |
 | `qopt` | E-graph/candidate optimization and cost models |
@@ -240,7 +240,7 @@ This is a proposed repository topology, not a statement that a GitHub organizati
 
 The required order is dependency-driven:
 
-1. **Freeze the minimum `qir` semantic core** and conformance fixtures.
+1. **Freeze the minimum `qci` semantic core** and conformance fixtures.
 2. **Build `qshrink` MVP** around a pluggable failure oracle and deterministic reduction trace.
 3. Add property-based generation and differential-testing adapters so the shrinker can reduce real failures.
 4. Establish `qproof` for a small set of precisely scoped rewrite rules.
@@ -268,7 +268,7 @@ If a proposal cannot answer these questions, it remains an experiment rather tha
 
 ## 12. Detailed component specifications
 
-- [QIR](../specifications/qir.md) defines the shared circuit semantics.
+- [QCI](../specifications/qci.md) defines the shared circuit semantics.
 - [QShrink](../specifications/qshrink.md) defines the failure-oracle contract, reduction operators, and minimization guarantee.
 - [QSim](../specifications/qsim.md) defines simulation backends, planning, resource safety, benchmarking, and diagnostics.
 
