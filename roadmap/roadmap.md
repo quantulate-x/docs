@@ -8,7 +8,7 @@
 - [x] Define the platform as a modular Quantum Development Platform, not a universal emulator.
 - [x] Record hard constraints around unsupported scale claims, simulation complexity, proof scope, and approximation.
 - [x] Establish proposed component responsibilities and dependency direction.
-- [ ] Review and freeze the minimum `qir` semantic subset.
+- [ ] Review and freeze the minimum `qci` semantic subset.
 - [ ] Add canonical fixtures for gate ordering, indexing, and validation failures.
 
 **Exit criteria:** the IR subset has unambiguous semantics, versioning rules, and executable conformance tests.
