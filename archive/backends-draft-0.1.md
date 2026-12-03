@@ -91,16 +91,16 @@ These are payload sizes, not safe allocation limits. Kernels may need temporary 
 
 ### 2.2 Resource budgets
 
-The reference development machine described in architecture.md has 16 GB host RAM and an RTX 4050 Laptop GPU with 6 GB VRAM. Initial conservative defaults are:
+The simulator MUST NOT assume a fixed development machine or publish default budgets tied to a particular GPU model, memory capacity, or CPU. Resource budgets MUST be configurable and derived from user policy and runtime availability.
 
-| Resource | Initial simulator budget | Policy |
-|---|---:|---|
-| Host RAM | 6–8 GiB | Leave capacity for OS and other applications |
-| GPU VRAM | 3.5–4 GiB | Leave room for display, driver, context, and other allocations |
+| Resource | Budget policy | Notes |
+|---|---|---|
+| Host memory | Runtime/user configured | Leave capacity for the operating system and other applications |
+| Device memory | Runtime/user configured | Account for display, driver, context, and other allocations where applicable |
 | CPU threads | Detected and configurable | Avoid oversubscription |
 | Tensor intermediates | Within selected host/device budget | Peak intermediate is decisive |
 
-These are configurable starting values, not guaranteed safe limits. The runtime MUST query available memory at execution time and MUST handle allocation failure even after a successful estimate.
+These budgets are policy inputs, not guaranteed safe limits. The runtime MUST query available memory at execution time and MUST handle allocation failure even after a successful estimate.
 
 A user-configured budget MUST be treated as a hard ceiling for Quantulatex-owned allocations. If a backend cannot enforce or reliably account for a memory category, it MUST report that limitation and use a conservative estimate.
 
@@ -156,7 +156,7 @@ Requirements:
 - A GPU allocation or execution failure MUST produce a structured error. Restarting on CPU is allowed only if the runtime can safely reconstruct the pre-execution state or restart the whole circuit from a known initial state.
 - A CPU fallback MUST be reported. It MUST NOT imply that an infeasible CPU state vector has become feasible.
 
-For the reference 6 GB GPU, the initial 3.5–4 GiB Quantulatex budget is a planning ceiling, not a target allocation. The planner MUST account for free VRAM at runtime and may reject a circuit whose raw state vector appears to fit but whose working set does not.
+The planner MUST account for currently available device memory and may reject a circuit whose raw state vector appears to fit but whose full working set does not.
 
 ### 3.4 Precision
 
@@ -470,7 +470,7 @@ Recommended implementation order:
 3. Implement the stabilizer tableau backend and Clifford differential tests.
 4. Add resource estimation and a dry-run planner.
 5. Benchmark CPU kernels and add SIMD/threading where justified.
-6. Prototype GPU state-vector execution and validate the full toolchain on the reference laptop.
+6. Prototype GPU state-vector execution and validate the full toolchain on supported hardware.
 7. Add exact tensor-network contraction for output-focused workloads.
 8. Add MPS with explicit approximation controls and diagnostics.
 9. Evaluate decision diagrams only against representative benchmark evidence.
