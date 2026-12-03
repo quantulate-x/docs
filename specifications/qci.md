@@ -75,9 +75,9 @@ A circuit declares:
 
 At circuit entry, the abstract quantum state is the all-zero pure state:
 
-$
+$$
 |0\rangle^{\otimes n}.
-$
+$$
 
 Classical bits are initialized to zero. This deterministic initialization is a Quantulatex IR rule. A frontend that imports a source language with different initialization semantics MUST insert explicit initialization/reset operations or reject the source program; it MUST NOT silently assume equivalence.
 
@@ -87,9 +87,9 @@ A future extension may add explicit initial states, density matrices, or state p
 
 For a unitary gate $U$, the state changes as:
 
-$
+$$
 |\psi'\rangle = U|\psi\rangle.
-$
+$$
 
 A measurement or reset is non-unitary and cannot be represented as an ordinary gate matrix. Its semantics are defined separately in Section 8.
 
@@ -114,11 +114,11 @@ Qubits are not copied by assigning another integer ID. Aliasing the same logical
 
 For state-vector backends, logical qubit (q_0) is the least-significant bit of the computational-basis index. The amplitude at basis index (i) corresponds to:
 
-$
+$$
 |q_{n-1}\ldots q_1 q_0\rangle,
 \qquad
 i = \sum_{k=0}^{n-1} q_k 2^k.
-$
+$$
 
 This convention is part of the IR-to-backend contract. A backend using another internal layout MUST translate at its boundary and MUST preserve the same externally visible results.
 
@@ -132,9 +132,9 @@ A frontend or optimizer MUST preserve target order when changing gate representa
 
 The IR stores classical bits as individually indexed slots. If a frontend or CLI displays them as an integer/register string, it MUST document the display convention. The canonical numeric interpretation is little-endian:
 
-$
+$$
 v = \sum_{k=0}^{m-1} c_k 2^k.
-$
+$$
 
 Display strings may be shown in most-significant-bit-first order for readability, but that presentation order MUST NOT change the stored bit IDs.
 
@@ -265,18 +265,18 @@ Schema 1.0 measurement is in the computational (Z) basis only. General-basis mea
 
 For a normalized pure state $\lvert\psi\rangle$, measuring qubit $q$ yields an outcome $b \in \{0,1\}$ with:
 
-$
+$$
 p(b)=\langle\psi|P_b^{(q)}|\psi\rangle,
 \qquad
 P_b=|b\rangle\langle b|.
-$
+$$
 
 If $p(b) > 0$, the post-measurement state is:
 
-$
+$$
 |\psi_b\rangle =
 \frac{P_b^{(q)}|\psi\rangle}{\sqrt{p(b)}}.
-$
+$$
 
 The sampled outcome is written to the target classical bit. Measurement is non-destructive: the measured qubit remains part of the circuit and can be used by later operations. This matches the projective Z-measurement model used by common circuit languages, but Quantulatex defines its own IR contract. See the OpenQASM instruction reference for a related language's measurement and reset description: https://openqasm.com/versions/3.0/language/insts.html.
 
@@ -311,13 +311,13 @@ Reset discards the qubit's prior quantum information and prepares that subsystem
 
 For a density operator (ho), reset on subsystem (q) is:
 
-$
+$$
 \mathcal R_q(\rho)
 =
 |0\rangle\langle 0|_q
 \otimes
 \operatorname{Tr}_q(\rho),
-$
+$$
 
 with tensor factors placed back in the original logical-qubit order.
 
