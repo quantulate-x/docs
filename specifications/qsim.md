@@ -228,3 +228,11 @@ Every backend must pass its correctness suite before it can be selected by autom
 - Distributed tensor contraction or distributed state storage as an initial requirement.
 - GPU support as a prerequisite for CPU simulation.
 - Any claim that a fixed number of qubits or a fixed MPS bond dimension guarantees a successful run.
+
+The CPU backend also exposes `run_shots_counts`, which aggregates complete
+classical-register bit strings into `ShotCounts` rather than retaining each
+per-shot result. Counts use the classical register's index order (bit zero
+first); empirical probabilities are available through `ShotCounts::probability`.
+This reduces retained result memory to the number of distinct observed
+classical outcomes, although the current implementation still creates a
+temporary full result for each sequential shot.
