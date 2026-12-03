@@ -73,9 +73,9 @@ A result MUST NOT label floating-point simulation as mathematically exact. Use â
 
 A dense state vector for $n$ qubits contains $2^n$ complex amplitudes:
 
-$
+$$
 M_{\mathrm{state}} = 2^n B_{\mathrm{amp}}.
-$
+$$
 
 where $B_{\mathrm{amp}}$ is 8 bytes for `complex64` and 16 bytes for `complex128`.
 
