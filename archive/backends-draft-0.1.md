@@ -71,13 +71,13 @@ A result MUST NOT label floating-point simulation as mathematically exact. Use â
 
 ### 2.1 State-vector lower bound
 
-A dense state vector for \(n\) qubits contains \(2^n\) complex amplitudes:
+A dense state vector for $n$ qubits contains $2^n$ complex amplitudes:
 
-\[
+$
 M_{\mathrm{state}} = 2^n B_{\mathrm{amp}}.
-\]
+$
 
-where \(B_{\mathrm{amp}}\) is 8 bytes for `complex64` and 16 bytes for `complex128`.
+where $B_{\mathrm{amp}}$ is 8 bytes for `complex64` and 16 bytes for `complex128`.
 
 | Qubits | complex64 | complex128 |
 |---:|---:|---:|
@@ -121,9 +121,9 @@ Memory estimates MUST identify whether they are lower bounds, conservative upper
 
 ### 2.4 Complexity estimates
 
-The planner SHOULD estimate both time and peak memory. For dense state-vector gates, a generic one-qubit gate touches \(O(2^n)\) amplitudes; two-qubit gates also scale as \(O(2^n)\), with a larger constant. Circuit depth and gate count matter after the exponential state-size check.
+The planner SHOULD estimate both time and peak memory. For dense state-vector gates, a generic one-qubit gate touches $O(2^n)$ amplitudes; two-qubit gates also scale as $O(2^n)$, with a larger constant. Circuit depth and gate count matter after the exponential state-size check.
 
-A backend complexity estimate MUST include requested outputs. Materializing all \(2^n\) probabilities or amplitudes may dominate a computation that could otherwise answer a small set of observables.
+A backend complexity estimate MUST include requested outputs. Materializing all $2^n$ probabilities or amplitudes may dominate a computation that could otherwise answer a small set of observables.
 
 ## 3. State-vector backend
 
@@ -176,7 +176,7 @@ The backend MAY provide final state vectors, selected amplitudes, probabilities,
 
 ### 4.1 Purpose
 
-The stabilizer backend represents stabilizer states using a binary tableau rather than \(2^n\) complex amplitudes. It is the preferred exact-model backend for circuits in the supported Clifford subset, where it can scale to substantially more qubits than dense state-vector simulation.
+The stabilizer backend represents stabilizer states using a binary tableau rather than $2^n$ complex amplitudes. It is the preferred exact-model backend for circuits in the supported Clifford subset, where it can scale to substantially more qubits than dense state-vector simulation.
 
 Its favorable complexity does not extend to arbitrary universal circuits.
 
@@ -194,7 +194,7 @@ The planner MUST NOT silently approximate or ignore non-Clifford operations. It 
 
 ### 4.3 Representation and complexity
 
-A conventional pure stabilizer tableau stores \(2n\) generator rows with \(O(n)\) binary data per row, giving \(O(n^2)\) bits of core tableau storage, plus metadata and scratch space. Gate and measurement costs depend on the chosen tableau algorithm and are polynomial in \(n\); the implementation MUST document the actual algorithm and measured complexity.
+A conventional pure stabilizer tableau stores $2n$ generator rows with $O(n)$ binary data per row, giving $O(n^2)$ bits of core tableau storage, plus metadata and scratch space. Gate and measurement costs depend on the chosen tableau algorithm and are polynomial in $n$; the implementation MUST document the actual algorithm and measured complexity.
 
 Use packed bitsets where practical. The implementation MUST test phase-bit updates, row operations, measurement determinism, and reset carefully; phase bugs can produce plausible but incorrect results.
 
@@ -206,7 +206,7 @@ The backend SHOULD support samples and selected Pauli expectation values. It MUS
 
 ### 4.5 Non-Clifford extensions
 
-Methods such as stabilizer decomposition or sum-over-Cliffords MAY be explored later. They are not part of the basic tableau backend. Their cost can grow with non-Clifford resource (for example, \(T\)-count or stabilizer rank), and truncation or sampling must be labeled approximate. Such methods require a separate capability contract and error model.
+Methods such as stabilizer decomposition or sum-over-Cliffords MAY be explored later. They are not part of the basic tableau backend. Their cost can grow with non-Clifford resource (for example, $T$-count or stabilizer rank), and truncation or sampling must be labeled approximate. Such methods require a separate capability contract and error model.
 
 ## 5. Tensor-network backends
 
@@ -241,7 +241,7 @@ Slicing can reduce peak memory by splitting a contraction into independent subpr
 
 ### 5.3 Matrix Product State (MPS)
 
-MPS represents a multi-qubit state as a chain of tensors connected by bond indices. For a typical uniform bond dimension \(\chi\), storage is approximately \(O(n\chi^2)\) for bulk tensors (with boundary and physical dimensions affecting constants). Gate application and re-canonicalization costs depend on \(\chi\), gate locality, and the decomposition algorithm.
+MPS represents a multi-qubit state as a chain of tensors connected by bond indices. For a typical uniform bond dimension $\chi$, storage is approximately $O(n\chi^2)$ for bulk tensors (with boundary and physical dimensions affecting constants). Gate application and re-canonicalization costs depend on $\chi$, gate locality, and the decomposition algorithm.
 
 MPS is attractive when entanglement across the chosen ordering remains limited. It is not a general compression guarantee:
 - Bond dimension can grow rapidly with entanglement.
