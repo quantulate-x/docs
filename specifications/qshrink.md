@@ -97,7 +97,7 @@ The output must distinguish “a smaller failing candidate was found” from “
 
 ## 7. Scale and performance claims
 
-QShrink should be designed to handle large sparse circuits and should benchmark large logical widths and operation counts. A 3,000,000-qubit or tens-of-millions-of-operations input is a scale target for selected representations and reduction workloads, not a promise that every such input can be reduced quickly.
+QShrink should be designed to handle large sparse circuits and should be evaluated across varied logical widths, operation counts, and circuit structures. The documentation does not prescribe a fixed size target or promise that every large input can be reduced quickly.
 
 Performance depends on circuit structure, candidate validity cost, oracle cost, reduction ordering, and failure locality. The project must not promise a fixed reduction ratio or a predetermined tiny output.
 
