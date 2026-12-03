@@ -241,7 +241,7 @@ Slicing can reduce peak memory by splitting a contraction into independent subpr
 
 ### 5.3 Matrix Product State (MPS)
 
-MPS represents a multi-qubit state as a chain of tensors connected by bond indices. For a typical uniform bond dimension \(\chi\), storage is approximately \(O(n\chi^2)\) for bulk tensors (with boundary and physical dimensions affecting constants). Gate application and re-canonicalization costs depend on chi, gate locality, and the decomposition algorithm.
+MPS represents a multi-qubit state as a chain of tensors connected by bond indices. For a typical uniform bond dimension \(\chi\), storage is approximately \(O(n\chi^2)\) for bulk tensors (with boundary and physical dimensions affecting constants). Gate application and re-canonicalization costs depend on \(\chi\), gate locality, and the decomposition algorithm.
 
 MPS is attractive when entanglement across the chosen ordering remains limited. It is not a general compression guarantee:
 - Bond dimension can grow rapidly with entanglement.
