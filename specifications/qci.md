@@ -75,9 +75,9 @@ A circuit declares:
 
 At circuit entry, the abstract quantum state is the all-zero pure state:
 
-\[
+$
 |0\rangle^{\otimes n}.
-\]
+$
 
 Classical bits are initialized to zero. This deterministic initialization is a Quantulatex IR rule. A frontend that imports a source language with different initialization semantics MUST insert explicit initialization/reset operations or reject the source program; it MUST NOT silently assume equivalence.
 
@@ -85,11 +85,11 @@ A future extension may add explicit initial states, density matrices, or state p
 
 ### 3.2 Quantum state and operation meaning
 
-For a unitary gate \(U\), the state changes as:
+For a unitary gate $U$, the state changes as:
 
-\[
+$
 |\psi'\rangle = U|\psi\rangle.
-\]
+$
 
 A measurement or reset is non-unitary and cannot be represented as an ordinary gate matrix. Its semantics are defined separately in Section 8.
 
@@ -114,11 +114,11 @@ Qubits are not copied by assigning another integer ID. Aliasing the same logical
 
 For state-vector backends, logical qubit (q_0) is the least-significant bit of the computational-basis index. The amplitude at basis index (i) corresponds to:
 
-\[
+$
 |q_{n-1}\ldots q_1 q_0\rangle,
 \qquad
 i = \sum_{k=0}^{n-1} q_k 2^k.
-\]
+$
 
 This convention is part of the IR-to-backend contract. A backend using another internal layout MUST translate at its boundary and MUST preserve the same externally visible results.
 
@@ -132,9 +132,9 @@ A frontend or optimizer MUST preserve target order when changing gate representa
 
 The IR stores classical bits as individually indexed slots. If a frontend or CLI displays them as an integer/register string, it MUST document the display convention. The canonical numeric interpretation is little-endian:
 
-\[
+$
 v = \sum_{k=0}^{m-1} c_k 2^k.
-\]
+$
 
 Display strings may be shown in most-significant-bit-first order for readability, but that presentation order MUST NOT change the stored bit IDs.
 
@@ -197,29 +197,29 @@ Control ordering is preserved in serialization but does not change the conjuncti
 
 ### 6.2 Gate matrix convention
 
-A gate kind defines a unitary matrix \(U\) in its documented local basis order. The matrix acts on the ordered target list. For a one-qubit gate, the basis is \(\lvert 0\rangle, \lvert 1\rangle\).
+A gate kind defines a unitary matrix $U$ in its documented local basis order. The matrix acts on the ordered target list. For a one-qubit gate, the basis is $\lvert 0\rangle, \lvert 1\rangle$.
 
-The following definitions are normative. Let \(c = \cos(\theta/2)\) and \(s = \sin(\theta/2)\).
+The following definitions are normative. Let $c = \cos(\theta/2)$ and $s = \sin(\theta/2)$.
 
 | Gate | Matrix |
 |---|---|
-| `I` | \(\begin{bmatrix}1&0\\0&1\end{bmatrix}\) |
-| `X` | \(\begin{bmatrix}0&1\\1&0\end{bmatrix}\) |
-| `Y` | \(\begin{bmatrix}0&-i\\i&0\end{bmatrix}\) |
-| `Z` | \(\begin{bmatrix}1&0\\0&-1\end{bmatrix}\) |
-| `H` | \(\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}\) |
-| `S` | \(\begin{bmatrix}1&0\\0&i\end{bmatrix}\) |
-| `Sdg` | \(\begin{bmatrix}1&0\\0&-i\end{bmatrix}\) |
-| `T` | \(\begin{bmatrix}1&0\\0&e^{i\pi/4}\end{bmatrix}\) |
-| `Tdg` | \(\begin{bmatrix}1&0\\0&e^{-i\pi/4}\end{bmatrix}\) |
-| `RX(θ)` | \(\begin{bmatrix}c&-is\\-is&c\end{bmatrix}\) |
-| `RY(θ)` | \(\begin{bmatrix}c&-s\\s&c\end{bmatrix}\) |
-| `RZ(θ)` | \(\begin{bmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{bmatrix}\) |
+| `I` | $\begin{bmatrix}1&0\\0&1\end{bmatrix}$ |
+| `X` | $\begin{bmatrix}0&1\\1&0\end{bmatrix}$ |
+| `Y` | $\begin{bmatrix}0&-i\\i&0\end{bmatrix}$ |
+| `Z` | $\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ |
+| `H` | $\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ |
+| `S` | $\begin{bmatrix}1&0\\0&i\end{bmatrix}$ |
+| `Sdg` | $\begin{bmatrix}1&0\\0&-i\end{bmatrix}$ |
+| `T` | $\begin{bmatrix}1&0\\0&e^{i\pi/4}\end{bmatrix}$ |
+| `Tdg` | $\begin{bmatrix}1&0\\0&e^{-i\pi/4}\end{bmatrix}$ |
+| `RX(θ)` | $\begin{bmatrix}c&-is\\-is&c\end{bmatrix}$ |
+| `RY(θ)` | $\begin{bmatrix}c&-s\\s&c\end{bmatrix}$ |
+| `RZ(θ)` | $\begin{bmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{bmatrix}$ |
 
-Two-qubit gates use local basis order \(\lvert 00\rangle, \lvert 01\rangle, \lvert 10\rangle, \lvert 11\rangle\), where the first target in the target list is the least-significant local bit:
+Two-qubit gates use local basis order $\lvert 00\rangle, \lvert 01\rangle, \lvert 10\rangle, \lvert 11\rangle$, where the first target in the target list is the least-significant local bit:
 
 - `CX`: target flips if the first target/control condition is satisfied. In the ordinary two-target form, `targets[0]` is control and `targets[1]` is target. For consistency with the general controlled-gate form, new IR producers SHOULD encode CX as one target with one positive control; the two-target legacy form is reserved for frontend lowering and MUST normalize to the canonical controlled representation before optimization.
-- `CZ`: applies a phase of \(-1\) only to \(\lvert 11\rangle\).
+- `CZ`: applies a phase of $-1$ only to $\lvert 11\rangle$.
 - `SWAP`: exchanges the two target qubits.
 
 **Canonical schema 1.0 gate set:** `I, X, Y, Z, H, S, Sdg, T, Tdg, RX, RY, RZ, CZ, SWAP`, plus controlled versions of supported one-qubit gates using the `controls` field. CX is represented as controlled-X. A serialized `CX` alias MAY be accepted by a frontend but MUST normalize to controlled-X.
@@ -263,20 +263,20 @@ Schema 1.0 measurement is in the computational (Z) basis only. General-basis mea
 
 ### 7.2 Born rule and state update
 
-For a normalized pure state \(\lvert\psi\rangle\), measuring qubit \(q\) yields an outcome \(b \in \{0,1\}\) with:
+For a normalized pure state $\lvert\psi\rangle$, measuring qubit $q$ yields an outcome $b \in \{0,1\}$ with:
 
-\[
+$
 p(b)=\langle\psi|P_b^{(q)}|\psi\rangle,
 \qquad
 P_b=|b\rangle\langle b|.
-\]
+$
 
-If \(p(b) > 0\), the post-measurement state is:
+If $p(b) > 0$, the post-measurement state is:
 
-\[
+$
 |\psi_b\rangle =
 \frac{P_b^{(q)}|\psi\rangle}{\sqrt{p(b)}}.
-\]
+$
 
 The sampled outcome is written to the target classical bit. Measurement is non-destructive: the measured qubit remains part of the circuit and can be used by later operations. This matches the projective Z-measurement model used by common circuit languages, but Quantulatex defines its own IR contract. See the OpenQASM instruction reference for a related language's measurement and reset description: https://openqasm.com/versions/3.0/language/insts.html.
 
@@ -307,23 +307,23 @@ A reset operation contains one `qubit` ID and optional diagnostic metadata.
 
 ### 8.2 Semantics
 
-Reset discards the qubit's prior quantum information and prepares that subsystem in \(\lvert 0\rangle\), while leaving the reduced state of the other subsystems unchanged except for correlations removed by discarding the reset subsystem.
+Reset discards the qubit's prior quantum information and prepares that subsystem in $\lvert 0\rangle$, while leaving the reduced state of the other subsystems unchanged except for correlations removed by discarding the reset subsystem.
 
 For a density operator (ho), reset on subsystem (q) is:
 
-\[
+$
 \mathcal R_q(\rho)
 =
 |0\rangle\langle 0|_q
 \otimes
 \operatorname{Tr}_q(\rho),
-\]
+$
 
 with tensor factors placed back in the original logical-qubit order.
 
 A trajectory backend may implement ideal reset by measuring in Z, applying X when the result is 1, and discarding the temporary result. The temporary random result MUST NOT be written to a user classical bit unless a separate measurement operation is present.
 
-Reset is non-unitary. It MUST NOT be treated as a Pauli gate or removed merely because the target appears to be in \(\lvert 0\rangle\) in one sampled trajectory; a valid optimizer needs a proof or a sound state-independent precondition.
+Reset is non-unitary. It MUST NOT be treated as a Pauli gate or removed merely because the target appears to be in $\lvert 0\rangle$ in one sampled trajectory; a valid optimizer needs a proof or a sound state-independent precondition.
 
 ## 9. Dynamic classical control
 
@@ -589,8 +589,8 @@ Possible contracts:
 A pass must not use a weaker equivalence relation than its downstream context permits.
 
 Examples:
-- \(H^2 = I\) is exact unitary equality.
-- Replacing \(U\) by \(e^{i\phi}U\) is only projective equality.
+- $H^2 = I$ is exact unitary equality.
+- Replacing $U$ by $e^{i\phi}U$ is only projective equality.
 - Removing a measurement is generally not valid even if the measured qubit is never used again, because the classical result may be an output.
 - Moving gates across measurement or reset requires an instrument/channel-level argument, not just a unitary identity.
 
@@ -602,21 +602,21 @@ The IR implementation MUST include tests for:
 
 ### 16.1 Indexing and gate semantics
 
-- X on qubit 0 maps \(\lvert 0\ldots0\rangle\) to basis index 1.
-- X on qubit 1 maps \(\lvert 0\ldots0\rangle\) to basis index 2.
+- X on qubit 0 maps $\lvert 0\ldots0\rangle$ to basis index 1.
+- X on qubit 1 maps $\lvert 0\ldots0\rangle$ to basis index 2.
 - H on qubit 0 produces equal probabilities for basis indices 0 and 1.
-- A controlled-X with control q0 and target q1 maps \(\lvert 01\rangle\) to \(\lvert 11\rangle\) under the declared little-endian convention.
+- A controlled-X with control q0 and target q1 maps $\lvert 01\rangle$ to $\lvert 11\rangle$ under the declared little-endian convention.
 - Swapping targets in a non-symmetric gate changes the expected result according to the documented target order.
 - Negative controls activate only when the control qubit is zero.
 
 ### 16.2 Measurement and reset
 
-- Measuring \(\lvert 0\rangle\) always returns 0.
-- Measuring \(\lvert 1\rangle\) always returns 1.
-- Measuring \(H\lvert 0\rangle\) yields outcomes \(0\) and \(1\) with equal probabilities within statistical tolerance.
+- Measuring $\lvert 0\rangle$ always returns 0.
+- Measuring $\lvert 1\rangle$ always returns 1.
+- Measuring $H\lvert 0\rangle$ yields outcomes $0$ and $1$ with equal probabilities within statistical tolerance.
 - Measurement collapses the measured subsystem and writes the result to the designated classical bit.
 - A later gate acts on the post-measurement state.
-- Reset maps either computational basis state to \(\lvert 0\rangle\).
+- Reset maps either computational basis state to $\lvert 0\rangle$.
 - Reset removes prior correlations with the reset subsystem while preserving the correct reduced state of the remaining subsystem.
 
 ### 16.3 Dynamic control
@@ -767,14 +767,14 @@ These features may be added through versioned extensions. They must not be repre
 | Qubit IDs | Zero-based, persistent logical IDs |
 | State-vector bit order | q0 is least-significant bit |
 | Multi-target order | targets[0] is least-significant local bit |
-| Initial state | All qubits in \(\lvert 0\rangle\), classical bits set to 0 |
+| Initial state | All qubits in $\lvert 0\rangle$, classical bits set to 0 |
 | Operation order | Sequential array order |
 | Angles | Finite binary64 radians |
 | Gate controls | Explicit control predicates; target list remains ordered |
 | Measurement | Z-basis, projective, non-destructive |
 | Measurement result | Overwrites one classical bit |
 | RNG | Supplied by execution request/runtime, not stored in circuit |
-| Reset | Discard subsystem and prepare it in \(\lvert 0\rangle\) |
+| Reset | Discard subsystem and prepare it in $\lvert 0\rangle$ |
 | Dynamic control | Structured if, optional feature |
 | Barrier | Scheduling/order constraint, no state effect |
 | Global phase | No standalone operation; equivalence contract explicit |
