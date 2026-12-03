@@ -3,9 +3,11 @@
 > **Status:** Subsystem design baseline v0.2  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md) and [Platform Architecture](../architecture/overview.md).  
 > **Scope:** Backend algorithms, adaptive planning, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
-> **Implementation status:** Requirements and proposals only; no capability is implied until implemented and tested.
+> **Implementation status:** Design baseline with an initial CPU stabilizer backend implemented in `quantulatex/qsim`; remaining backend and planner capabilities are tracked per section.
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
+
+The initial Rust implementation lives in [`quantulatex/qsim`](https://github.com/quantulatex/qsim). It currently provides a CPU stabilizer backend for a declared Clifford subset; this does not imply support for arbitrary circuits or automatic backend selection.
 
 ## 1. Fundamental terminology
 
@@ -39,6 +41,8 @@ For (n) qubits, a dense pure state contains (2^n) complex amplitudes. Raw storag
 ### 2.2 Stabilizer / tableau
 
 **Purpose:** efficient simulation of supported Clifford circuits without allocating a dense amplitude vector.
+
+**Initial implementation status:** The Rust CPU backend stores `n` signed Pauli generators in an `O(n²)`-bit tableau and supports I, X, Y, Z, H, S, Sdg, CZ, SWAP, one-control Pauli operations (including negative controls), Z-basis measurement with collapse, reset, and barriers. Backend capabilities are checked before execution. Unsupported non-Clifford gates, multi-controlled operations, controlled non-Pauli gates, and dynamic classical conditions are rejected rather than silently approximated. Seeded measurement replay is deterministic within the same crate version. A small Clifford sampling fixture is statistically compared with the QCI state-vector reference; broader differential coverage remains outstanding.
 
 Requirements:
 - Specify the supported Clifford gate set and measurement semantics.
