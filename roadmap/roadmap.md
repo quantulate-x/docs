@@ -57,7 +57,7 @@
 ## Phase 5 — qsim backend portfolio
 
 - [ ] Maintain a small state-vector backend as a reference for tractable circuits.
-- [ ] Add a stabilizer backend for a declared Clifford subset.
+- [x] Add an initial CPU stabilizer backend for a declared Clifford subset (broader differential coverage and optimization remain).
 - [ ] Prototype MPS/tensor-network execution for favorable structures.
 - [ ] Evaluate decision diagrams and other representations experimentally.
 - [ ] Add capability declarations, planner explanations, and hard resource checks.
