@@ -5,7 +5,7 @@
 > **Scope:** Backend algorithms, adaptive planning, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
 > **Implementation status:** Requirements and proposals only; no capability is implied until implemented and tested.
 
-QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QIR](../specifications/qir.md). A backend must never reinterpret QIR operations privately.
+QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
 ## 1. Fundamental terminology
 
@@ -26,7 +26,7 @@ Every result must identify the mode, precision, approximation settings, seed pol
 
 Requirements:
 - Support complex64 and complex128 with documented tradeoffs.
-- Implement single-qubit and multi-qubit gate application according to QIR operand ordering.
+- Implement single-qubit and multi-qubit gate application according to QCI operand ordering.
 - Support measurement sampling and state collapse with explicit semantics.
 - Provide deterministic seeded sampling under a documented RNG contract.
 - Fuse compatible gates only when the declared equivalence is preserved and benchmarks justify it.
@@ -55,7 +55,7 @@ The first milestone should cover a well-defined Clifford subset and measurements
 **Purpose:** simulate circuits whose tensor-network contraction structure has manageable intermediate width or bond dimension.
 
 Requirements:
-- Construct a tensor network from QIR while preserving operation order and semantics.
+- Construct a tensor network from QCI while preserving operation order and semantics.
 - Generate candidate contraction paths.
 - Estimate peak intermediate tensor size, arithmetic work, and data movement.
 - Respect host RAM and device VRAM budgets.
@@ -98,7 +98,7 @@ More advanced structural features may be added when they improve measured predic
 
 ### 3.2 Planning process
 
-1. Validate QIR and required features.
+1. Validate QCI and required features.
 2. Check backend capability declarations.
 3. Compute inexpensive structural features.
 4. Eliminate plans that exceed hard resource limits.
@@ -139,7 +139,7 @@ Explicit backend selection must fail clearly when unsupported. Automatic selecti
 
 ### 5.1 Semantic correctness
 
-Every backend must implement the same QIR operation meaning for the features it advertises. For small circuits, test against analytic cases and independent implementations. Backend capability declarations must reflect tested support, not aspirational tables.
+Every backend must implement the same QCI operation meaning for the features it advertises. For small circuits, test against analytic cases and independent implementations. Backend capability declarations must reflect tested support, not aspirational tables.
 
 ### 5.2 Optimizer interaction
 
@@ -189,7 +189,7 @@ Use small correctness benchmarks in CI and larger performance benchmarks manuall
 ## 7. Error model and diagnostics
 
 Errors must be structured and actionable. Initial categories include:
-- parse or QIR validation failure;
+- parse or QCI validation failure;
 - unsupported gate or control-flow feature;
 - backend capability mismatch;
 - no execution plan within configured budgets;
@@ -204,8 +204,8 @@ Diagnostics should include stable error code, message, source operation identifi
 ## 8. Testing strategy
 
 Testing layers:
-1. Unit tests for gate application, tableau updates, tensor indexing, contraction planning, and QIR validation.
-2. Golden tests for frontend parsing and canonical QIR.
+1. Unit tests for gate application, tableau updates, tensor indexing, contraction planning, and QCI validation.
+2. Golden tests for frontend parsing and canonical QCI.
 3. Differential tests across backends on small circuits.
 4. Property-based tests with reproducible seeds and shrinking.
 5. Lean theorem checks for the rewrite rules marked formally verified.
