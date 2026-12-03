@@ -87,7 +87,7 @@ Responsibilities:
 - validation and capability/feature declarations;
 - canonical fixtures and cross-implementation conformance tests.
 
-The existing `docs/ir.md` is the detailed starting specification. The IR describes logical circuit meaning, not a simulator's private tensor layout, GPU buffer format, or distributed execution protocol.
+The existing [QCI specification](../specifications/qci.md) is the detailed starting specification. The IR describes logical circuit meaning, not a simulator's private tensor layout, GPU buffer format, or distributed execution protocol.
 
 ### 5.2 `qshrink` — quantum circuit shrinking
 
