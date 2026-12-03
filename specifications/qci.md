@@ -7,7 +7,7 @@
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
-**Naming and interoperability:** QCI (Quantulatex Circuit Intermediate Representation) is Quantulatex's own language-neutral circuit IR. It is distinct from the QIR specification maintained by the QIR Alliance, which is an LLVM-based representation for quantum-classical programs. QCI does not claim QIR Alliance conformance or drop-in compatibility. Any future interoperability should be implemented through an explicit, separately specified import/export adapter.
+**Naming and scope:** QCI (Quantulatex Circuit Intermediate Representation) is the platform's canonical, language-neutral representation for quantum circuits. It defines shared circuit structure and semantics for frontends, analysis tools, optimizers, and simulation backends. External data exchange, when needed, is handled by explicitly specified adapters.
 
 The words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are used as normative requirements.
 
