@@ -234,4 +234,4 @@ classical-register bit strings into `ShotCounts` rather than retaining each
 per-shot result. Counts use the classical register's index order (bit zero
 first); empirical probabilities are available through `ShotCounts::probability`.
 This reduces retained result memory to the number of distinct observed
-classical outcomes, and the counts path does not construct per-shot `SimulationResult` diagnostics or generator strings. It still executes sequentially and allocates a classical-register bit vector for each shot; parallel execution and scratch-buffer reuse remain future optimizations.
+classical outcomes, and the counts path does not construct per-shot `SimulationResult` diagnostics or generator strings. It executes sequentially while reusing one stabilizer tableau and one classical-register scratch buffer across shots. A bit-vector key is cloned only when a new distinct outcome is first observed; parallel execution remains a future optimization.
