@@ -70,7 +70,7 @@ A plan estimate is not a guarantee. Runtime allocation checks remain mandatory. 
 
 ## 4. Resource and hardware policy
 
-The initial development reference includes a laptop-class machine with an RTX 4050 6 GB GPU and 16 GB system RAM. This is a benchmark target, not a minimum requirement and not evidence that every target workload fits.
+The project does not designate a reference machine or fixed hardware configuration. Resource budgets are configurable and must be evaluated against the resources available at runtime.
 
 - CPU-only operation is mandatory for the initial core.
 - Host RAM and VRAM budgets are configurable and reserve space for the operating system, drivers, and temporary buffers.
@@ -79,7 +79,7 @@ The initial development reference includes a laptop-class machine with an RTX 40
 - Out-of-memory and unsupported-backend errors must be structured and actionable.
 - No automatic exact-to-approximate fallback is permitted without user consent.
 
-A 3,000,000-qubit logical width is a scale objective for selected representations and tasks. It is not a claim of arbitrary full-state simulation at that width.
+The platform should support wide and sparse logical circuits where the selected representation and backend permit them. No fixed qubit-count target is promised; feasibility depends on circuit structure, representation, algorithm, and available resources.
 
 ## 5. Language and interoperability policy
 
