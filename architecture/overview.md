@@ -90,7 +90,7 @@ The platform uses distinct encodings for distinct boundaries:
 - **In-process Rust communication:** MUST pass typed values, references, slices, or owned buffers directly. Components MUST NOT serialize and deserialize merely to cross an internal function, module, or crate boundary.
 - **Rust process-boundary exchange:** MUST use rkyv archives for compatible Rust-to-Rust IPC and remote-worker payloads. Archive format settings and compatibility profiles MUST be explicit; rkyv bytes are not an unrestricted, architecture-independent public wire format.
 - **Cross-language data exchange:** MUST use Cap'n Proto schemas. This is the language-neutral interchange contract when a participant is not Rust. Schema evolution and compatibility tests are required.
-- **Human-readable fixtures and diagnostics:** The optional QCI `json` feature MAY use Serde with JSON for canonical test fixtures, debugging, inspection, and explicit human-facing import/export. It is disabled by default and MUST NOT be enabled in performance-critical consumers unless explicitly required.
+- **Human-readable diagnostics:** QCI does not provide JSON/Serde compatibility. If human-readable diagnostics or fixtures are needed, they belong to external developer tooling and are not a QCI interchange contract.
 
 These choices do not change QCI semantics. Encodings are adapters around the versioned QCI contract, not alternate definitions of a circuit.
 
