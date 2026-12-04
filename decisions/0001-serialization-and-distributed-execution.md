@@ -14,7 +14,7 @@ The QCI semantic model must remain independent of any particular serialization f
 
 ### 1. Rust-to-Rust exchange: rkyv
 
-rkyv is the required archive format for structured data exchanged between Rust components. It is the default for high-throughput Rust-to-Rust boundaries, including compatible Rust remote workers.
+rkyv is the required archive format for structured data exchanged across Rust process boundaries, including compatible Rust remote workers. It is not a mechanism for ordinary function calls or component communication inside one process.
 
 The archive profile must be explicit and versioned. It must pin format-affecting settings such as endianness, alignment, pointer-width assumptions, and rkyv format compatibility. Long-lived contracts should use fixed-width semantic fields rather than platform-sized integers.
 
@@ -30,7 +30,7 @@ Cap'n Proto does not imply zero-copy access across every language runtime or own
 
 ### 3. Human-readable representation: Serde and JSON
 
-Serde with JSON remains supported for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export.
+Serde with JSON remains supported for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. Inside a single process, components MUST pass typed Rust values, references, slices, or owned buffers directly; they MUST NOT serialize and deserialize merely to cross an internal module or function boundary.
 
 Serde/JSON is not the default high-throughput Rust-to-Rust path and is not the cross-language binary interchange format. Existing JSON support remains valid during migration. Documentation and implementation status must clearly distinguish current JSON support from future rkyv and Cap'n Proto support.
 
@@ -52,7 +52,8 @@ RDMA and multi-machine execution are planned architectural targets. This ADR doe
 ## Consequences
 
 - QCI semantics stay stable while multiple encodings are introduced behind adapters.
-- Rust hot paths can avoid repeated JSON parsing and object reconstruction where archived access is suitable.
+- In-process Rust components exchange typed values and references directly, with no serialization step.
+- Rust process boundaries can use validated, versioned rkyv archives instead of repeated JSON parsing and object reconstruction.
 - Cross-language implementations have one explicit schema-based interchange contract.
 - Archive compatibility, validation, and buffer lifetime become correctness and security requirements.
 - Distributed execution requires network, memory-registration, failure, and resource-lifetime engineering; it is not merely a remote function call.
