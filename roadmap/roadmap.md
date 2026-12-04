@@ -35,7 +35,7 @@
 - [x] Persist the oracle identity/configuration, deterministic seed, shot count, threshold, and QCI/QSim/QShrink versions plus immutable source revisions.
 - [x] Persist a minimal runtime/toolchain environment record and structured comparison diagnostics (adapter IDs, mismatch summary, and observed distributions).
 
-**Exit criteria:** <badge color="success">Met for the in-process v1 fixture</badge> a deliberately introduced mismatch is reproduced and reduced into a stable regression fixture. External-process adapters and richer environment/log attachments remain future extensions.
+**Exit criteria:** Met for the in-process v1 fixture: a deliberately introduced mismatch is reproduced and reduced into a stable regression fixture. External-process adapters and richer environment/log attachments remain future extensions.
 
 ## Phase 3 — qproof foundation
 
