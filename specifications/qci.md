@@ -542,9 +542,17 @@ The IR semantics are independent of its wire encoding. A transport must preserve
 - required feature declarations;
 - operation IDs and source provenance when present.
 
+### 14.1 In-process Rust communication
+
+Components running inside the same process MUST exchange QCI values through ordinary typed Rust APIs: owned values, borrowed references, slices, or explicitly owned buffers as appropriate. They MUST NOT serialize and deserialize a circuit merely to cross a module, crate, or function boundary.
+
+This rule applies regardless of whether the serialization format is JSON, rkyv, or Cap'n Proto. Serialization is reserved for a real representation boundary (for example, persistence, IPC, a remote worker, or a language boundary), not used as an internal calling convention. The hot simulation path MUST consume the validated in-memory QCI representation directly and MUST NOT perform implicit serialization.
+
+Serde derives or optional serializer adapters do not themselves imply runtime serialization overhead. The cost is incurred only when an encode/decode operation is actually invoked. Implementations MAY retain Serde support for fixtures and explicit import/export without invoking it in the execution path.
+
 ### 14.2 Rust-to-Rust exchange: rkyv
 
-Rust components MUST use rkyv for structured Rust-to-Rust data exchange, including internal high-throughput boundaries and compatible Rust remote workers. This is the selected archive format, not an optional candidate.
+Rust components MUST use rkyv for structured data exchanged across Rust process boundaries, including compatible Rust remote workers. It is the selected archive format, not an optional candidate. It MUST NOT be used as a substitute for direct typed communication between components in the same process.
 
 The rkyv archive profile MUST be explicit and versioned. It MUST define the supported rkyv format version, endianness, alignment, pointer-width assumptions, and any format-affecting feature settings. Schema evolution MUST be deliberate: incompatible archived-layout changes require a new archive compatibility version and migration or rejection behavior. Rust-native `usize`/`isize` and implicit platform-sized fields SHOULD NOT appear in long-lived or cross-machine archive contracts; use fixed-width semantic fields instead.
 
@@ -788,7 +796,8 @@ These features may be added through versioned extensions. They must not be repre
 | Dynamic control | Structured if, optional feature |
 | Barrier | Scheduling/order constraint, no state effect |
 | Global phase | No standalone operation; equivalence contract explicit |
-| Serialization | rkyv for Rust-to-Rust; Cap'n Proto across languages; Serde/JSON for fixtures and diagnostics |
+| In-process communication | Direct typed Rust values/references; no serialization |
+| Serialization | rkyv across Rust process boundaries; Cap'n Proto across languages; Serde/JSON for fixtures and explicit diagnostics/import-export |
 | Unknown required semantics | Reject; never silently ignore |
 
 **Core rule:** Every frontend, optimizer, and backend must agree on the same operation meaning. A circuit that parses successfully but has ambiguous or unsupported semantics is not executable IR.
