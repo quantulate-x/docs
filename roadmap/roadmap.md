@@ -31,8 +31,9 @@
 
 - [x] Add property-based generation of valid QCI 1.0 circuits in QShrink tests (shared cross-component generators remain future work).
 - [x] Add dev-only differential adapters for QSim's seeded trajectory reference and CPU stabilizer backend; verify mismatch detection and QShrink reduction with a test-only injected fault.
-- [ ] Add regression fixture format for minimized counterexamples.
-- [ ] Preserve seeds, oracle configuration, tool versions, and failure diagnostics.
+- [x] Add a versioned TOML regression fixture format for minimized counterexamples.
+- [x] Persist the oracle identity/configuration, deterministic seed, shot count, threshold, and QCI/QSim/QShrink versions plus immutable source revisions.
+- [ ] Capture runtime/toolchain environment and structured failure diagnostics (including adapter error output).
 
 **Exit criteria:** a deliberately introduced mismatch can be reproduced and reduced into a stable regression fixture.
 
