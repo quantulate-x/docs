@@ -33,9 +33,9 @@
 - [x] Add dev-only differential adapters for QSim's seeded trajectory reference and CPU stabilizer backend; verify mismatch detection and QShrink reduction with a test-only injected fault.
 - [x] Add a versioned TOML regression fixture format for minimized counterexamples.
 - [x] Persist the oracle identity/configuration, deterministic seed, shot count, threshold, and QCI/QSim/QShrink versions plus immutable source revisions.
-- [ ] Capture runtime/toolchain environment and structured failure diagnostics (including adapter error output).
+- [x] Persist a minimal runtime/toolchain environment record and structured comparison diagnostics (adapter IDs, mismatch summary, and observed distributions).
 
-**Exit criteria:** a deliberately introduced mismatch can be reproduced and reduced into a stable regression fixture.
+**Exit criteria:** <badge color="success">Met for the in-process v1 fixture</badge> a deliberately introduced mismatch is reproduced and reduced into a stable regression fixture. External-process adapters and richer environment/log attachments remain future extensions.
 
 ## Phase 3 — qproof foundation
 
