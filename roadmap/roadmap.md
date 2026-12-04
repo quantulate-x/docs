@@ -63,12 +63,24 @@
 - [ ] Prototype MPS/tensor-network execution for favorable structures.
 - [ ] Evaluate decision diagrams and other representations experimentally.
 - [x] Add QSim backend capability declarations and preflight checks.
-- [ ] Add planner explanations and hard resource checks.
+- [ ] Keep QSim execution and capability declarations independent of planner policy.
 - [ ] Differential-test backends on overlapping tractable workloads.
 
-**Exit criteria:** each backend publishes real capabilities and benchmark evidence; the planner rejects unsupported or over-budget plans instead of silently changing semantics.
+**Exit criteria:** each backend publishes tested capabilities and benchmark evidence; QSim rejects unsupported execution requests before allocating execution state. Backend selection is handled by QPlanner.
 
-## Phase 6 — optional acceleration and scale-out
+## Phase 6 — qplanner MVP
+
+- [ ] Add side-effect-free QSim request compatibility checks for each execution mode.
+- [ ] Derive a reusable circuit profile from validated QCI without duplicating IR semantics.
+- [ ] Implement explicit backend selection with no fallback.
+- [ ] Implement deterministic automatic selection for the built-in QSim backends.
+- [ ] Return stable selection reasons and rejected-candidate explanations.
+- [ ] Preserve the caller's execution request without changing its semantics.
+- [ ] Test mode-specific incompatibility, no-compatible-backend, and deterministic selection cases.
+
+**Exit criteria:** QPlanner never selects a backend whose QSim request preflight rejects the request, never changes execution semantics, and explains every automatic choice. Performance ranking and hard resource guarantees remain deferred.
+
+## Phase 7 — optional acceleration and scale-out
 
 - [ ] Prototype CUDA for a CPU-validated bottleneck.
 - [ ] Measure transfer overhead, temporary buffers, peak VRAM, and numerical behavior.
