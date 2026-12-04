@@ -15,7 +15,7 @@ It is not defined as a universal quantum computer emulator, and it does not prom
 - mathematically checked transformation rules;
 - candidate optimization and cost-based planning;
 - multiple simulation algorithms with explicit capability limits;
-- optional GPU acceleration and, much later, distributed execution.
+- optional GPU acceleration and future multi-machine execution over a network.
 
 The platform should help developers work with large quantum circuits even when a complete simulation is impossible. Circuit representation, static analysis, optimization, test-case reduction, and selected observables can remain useful independently of full-state simulation.
 
@@ -38,10 +38,8 @@ The platform should help developers work with large quantum circuits even when a
 - No claim that shrinking always produces a globally smallest circuit or that a large input will shrink to a predetermined size.
 - No claim that a Lean proof of a mathematical rewrite proves the parser, compiler, FFI, CUDA kernel, driver, allocator, or complete application correct.
 - No silent switch from exact-model to approximate execution.
-- No mandatory CUDA, Cap'n Proto, Haskell, Elixir, or distributed runtime in the initial implementation.
+- No mandatory CUDA or distributed runtime in the initial implementation. The selected serialization formats apply when their respective data boundaries are introduced.
 - No use of unverified rewrite rules as though they had formal proof coverage.
-
-A 3-million-qubit target is a **scale objective for selected workloads and platform operations**, not a universal simulation guarantee.
 
 ## 4. System map
 
@@ -172,7 +170,9 @@ A GPU kernel should receive suitable contiguous numerical buffers, not high-leve
 
 ### 5.7 `qorchestrator` — optional job orchestration
 
-A future layer for independent jobs, parameter sweeps, distributed sampling, and remote workers. It is not part of the first milestone. Elixir/BEAM is a candidate only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
+A future layer for independent jobs, parameter sweeps, distributed sampling, and remote workers across multiple networked machines. It is not part of the first milestone. Elixir/BEAM may be considered only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
+
+RDMA is the selected primary data-plane transport for future inter-node bulk data movement. It is a transport choice, not a compute or serialization format: Rust-to-Rust payloads use rkyv, and cross-language payloads use Cap'n Proto. A TCP/IP transport SHOULD remain as a portability and development fallback where RDMA is unavailable. Both paths must expose identical logical execution semantics. Multi-machine execution and RDMA support remain planned, not implemented.
 
 ## 6. Language and dependency policy
 
@@ -181,9 +181,14 @@ Initial default choices:
 - **Lean 4:** formal semantics and proof checking for selected transformations.
 - **CUDA/C++:** only for an optional GPU backend when benchmarks justify it.
 
-Haskell, Elixir, Cap'n Proto, and other technologies remain candidates, not commitments. They may be introduced for a specific demonstrated benefit, with a written boundary and benchmark/prototype. Do not assign a language to a component merely to use the language, and do not create a multi-language FFI boundary before the component contract is stable.
+Serialization decisions:
+- **rkyv:** the required archive format for Rust-to-Rust data exchange. Archive settings, compatibility profile, validation, buffer ownership, and lifetime must be explicit. Do not treat an rkyv archive as a universally portable public wire format.
+- **Cap'n Proto:** the required schema-based interchange format whenever data crosses a language boundary. Schema evolution and cross-language conformance tests are mandatory.
+- **Serde/JSON:** retained for human-readable fixtures, debugging, inspection, and explicit human-facing import/export; not the high-throughput internal path.
 
-For interchange, begin with a versioned semantic schema and human-readable canonical fixtures. Select a binary transport only after measuring encoding/decoding cost, memory behavior, schema evolution, and implementation maturity. Cap'n Proto is one candidate; zero-copy across different runtimes is not assumed. Any FFI must specify ownership, lifetime, buffer length, error propagation, and ABI versioning.
+The QCI semantic contract remains independent of all three encodings. Do not expose private Rust heap layouts through FFI, and do not assume cross-runtime zero-copy behavior.
+
+Any FFI or binary boundary must specify schema/archive version, ABI version where applicable, buffer length, alignment, ownership, lifetime, error propagation, and compatibility behavior.
 
 ## 7. Scale objectives and benchmark classes
 
@@ -249,7 +254,7 @@ The required order is dependency-driven:
 7. Add `qcuda` only after CPU baselines and GPU prototypes demonstrate benefit.
 8. Add `qorchestrator` only when single-machine execution and independent jobs create a demonstrated need.
 
-The first public milestone is a useful, testable quantum circuit shrinker built on a stable IR—not a claim to have completed a 3-million-qubit universal emulator.
+The first public milestone is a useful, testable quantum circuit shrinker built on a stable IR.
 
 ## 11. Decision rule for future proposals
 
