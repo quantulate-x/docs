@@ -1,12 +1,12 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
-> **Status:** Initial component specification v0.1  
+> **Status:** MVP contract draft v0.2; implementation not started  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
 > **Implementation status:** Design target only.
 
 ## 1. Purpose
 
-QShrink reduces a quantum circuit or test case while preserving a caller-defined failure predicate. It is intended for debugging failures in parsers, compilers, optimizers, simulators, resource estimators, and cross-backend comparisons.
+QShrink reduces a QCI circuit while preserving a caller-defined failure predicate. The current MVP targets only the implemented QCI 1.0 straight-line core (`Gate`, `Measure`, `Reset`, and `Barrier`). It is not a general circuit compressor, a quantum-state compression algorithm, or a simulator. It is intended for debugging failures in parsers, compilers, optimizers, simulators, resource estimators, and cross-backend comparisons.
 
 QShrink is not a general circuit compressor, a quantum-state compression algorithm, or a simulator. It does not decide independently what counts as a bug. The caller supplies the failure oracle and the shrinker preserves the oracle's reported failure.
 
@@ -14,12 +14,14 @@ QShrink is not a general circuit compressor, a quantum-state compression algorit
 
 A shrink request contains:
 
-- a valid circuit expressed in a supported QCI version;
-- a failure oracle that evaluates a candidate circuit;
-- an explicit set of enabled reduction operators;
+- a structurally valid QCI 1.0 circuit;
+- a caller-owned failure oracle;
+- an explicit reduction configuration;
 - execution limits (oracle-call budget, wall-time budget, and cancellation);
-- reproducibility settings and optional oracle retry policy;
-- optional context required by the oracle, such as backend versions, seeds, or benchmark configuration.
+- a deterministic candidate-ordering policy;
+- caller-owned oracle context and an optional retry policy.
+
+The oracle owns backend/process setup, seeds, tool versions, and any environment-specific configuration. QShrink records caller-supplied oracle identity/configuration metadata but does not inspect or mutate the oracle's configuration. The initial API is synchronous and sequential; parallel oracle calls are deferred.
 
 The oracle returns one of three outcomes:
 
@@ -33,15 +35,15 @@ The oracle may wrap an external tool or process. QShrink does not require a buil
 
 ## 3. Reduction operators
 
-The initial reduction families are:
+The planned reduction families are:
 
-1. **Operation deletion:** remove individual operations or contiguous ranges.
-2. **Block deletion:** remove structured regions where doing so leaves a valid circuit.
-3. **Unused-qubit removal:** remove qubits that are genuinely unreferenced, then remap remaining indices consistently.
-4. **Subgraph/component removal:** remove independent components only when QCI dependencies and the failure oracle permit it.
-5. **Parameter simplification:** move numeric parameters toward a declared set of simpler values (for example, zero or selected special angles), retaining only candidates that reproduce the failure.
-6. **Operand/structure simplification:** simplify controls, targets, or structured constructs only when the resulting candidate remains valid under QCI.
-7. **Output/condition reduction:** reduce measured outputs or classical conditions only when the failure predicate's meaning is preserved by the oracle.
+1. **Operation deletion:** remove one operation at a time.
+2. **Contiguous range deletion:** remove a contiguous sequence as a search acceleration; it is not a separate atomic operator for the MVP minimality guarantee.
+3. **Unused-qubit removal:** remove one unreferenced qubit and consistently decrement every greater qubit index.
+4. **Parameter simplification:** move numeric parameters toward a declared set of simpler values.
+5. **Operand simplification:** simplify controls only when the resulting candidate remains structurally valid.
+
+Only operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Subgraph/causal-cone reduction, parameter simplification, and broader operand rewrites are deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
 
 Each operator must be deterministic under a fixed request configuration, produce valid candidate QCI, and declare its preconditions. The initial MVP may implement only operation/range deletion and safe unused-qubit removal; other operators are added independently.
 
@@ -57,15 +59,15 @@ The implementation may use delta debugging (including hierarchical chunk reducti
 
 The initial completion guarantee is:
 
-**1-minimal relative to the enabled reduction operators and the supplied oracle.**
+**1-minimal relative to the enabled atomic reduction operators and the supplied oracle.**
 
-When a run reports this guarantee, no single candidate reduction generated by the enabled operators remains accepted as FAIL under the configured oracle policy. This does not imply:
+For the MVP, the atomic neighborhood consists of (a) deleting any one operation and (b) removing any one currently unreferenced qubit. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final single-operation verification pass. Before reporting 1-minimality, QShrink MUST check every atomic candidate from the final circuit. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
 - globally minimum gate count or qubit count;
 - minimum under reduction operators that were disabled or not implemented;
 - minimum under a different oracle, retry policy, or execution environment;
 - a unique result independent of reduction order.
 
-If the budget expires, cancellation occurs, or the oracle becomes inconclusive before completion, return the best known FAIL candidate and report the result as **incomplete**. Never label an interrupted result 1-minimal.
+If the budget expires, cancellation occurs, or the final atomic verification has an unresolved INCONCLUSIVE outcome, return the best known FAIL candidate and report the result as **incomplete**. Never label an interrupted or partially verified result 1-minimal. The initial circuit MUST be evaluated first; if it does not return FAIL, shrinking MUST stop without claiming a preserved failure.
 
 ## 5. Correctness and identity
 
@@ -107,18 +109,57 @@ Benchmarks must report input/output size, reduction operators, oracle cost and c
 
 The first MVP should contain:
 
-1. QCI parsing/construction and validation integration.
-2. A pluggable oracle interface with FAIL/PASS/INCONCLUSIVE outcomes.
-3. Operation and contiguous-range deletion.
-4. Safe removal of unreferenced qubits with consistent index remapping.
-5. Deterministic reduction ordering and trace output.
+1. A synchronous, sequential API over the QCI 1.0 Rust `Circuit` type.
+2. A caller-owned pluggable oracle interface with FAIL/PASS/INCONCLUSIVE outcomes.
+3. Operation deletion and contiguous-range search.
+4. Removal of one unreferenced qubit with consistent index remapping.
+5. Deterministic candidate ordering and optional reduction trace.
 6. Oracle-call/time budgets and cancellation.
-7. Correct incomplete-versus-1-minimal status reporting.
-8. Regression tests for preserved failures, removed failures, invalid candidates, and inconclusive oracle outcomes.
+7. Explicit baseline, incomplete, and 1-minimal result states.
+8. Regression tests for preserved failures, removed failures, invalid candidates, and inconclusive outcomes.
 
 **MVP exit criteria:** for deterministic fixtures, QShrink returns a valid smaller circuit that still reproduces the failure. When it reports completion, every enabled single-step reduction has been checked under the configured oracle policy. Budget-limited runs return the best known failing circuit without overstating minimization.
 
-## 9. Explicitly deferred
+
+## 9. MVP API contract
+
+The public API is synchronous and sequential so that oracle ordering and trace order are explicit. The oracle is caller-owned and is never constructed, configured, or executed by a hidden QSim dependency.
+
+The Rust API should expose the following conceptual contract (names may be refined during implementation without changing the behavior):
+
+```rust
+pub trait FailureOracle {
+    fn evaluate(&mut self, candidate: &Circuit) -> OracleOutcome;
+}
+
+pub enum OracleOutcome {
+    Fail,
+    Pass,
+    Inconclusive { reason: String },
+}
+
+pub fn shrink(
+    request: ShrinkRequest<'_>,
+) -> Result<ShrinkResult, ShrinkError>;
+```
+
+- The request borrows the original circuit, a mutable caller-owned oracle, immutable run configuration, and an optional cancellation flag.
+- The run configuration contains the enabled operators, maximum oracle calls, optional wall-time limit, retry policy, and trace mode.
+- The baseline circuit is evaluated before any reduction. A baseline PASS or INCONCLUSIVE result does not produce a successful shrink result.
+- Oracle calls are sequential in deterministic candidate order. No speculative or parallel calls are made in the MVP.
+- Every candidate is structurally validated before evaluation. Invalid candidates are recorded as rejected without consuming an oracle call.
+- Only FAIL candidates replace the best-known circuit. PASS and unresolved INCONCLUSIVE candidates never do.
+- A result distinguishes baseline failure confirmation, completed 1-minimality, and incomplete termination. It includes a machine-readable termination reason.
+- Cancellation is cooperative and checked between candidate evaluations. An in-flight oracle call is not forcibly interrupted by QShrink; the caller controls any process-level timeout.
+- Oracle configuration and environment metadata are supplied by the caller and recorded as opaque identifiers/digests. QShrink does not serialize oracle objects or require a built-in simulator.
+
+The exact public Rust structs, error variants, digest algorithm, and trace encoding are implementation details to be finalized alongside conformance tests. This specification does not require JSON or Serde.
+
+## 10. QCI compatibility boundary
+
+The MVP accepts only QCI's implemented straight-line core: `Gate`, `Measure`, `Reset`, and `Barrier`. QShrink must preserve the circuit's QCI version and feature declarations while editing its operations and qubit indices. It must not invent support for structured `if`, source spans, symbolic parameters, or other schema-level features absent from the current QCI Rust model. A future QCI extension requires explicit QShrink support and tests before its constructs can be reduced.
+
+## 11. Explicitly deferred
 
 - Automatic inference of the failure predicate.
 - A built-in universal simulator or compiler oracle.
