@@ -71,9 +71,13 @@
 - [ ] Prototype CUDA for a CPU-validated bottleneck.
 - [ ] Measure transfer overhead, temporary buffers, peak VRAM, and numerical behavior.
 - [ ] Add GPU support only for demonstrated useful workload classes.
-- [ ] Evaluate job orchestration and remote workers only after independent local jobs are stable.
+- [ ] Define the multi-machine job, worker, failure, cancellation, and resource-accounting contracts.
+- [ ] Prototype RDMA as the primary inter-node data plane for bulk buffers and remote execution.
+- [ ] Add a semantics-preserving TCP/IP fallback for environments without RDMA support.
+- [ ] Define capability negotiation, memory registration/ownership, completion handling, backpressure, and recovery.
+- [ ] Verify rkyv archive-profile compatibility for Rust workers and Cap'n Proto conformance for cross-language workers.
 
-**Exit criteria:** GPU/distributed additions have repeatable benchmark wins, explicit failure semantics, and no mandatory dependency imposed on CPU-only users.
+**Exit criteria:** GPU/distributed additions have repeatable benchmark wins, explicit failure semantics, and no mandatory dependency imposed on CPU-only users. Distributed execution is not considered complete until RDMA and fallback paths pass cross-node correctness, failure, and resource-lifetime tests.
 
 ## Benchmark reporting
 
