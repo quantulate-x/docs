@@ -23,13 +23,13 @@
 - [x] Report completion state and the exact minimization guarantee.
 - [x] Add tests where the failure is preserved, removed, or oracle execution is inconclusive.
 
-**MVP implementation verified:** QShrink's Rust CI passes formatting, Clippy with warnings denied, and all-target tests (13 unit tests). CI run [#15](https://github.com/quantulate-x/qshrink/actions/runs/47317413379), commit `7c11f7d0a408cb32ae58010a80946f4e6989e4a9`.
+**MVP implementation verified:** QShrink's Rust CI passes formatting, Clippy with warnings denied, and all-target tests (14 test functions, including a property-based generator covering all four QCI core operation variants). CI run [#21](https://github.com/quantulate-x/qshrink/actions/runs/47317909909), commit `cfbb505fe362cbff2c88bd93210c4e28fdfbf12b`.
 
 **Exit criteria:** on deterministic fixtures, the shrinker returns a valid failing circuit and, when it reports completion, a 1-minimal result relative to its enabled reduction operators. It never labels an interrupted run as fully minimized.
 
 ## Phase 2 — Testing integration
 
-- [ ] Add property-based circuit generation.
+- [x] Add property-based generation of valid QCI 1.0 circuits in QShrink tests (shared cross-component generators remain future work).
 - [ ] Add adapters for differential tests between independent implementations.
 - [ ] Add regression fixture format for minimized counterexamples.
 - [ ] Preserve seeds, oracle configuration, tool versions, and failure diagnostics.
