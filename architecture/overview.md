@@ -103,7 +103,7 @@ RDMA is the selected primary data-plane transport for high-throughput inter-node
 
 The distributed design MUST define capability negotiation, buffer registration and ownership, completion handling, backpressure, cancellation, failure recovery, and resource limits. A conventional TCP/IP transport SHOULD remain available as a portability and development fallback when RDMA hardware or fabric support is unavailable; both transports MUST preserve the same logical job and result semantics.
 
-RDMA and multi-machine execution are architectural targets, not implemented capabilities. No RDMA availability, performance gain, or distributed correctness is claimed until measured and tested on supported environments. Begin with canonical fixtures and a stable schema; benchmark binary encodings before selecting one.
+RDMA and multi-machine execution are architectural targets, not implemented capabilities. No RDMA availability, performance gain, or distributed correctness is claimed until measured and tested on supported environments. Maintain canonical fixtures and benchmark the selected encodings on representative workloads to guide implementation and tuning; these benchmarks do not reopen the accepted format choices.
 
 ## 6. Validation strategy
 
