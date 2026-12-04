@@ -7,7 +7,7 @@
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
-The initial Rust implementation lives in [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). It currently provides a CPU stabilizer backend for a declared Clifford subset; this does not imply support for arbitrary circuits or automatic backend selection.
+The initial Rust implementation lives in [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). It provides a small CPU state-vector reference runner for unitary circuits, a seeded single-trajectory runner for Z measurement and reset, and a CPU stabilizer backend for a declared Clifford subset. These implementations do not imply support for arbitrary circuits or automatic backend selection.
 
 ## 1. Fundamental terminology
 
@@ -24,7 +24,7 @@ Every result must identify the mode, precision, approximation settings, seed pol
 
 ### 2.1 State vector
 
-**Purpose:** reference backend and general-purpose exact-model simulation for circuits whose dense state fits the configured memory budget.
+**Purpose:** reference implementation for tractable circuits and correctness comparisons. The current QSim state-vector runner is a small CPU reference, not yet a general-purpose optimized backend.
 
 Requirements:
 - Support complex64 and complex128 with documented tradeoffs.
@@ -36,13 +36,13 @@ Requirements:
 - Estimate full-state and temporary memory before allocation.
 - Report actual peak host/device memory.
 
-For $n$ qubits, a dense pure state contains $2^n$ complex amplitudes. Raw storage is $2^n B_{\mathrm{amp}}$, before temporary buffers, allocator overhead, circuit storage, and other processes. This backend is a correctness reference for tractable circuits, not a universal large-circuit solution.
+The current `run_statevector` runner supports unitary gates and barriers and returns the final state vector. The separate `run_trajectory` runner adds seeded Z-basis measurement, classical-bit writes, and reset. For $n$ qubits, a dense pure state contains $2^n$ complex amplitudes. Raw storage is $2^n B_{\mathrm{amp}}$, before temporary buffers, allocator overhead, circuit storage, and other processes. These are correctness references for tractable circuits, not universal large-circuit solutions.
 
 ### 2.2 Stabilizer / tableau
 
 **Purpose:** efficient simulation of supported Clifford circuits without allocating a dense amplitude vector.
 
-**Initial implementation status:** The Rust CPU backend stores $n$ signed Pauli generators in an $O(n^2)$-bit tableau with X/Z vectors packed into `u64` words and supports I, X, Y, Z, H, S, Sdg, CZ, SWAP, one-control Pauli operations (including negative controls), Z-basis measurement with collapse, reset, and barriers. Backend capabilities are checked before execution. Unsupported non-Clifford gates, multi-controlled operations, controlled non-Pauli gates, and dynamic classical conditions are rejected rather than silently approximated. Seeded measurement replay is deterministic within the same crate version. A reproducibly generated differential suite compares 32 Clifford circuits (2–5 qubits, 24–56 gates each) against the QCI state-vector reference using 768 measurement shots per circuit and a total-variation-distance threshold. A second randomized test checks generator Hermiticity, pairwise commutation, and independence after each generated Clifford operation and measurement collapse. These checks improve internal tableau-invariant coverage; they are not exhaustive verification or a proof of all simulator behavior. The public `run_shots` API validates and preflights a circuit once per batch, then reinitializes one reusable tableau and measurement workspace in place for each independent shot using a deterministic child seed derived from the caller's seed. It returns ordered per-shot results while retaining each shot's diagnostics. The separate `run_shots_counts` API uses the same reusable-state approach but avoids per-shot diagnostic results and returns sequential aggregated counts.
+**Initial implementation status:** The Rust CPU backend stores $n$ signed Pauli generators in an $O(n^2)$-bit tableau with X/Z vectors packed into `u64` words and supports I, X, Y, Z, H, S, Sdg, CZ, SWAP, one-control Pauli operations (including negative controls), Z-basis measurement with collapse, reset, and barriers. Backend capabilities are checked before execution. Unsupported non-Clifford gates, multi-controlled operations, controlled non-Pauli gates, and dynamic classical conditions are rejected rather than silently approximated. Seeded measurement replay is deterministic within the same crate version. A reproducibly generated differential suite compares 32 Clifford circuits (2–5 qubits, 24–56 gates each) against QSim's state-vector reference using 768 measurement shots per circuit and a total-variation-distance threshold. A second randomized test checks generator Hermiticity, pairwise commutation, and independence after each generated Clifford operation and measurement collapse. These checks improve internal tableau-invariant coverage; they are not exhaustive verification or a proof of all simulator behavior. The public `run_shots` API validates and preflights a circuit once per batch, then reinitializes one reusable tableau and measurement workspace in place for each independent shot using a deterministic child seed derived from the caller's seed. It returns ordered per-shot results while retaining each shot's diagnostics. The separate `run_shots_counts` API uses the same reusable-state approach but avoids per-shot diagnostic results and returns sequential aggregated counts.
 
 Requirements:
 - Specify the supported Clifford gate set and measurement semantics.
