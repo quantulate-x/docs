@@ -568,7 +568,7 @@ Cap'n Proto's representation does not by itself guarantee zero-copy access acros
 
 ### 14.4 Human-readable JSON and Serde
 
-Serde with JSON remains supported for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. JSON fixtures MUST carry the same QCI schema version and preserve the same semantics as the binary encodings.
+Serde with JSON remains supported through the optional QCI `json` feature for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. The feature MUST remain disabled by default for core consumers that do not need JSON. JSON fixtures MUST carry the same QCI schema version and preserve the same semantics as the binary encodings.
 
 Serde/JSON MUST NOT be the default high-throughput internal Rust-to-Rust data path or the cross-language binary interchange path. The current QCI Rust implementation uses JSON; adoption of rkyv and Cap'n Proto is planned implementation work and MUST NOT be described as already complete.
 
