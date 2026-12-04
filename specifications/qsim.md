@@ -3,11 +3,11 @@
 > **Status:** Subsystem design baseline v0.2  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md) and [Platform Architecture](../architecture/overview.md).  
 > **Scope:** Backend algorithms, adaptive planning, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
-> **Implementation status:** Design baseline with an initial CPU stabilizer backend implemented in `quantulatex/qsim`; remaining backend and planner capabilities are tracked per section.
+> **Implementation status:** Design baseline with an initial CPU stabilizer backend implemented in `quantulate-x/qsim`; remaining backend and planner capabilities are tracked per section.
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
-The initial Rust implementation lives in [`quantulatex/qsim`](https://github.com/quantulatex/qsim). It currently provides a CPU stabilizer backend for a declared Clifford subset; this does not imply support for arbitrary circuits or automatic backend selection.
+The initial Rust implementation lives in [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). It currently provides a CPU stabilizer backend for a declared Clifford subset; this does not imply support for arbitrary circuits or automatic backend selection.
 
 ## 1. Fundamental terminology
 
