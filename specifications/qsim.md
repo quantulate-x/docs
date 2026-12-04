@@ -1,15 +1,15 @@
-# QSim — Simulation Backend and Planner Design
+# QSim — Simulation Backend and Execution Design
 
 > **Status:** Subsystem design baseline v0.2  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md) and [Platform Architecture](../architecture/overview.md).  
-> **Scope:** Backend algorithms, adaptive planning, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
+> **Scope:** Backend algorithms, execution contracts, capability declarations, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
 > **Implementation status:** Design baseline with CPU state-vector and seeded trajectory reference runners plus an initial CPU stabilizer backend implemented in `quantulate-x/qsim`; remaining backend and planner capabilities are tracked per section.
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
 The initial Rust implementation lives in [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). It provides a small CPU state-vector reference runner for unitary circuits, a seeded single-trajectory runner for Z measurement and reset, and a CPU stabilizer backend for a declared Clifford subset. These implementations do not imply support for arbitrary circuits or automatic backend selection.
 
-The current crate also defines an `ExecutionBackend` boundary with a backend-independent `ExecutionRequest`, `ExecutionMode`, and `ExecutionOutput`. Requests distinguish dense state-vector execution, one seeded trajectory, and multi-shot execution; multi-shot output can retain detailed per-shot results or aggregate classical-register counts. Results preserve these distinct shapes as enum variants rather than flattening them into an ambiguous common record. Both built-in backends expose borrowed, cached `BackendCapabilities` and reusable `validate` preflight. Capability checks cover QCI structure, required features, gate support and arity, control support and count, negative controls, measurement, and reset. The state-vector reference backend supports unitary state-vector and seeded trajectory modes; the stabilizer backend supports single trajectories and both multi-shot output forms. Unsupported backend/mode combinations return a structured error. The built-in `BackendRegistry` provides explicit lookup and dispatch for `StateVector` and `Stabilizer` without heap allocation. It does not implement automatic selection, plugin registration, or priority ordering. This is an execution boundary only: planner-driven automatic selection remains deferred.
+The current crate also defines an `ExecutionBackend` boundary with a backend-independent `ExecutionRequest`, `ExecutionMode`, and `ExecutionOutput`. Requests distinguish dense state-vector execution, one seeded trajectory, and multi-shot execution; multi-shot output can retain detailed per-shot results or aggregate classical-register counts. Results preserve these distinct shapes as enum variants rather than flattening them into an ambiguous common record. Both built-in backends expose borrowed, cached `BackendCapabilities` and reusable `validate` preflight. Capability checks cover QCI structure, required features, gate support and arity, control support and count, negative controls, measurement, and reset. The state-vector reference backend supports unitary state-vector and seeded trajectory modes; the stabilizer backend supports single trajectories and both multi-shot output forms. Unsupported backend/mode combinations return a structured error. The built-in `BackendRegistry` provides explicit lookup and dispatch for `StateVector` and `Stabilizer` without heap allocation. It does not implement automatic selection, plugin registration, or priority ordering. QSim owns execution and capability truth; automatic backend selection belongs to the separate QPlanner component.
 
 ## 1. Fundamental terminology
 
@@ -86,48 +86,13 @@ Hybrid execution may partition a circuit or combine representations, for example
 
 Hybrid execution is a later research track. Do not build a complex dispatcher before standalone backends have reliable correctness tests and benchmarks.
 
-## 3. Adaptive planner
+## 3. Planning boundary
 
-The planner is responsible for selecting among supported backends based on circuit structure, user objectives, and available resources. It must explain its decision and uncertainty; it must not claim universal optimality.
+QSim does not implement automatic or heuristic backend selection. It exposes the execution contract, backend capability declarations, request preflight, and explicit registry lookup/dispatch. A caller may explicitly select a backend and ask QSim to validate and execute the request.
 
-### 3.1 Analysis features
+QPlanner owns circuit profiling, candidate filtering, deterministic automatic selection, explicit-versus-automatic policy, and human/machine-readable plan explanations. The normative planning contract is defined in [QPlanner specification](qplanner.md). QSim MUST NOT depend on QPlanner. QPlanner consumes QSim's public backend and capability interfaces and returns a plan; execution remains a separate call into QSim.
 
-The initial analyzer should compute, where applicable:
-- logical qubit count, operation count, gate histogram, and circuit depth;
-- interaction graph and connected components;
-- Clifford/non-Clifford gate counts and positions;
-- measurement locations and classical dependencies;
-- candidate tensor-network graph metrics and estimated contraction width;
-- dense state-vector memory requirement for each supported precision;
-- backend capability matches and estimated temporary memory;
-- available host/device memory from runtime discovery.
-
-More advanced structural features may be added when they improve measured prediction quality.
-
-### 3.2 Planning process
-
-1. Validate QCI and required features.
-2. Check backend capability declarations.
-3. Compute inexpensive structural features.
-4. Eliminate plans that exceed hard resource limits.
-5. Estimate time, peak memory, data movement, and approximation/error characteristics for remaining plans.
-6. Select a plan under the user's objective (latency, memory, exactness, throughput, or a declared combination).
-7. Explain the selected plan, alternatives rejected, assumptions, and uncertainty.
-8. Re-check allocations at runtime and fail safely if estimates were wrong.
-
-Cost models are estimates calibrated against benchmark data. A planner may return “no supported plan within budget”; it must not invent a viable backend.
-
-### 3.3 User controls
-
-Expose controls equivalent to:
-- backend: `auto`, `state-vector`, `stabilizer`, `tensor-network`, or a named experimental backend;
-- precision: `complex64` or `complex128`, where supported;
-- host-memory and GPU-memory limits;
-- exact-model or explicitly approximate mode, where supported;
-- random seed and sampling configuration;
-- plan explanation and diagnostic verbosity.
-
-Explicit backend selection must fail clearly when unsupported. Automatic selection must not silently change exactness mode. The user must be able to inspect the selected backend and execution configuration.
+QSim capability declarations describe implemented semantics, not performance predictions. QSim may report concrete resource requirements when a backend can establish them, but it does not own cross-backend cost ranking.
 
 ## 4. Execution and memory safety
 
@@ -222,7 +187,7 @@ Testing layers:
 8. Reproducibility tests for seeded sampling under a fixed backend/runtime contract.
 9. Benchmark regression tests on controlled hardware.
 
-Every backend must pass its correctness suite before it can be selected by automatic planning.
+Every backend must pass its correctness suite before QPlanner may select it automatically.
 
 ## 9. Explicitly deferred
 
