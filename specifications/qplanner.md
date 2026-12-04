@@ -23,8 +23,8 @@ A planning request consists of:
 
 1. A QCI Circuit.
 2. The caller's exact QSim ExecutionRequest, including its ExecutionMode and seed.
-3. A backend selection policy: Auto or Explicit(BackendKind).
-4. The set of backend descriptors available in the current execution context. The initial implementation may use QSim's built-in BackendRegistry; future implementations may accept a caller-provided set of QSim-compatible backends.
+3. A backend selection policy: Auto or Explicit(BackendId).
+4. A caller-owned QSim BackendRegistry containing built-in and optionally registered external backends. External backends use validated, stable, namespaced BackendId values.
 
 Planning MUST NOT silently modify the requested mode, shot count, output shape, seed, exactness, or approximation policy.
 
@@ -68,13 +68,13 @@ Candidate filtering has two independent parts:
 
 The distinction is required because a backend may support measurement in trajectory mode while rejecting measurement in dense state-vector mode. A gate-capability list alone is not sufficient to prove that a particular request is executable.
 
-QSim exposes the side-effect-free `ExecutionBackend::validate_request` and `BackendRegistry::validate_request` APIs for request compatibility. They validate QCI structure, backend capabilities, and mode-specific constraints without executing the circuit or allocating simulator state. QPlanner MUST use this API and MUST NOT probe compatibility by executing the circuit.
+QSim exposes side-effect-free `ExecutionBackend::validate_request`, `BackendRegistry::validate_request` for built-ins, and `BackendRegistry::validate_request_by_id` for any registered backend. These validate QCI structure, backend capabilities, and mode-specific constraints without executing the circuit or allocating simulator state. QPlanner MUST use these APIs and MUST NOT probe compatibility by executing the circuit.
 
 ## 5. Selection policies
 
 ### 5.1 Explicit selection
 
-For Explicit(backend), QPlanner checks only the requested backend. If it is unavailable or incompatible, planning fails with a structured explanation.
+For Explicit(backend_id), QPlanner checks only the backend resolved by that stable ID in the caller-provided registry. If it is unavailable or incompatible, planning fails with a structured explanation.
 
 QPlanner MUST NOT silently fall back to another backend. The user asked for a specific backend, not a preference.
 
@@ -91,7 +91,7 @@ The initial built-in policy is intentionally conservative:
 
 This is a correctness-first policy, not a universal ranking. Registry order MUST NOT accidentally become a policy. The preference order above is explicit and covered by tests.
 
-Future backends may extend the policy only with documented, deterministic criteria and tests. User preferences may refine selection, but MUST NOT override hard capability or semantic constraints.
+The initial Auto policy intentionally considers only the built-in StateVector and Stabilizer IDs. Registered external backends are available for explicit selection, but are not automatically ranked or selected. Future backends may extend Auto only with documented, deterministic criteria and tests. User preferences may refine selection, but MUST NOT override hard capability or semantic constraints.
 
 ## 6. Plan explanation and reproducibility
 
@@ -146,10 +146,10 @@ There MUST be no reverse dependency from QSim to QPlanner. QCUDA integrates thro
 
 ## 10. Initial implementation and acceptance criteria
 
-The initial implementation provides the following baseline; additional backend descriptors and richer plan metadata remain future work:
+The initial implementation provides the following baseline; automatic ranking of external backends and richer plan metadata remain future work:
 
 1. A reusable circuit profile derived from validated QCI.
-2. Explicit backend selection with no fallback.
+2. Explicit selection by stable BackendId with no fallback, including caller-registered backends.
 3. Deterministic automatic selection for the built-in QSim backends.
 4. Side-effect-free request compatibility checks through QSim.
 5. A plan object preserving the caller's request unchanged.
