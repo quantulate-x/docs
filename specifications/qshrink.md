@@ -174,6 +174,20 @@ QShrink remains implementation-agnostic and has no runtime dependency on QSim. T
 
 The adapter interface is currently test-local, not a stable public QShrink API. Portable external-process adapters, structured failure diagnostics, and persisted regression fixtures remain future work.
 
+## 9.3 Regression fixture format v1
+
+QShrink's initial regression fixture format is UTF-8 TOML with the root marker `format = "quantulate-x.qshrink-regression"` and integer `format_version = 1`. A fixture contains:
+
+- `tools`: QCI IR version, QCI/QSim/QShrink crate versions, and immutable source revisions;
+- `oracle`: stable adapter identity/version, shot count, seed, comparison threshold, and adapter-specific settings;
+- `original`: the original QCI circuit;
+- `expected_minimal`: the expected reduced QCI circuit;
+- `expected`: completion status and recorded comparison metrics.
+
+Each circuit records its IR version, qubit/classical-bit counts, required/optional feature declarations, and ordered operations. Operation entries use explicit `kind` values (`gate`, `measure`, `reset`, `barrier`) and the corresponding QCI operands. Gate entries record targets, parameters, controls, and optional operation ID. TOML is a fixture/documentation format only; it does not change QCI's in-process model or introduce JSON/Serde support into QCI.
+
+The v1 parser currently lives in QShrink integration tests and is not yet a stable public reader/writer API. Fields for full runtime environment and structured failure diagnostics are not yet standardized. A breaking fixture schema change MUST increment `format_version`.
+
 ## 10. QCI compatibility boundary
 
 The MVP accepts only QCI's implemented straight-line core: `Gate`, `Measure`, `Reset`, and `Barrier`. QShrink must preserve the circuit's QCI version and feature declarations while editing its operations and qubit indices. It must not invent support for structured `if`, source spans, symbolic parameters, or other schema-level features absent from the current QCI Rust model. A future QCI extension requires explicit QShrink support and tests before its constructs can be reduced.
