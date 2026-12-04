@@ -54,20 +54,18 @@ Circuit sources / generators
           +-------------------------------+
           |               |               |
           v               v               v
-       qshrink          qopt             qsim
-   failure reduction  candidate search  simulation backends
-          |               |               |
-          |               v               |
-          |             qproof            |
-          |         checked rewrite       |
-          |           certificates        |
-          +---------------+---------------+
+       qshrink          qopt           qplanner
+   failure reduction  candidate search  plan selection
+          |               |                 |
+          |               v                 v
+          |             qproof             qsim ---- qcuda
+          |         checked rewrite    execution backends
+          |           certificates           |
+          +---------------+------------------+
                           |
-                  results / diagnostics
+                    results / artifacts
                           |
-                 optional qcuda backend
-                          |
-             optional qorchestrator layer
+                 qreport / qorchestrator
 ```
 
 This is a logical component map, not a requirement to build a distributed service graph. Early components should communicate through in-process APIs and versioned files/fixtures where practical. Introduce process boundaries only when isolation, independent release cycles, or measured throughput justify them.
@@ -143,9 +141,9 @@ An e-graph records equivalences under the rules supplied to it; it does not esta
 
 Cost models are estimates, not guarantees. They should account for the selected backend, memory limits, contraction width or other relevant complexity features, data movement, and approximation settings where applicable.
 
-### 5.5 `qsim` — simulation framework
+### 5.5 `qsim` — simulation and execution framework
 
-A collection of backends behind a common capability and result contract, not one algorithm forced onto every circuit.
+A collection of execution backends behind a common capability and result contract, not one algorithm forced onto every circuit.
 
 Planned backend families:
 - **State vector:** reference implementation for small/tractable circuits; exponential dense-state memory.
@@ -154,9 +152,22 @@ Planned backend families:
 - **Decision diagrams and other compressed forms:** experimental until benchmark evidence shows where they help.
 - **Hybrid methods:** later work, only after standalone backends have trustworthy correctness tests and benchmarks.
 
-Every backend must publish supported operations, exact-model or approximate modes, output capabilities, precision, and resource requirements. The planner may reject a workload; it must not silently pretend that a backend supports an operation it cannot execute.
+Every backend must publish supported operations, supported execution modes, exact-model or approximate modes, output capabilities, precision, and resource requirements. QSim owns capability declarations and request preflight; it does not choose a backend automatically. QPlanner may reject a workload; it must not silently pretend that a backend supports an operation it cannot execute.
 
-### 5.6 `qcuda` — optional GPU backend
+### 5.6 `qplanner` — execution planning
+
+QPlanner is the platform's dedicated planning engine. It consumes a validated QCI circuit, the caller's requested execution mode and selection policy, and QSim's available backend descriptors/capabilities.
+
+Responsibilities:
+- derive a reusable circuit profile (width, operation counts, gate families, controls, measurements, resets, required features, and conservative structural classifications);
+- filter backends by declared QCI-operation support and requested execution-mode compatibility;
+- implement explicit backend selection and deterministic automatic selection as distinct policies;
+- return an immutable execution plan with the selected backend, unchanged request semantics, profile, selection rationale, and rejected-candidate reasons;
+- reject requests for which no backend is known to satisfy the declared contract.
+
+QPlanner MUST NOT execute circuits, allocate simulator state, implement gates, mutate QCI, rewrite/optimize circuits, schedule jobs, or silently change exactness or execution mode. The initial selection policy is capability-based and deterministic; it MUST NOT claim to predict runtime or memory accurately. Cost models, hard resource guarantees, approximation selection, and learned policies are deferred. QPlanner depends on QCI and QSim's public execution/capability contract; QSim MUST NOT depend on QPlanner.
+
+### 5.7 `qcuda` — optional GPU backend
 
 A separately testable acceleration layer for selected `qsim` kernels. CUDA is not a prerequisite for the IR, shrinking, proofs, optimization, or CPU simulation.
 
@@ -168,9 +179,9 @@ GPU work begins only after:
 
 A GPU kernel should receive suitable contiguous numerical buffers, not high-level schema objects. Memory ownership and lifetimes at the host/device boundary must be explicit.
 
-### 5.7 `qorchestrator` — optional job orchestration
+### 5.8 `qorchestrator` — optional job orchestration
 
-A future layer for independent jobs, parameter sweeps, distributed sampling, and remote workers across multiple networked machines. It is not part of the first milestone. Elixir/BEAM may be considered only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
+A future layer for independent jobs, parameter sweeps, distributed sampling, and remote workers across multiple networked machines. It consumes execution plans from QPlanner where applicable but owns job lifecycle, scheduling, worker coordination, retries, cancellation, and distributed resource accounting. It MUST NOT duplicate backend selection. It is not part of the first milestone. Elixir/BEAM may be considered only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
 
 RDMA is the selected primary data-plane transport for future inter-node bulk data movement. It is a transport choice, not a compute or serialization format: Rust-to-Rust payloads use rkyv, and cross-language payloads use Cap'n Proto. A TCP/IP transport SHOULD remain as a portability and development fallback where RDMA is unavailable. Both paths must expose identical logical execution semantics. Multi-machine execution and RDMA support remain planned, not implemented.
 
@@ -235,11 +246,18 @@ The intended component split is:
 | `qshrink` | Failure-preserving circuit reduction |
 | `qproof` | Lean 4 semantics and checked rewrite proofs |
 | `qopt` | E-graph/candidate optimization and cost models |
-| `qsim` | CPU simulation framework and backend interfaces |
-| `qcuda` | Optional CUDA kernels/backend |
-| `qorchestrator` | Future job and distributed execution layer |
+| `qsim` | Execution framework, backend implementations, capability declarations, and request preflight |
+| `qplanner` | Circuit profiling, explicit/automatic backend selection, and explainable execution plans |
+| `qcuda` | Optional CUDA backend implementing the QSim execution contract |
+| `qorchestrator` | Job lifecycle, scheduling, workers, and distributed execution |
+| `qx` | User-facing CLI that composes platform components; no duplicate domain engine |
+| `qreport` | Report assembly and LaTeX-based typesetting from result/diagnostic artifacts |
+| `benchmarks` | Reproducible cross-component performance harnesses and result methodology |
+| `docs` | Platform-wide normative specifications, architecture, decisions, and roadmap |
+| `quantulate-x.github.io` | Public project website and static project information |
+| `.github` | Organization-wide GitHub profile and shared community/repository defaults |
 
-This is a proposed repository topology, not a statement that a GitHub organization or these repositories have already been created. The organization name is undecided. Until the split is justified, develop in the existing Quantulate-X repository with clear module boundaries and versioned contracts. Do not split repositories merely for appearance; split when independent ownership, release cadence, dependency direction, or contributor workflow benefits are concrete.
+This table records the current `quantulate-x` organization repositories and their intended responsibilities. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented.
 
 ## 10. Development order
 
@@ -250,9 +268,10 @@ The required order is dependency-driven:
 3. Add property-based generation and differential-testing adapters so the shrinker can reduce real failures.
 4. Establish `qproof` for a small set of precisely scoped rewrite rules.
 5. Build `qopt` candidate search and cost models; connect proof checking before claiming verified rewrites.
-6. Grow `qsim` with the implemented state-vector and seeded trajectory reference runners, then additional backends with independent tests.
-7. Add `qcuda` only after CPU baselines and GPU prototypes demonstrate benefit.
-8. Add `qorchestrator` only when single-machine execution and independent jobs create a demonstrated need.
+6. Grow `qsim` with independently tested backends and a stable execution/capability contract.
+7. Build `qplanner` as a separate deterministic capability-based planner over QCI and QSim.
+8. Add `qcuda` only after CPU baselines and GPU prototypes demonstrate benefit.
+9. Add `qorchestrator` only when single-machine execution and independent jobs create a demonstrated need; consume QPlanner plans rather than duplicating selection.
 
 The first public milestone is a useful, testable quantum circuit shrinker built on a stable IR.
 
@@ -275,6 +294,7 @@ If a proposal cannot answer these questions, it remains an experiment rather tha
 
 - [QCI](../specifications/qci.md) defines the shared circuit semantics.
 - [QShrink](../specifications/qshrink.md) defines the failure-oracle contract, reduction operators, and minimization guarantee.
-- [QSim](../specifications/qsim.md) defines simulation backends, planning, resource safety, benchmarking, and diagnostics.
+- [QSim](../specifications/qsim.md) defines execution backends, capability declarations, request contracts, resource safety, benchmarking, and diagnostics.
+- [QPlanner](../specifications/qplanner.md) defines circuit profiling, backend selection, plan explanations, and selection policy.
 
 These subsystem specifications refine this document; if a conflict is found, the platform direction and its hard constraints take precedence until an explicit design decision updates them.
