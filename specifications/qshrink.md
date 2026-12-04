@@ -1,6 +1,6 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
-> **Status:** MVP contract draft v0.2; implementation not started  
+> **Status:** MVP contract v0.3; initial Rust implementation present, CI verification pending  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
 > **Implementation status:** Design target only.
 
@@ -18,8 +18,9 @@ A shrink request contains:
 - a caller-owned failure oracle;
 - an explicit reduction configuration;
 - execution limits (oracle-call budget, wall-time budget, and cancellation);
-- a deterministic candidate-ordering policy;
-- caller-owned oracle context and an optional retry policy.
+- the implementation's versioned deterministic candidate-ordering algorithm;
+- optional caller-supplied oracle identity/version/configuration metadata;
+- an optional inconclusive retry count.
 
 The oracle owns backend/process setup, seeds, tool versions, and any environment-specific configuration. QShrink records caller-supplied oracle identity/configuration metadata but does not inspect or mutate the oracle's configuration. The initial API is synchronous and sequential; parallel oracle calls are deferred.
 
@@ -144,16 +145,28 @@ pub fn shrink(
 ```
 
 - The request borrows the original circuit, a mutable caller-owned oracle, immutable run configuration, and an optional cancellation flag.
-- The run configuration contains the enabled operators, maximum oracle calls, optional wall-time limit, retry policy, and trace mode.
+- The run configuration contains the enabled operators, maximum oracle calls, optional wall-time limit, inconclusive retry count, trace mode, and optional opaque oracle metadata (ID, version, and configuration fingerprint).
 - The baseline circuit is evaluated before any reduction. A baseline PASS or INCONCLUSIVE result does not produce a successful shrink result.
 - Oracle calls are sequential in deterministic candidate order. No speculative or parallel calls are made in the MVP.
 - Every candidate is structurally validated before evaluation. Invalid candidates are recorded as rejected without consuming an oracle call.
 - Only FAIL candidates replace the best-known circuit. PASS and unresolved INCONCLUSIVE candidates never do.
-- A result distinguishes baseline failure confirmation, completed 1-minimality, and incomplete termination. It includes a machine-readable termination reason.
-- Cancellation is cooperative and checked between candidate evaluations. An in-flight oracle call is not forcibly interrupted by QShrink; the caller controls any process-level timeout.
+- A result distinguishes baseline failure confirmation, completed 1-minimality, and incomplete termination. It includes machine-readable termination, algorithm/fingerprint versions, original/final fingerprints and sizes, oracle-call and candidate-outcome counts, elapsed time, the effective configuration, and the optional trace.
+- Cancellation is cooperative. It is checked before and after each oracle call, but an in-flight call is not forcibly interrupted by QShrink; the caller controls any process-level timeout. The wall-time limit is likewise checked before and after calls.
 - Oracle configuration and environment metadata are supplied by the caller and recorded as opaque identifiers/digests. QShrink does not serialize oracle objects or require a built-in simulator.
 
-The exact public Rust structs, error variants, digest algorithm, and trace encoding are implementation details to be finalized alongside conformance tests. This specification does not require JSON or Serde.
+The initial Rust implementation exposes the conceptual contract above. Its algorithm version and fingerprint version are returned with the result. Fingerprint version 1 uses SHA-256 over the QCI fields in stored order, including version, qubit/classical-bit counts, feature declarations, ordered operations, operands, parameters (binary64 bit patterns), controls, and operation IDs. This digest identifies a concrete circuit representation; it is not a semantic-equivalence proof and is not a wire format. The trace stores candidate fingerprints, reduction kind, oracle outcome, and acceptance. This specification does not require JSON or Serde.
+
+
+### 9.1 Deterministic algorithm version 1
+
+The initial implementation reports `algorithm_version = 1` and uses this fixed order:
+
+1. Evaluate the original circuit.
+2. Perform contiguous-range deletion. Start with granularity 2; divide the current operation sequence into contiguous chunks of size `ceil(operation_count / granularity)`; test chunks from left to right. After an accepted deletion, reduce granularity by one (minimum 2) and restart. If no chunk is accepted, double granularity up to the operation count. Stop when every single-operation chunk has been tried without an accepted reduction.
+3. Verify the atomic neighborhood to a fixed point. Try deleting one operation at a time in increasing current index order. On the first FAIL, accept it and restart this step. Once no operation deletion is accepted, try removing one currently unreferenced qubit at a time in increasing qubit-ID order. On the first FAIL, accept it and restart from operation deletion. Repeat until neither atomic family changes the circuit.
+4. If any atomic candidate remains INCONCLUSIVE after retries, return INCOMPLETE. Otherwise return ONE-MINIMAL.
+
+An empty QCI barrier operand list refers to all declared qubits, so a circuit containing such a barrier has no unused qubit candidates until the barrier itself is removed by the oracle-preserving operation-deletion search.
 
 ## 10. QCI compatibility boundary
 
