@@ -5,6 +5,7 @@ Use this directory for decisions that change or clarify cross-component contract
 ## Accepted decisions
 
 - [ADR 0001: Serialization and Distributed Execution](0001-serialization-and-distributed-execution.md) — rkyv for Rust-to-Rust exchange, Cap'n Proto for cross-language interchange, and RDMA for future multi-machine data transfer.
+- [ADR 0002: Separate Execution Planning from QSim](0002-planner-separation.md) — QSim owns backend execution and capabilities; QPlanner owns deterministic backend selection and plan explanations.
 
 ## When to write an ADR
 
