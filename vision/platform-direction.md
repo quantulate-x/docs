@@ -184,7 +184,7 @@ Initial default choices:
 Serialization decisions:
 - **rkyv:** the required archive format for Rust-to-Rust data exchange. Archive settings, compatibility profile, validation, buffer ownership, and lifetime must be explicit. Do not treat an rkyv archive as a universally portable public wire format.
 - **Cap'n Proto:** the required schema-based interchange format whenever data crosses a language boundary. Schema evolution and cross-language conformance tests are mandatory.
-- **Serde/JSON:** retained for human-readable fixtures, debugging, inspection, and explicit human-facing import/export; not the high-throughput internal path.
+- **JSON/Serde:** not provided as a QCI compatibility layer. Human-readable diagnostics and fixtures, if needed, are external tooling concerns.
 
 The QCI semantic contract remains independent of all three encodings. Do not expose private Rust heap layouts through FFI, and do not assume cross-runtime zero-copy behavior.
 
@@ -250,7 +250,7 @@ The required order is dependency-driven:
 3. Add property-based generation and differential-testing adapters so the shrinker can reduce real failures.
 4. Establish `qproof` for a small set of precisely scoped rewrite rules.
 5. Build `qopt` candidate search and cost models; connect proof checking before claiming verified rewrites.
-6. Grow `qsim` with a reference state-vector backend and then additional backends with independent tests.
+6. Grow `qsim` with the implemented state-vector and seeded trajectory reference runners, then additional backends with independent tests.
 7. Add `qcuda` only after CPU baselines and GPU prototypes demonstrate benefit.
 8. Add `qorchestrator` only when single-machine execution and independent jobs create a demonstrated need.
 
