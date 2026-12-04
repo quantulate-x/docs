@@ -10,6 +10,7 @@ This repository is the documentation source of truth for the Quantulatex Quantum
 - [QShrink design](specifications/qshrink.md) — failure-oracle contract, reduction operators, and minimization guarantees.
 - [QSim design](specifications/qsim.md) — simulation backends, planning, resource safety, and diagnostics.
 - [Roadmap](roadmap/roadmap.md) — proposed phases and exit criteria.
+- [ADR 0001](decisions/0001-serialization-and-distributed-execution.md) — accepted rkyv, Cap'n Proto, and RDMA architecture decisions.
 - [Archived backend draft](archive/backends-draft-0.1.md) — historical draft retained for reference; not normative.
 
 ## Authority and status
