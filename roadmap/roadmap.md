@@ -75,7 +75,9 @@
 - [ ] Prototype RDMA as the primary inter-node data plane for bulk buffers and remote execution.
 - [ ] Add a semantics-preserving TCP/IP fallback for environments without RDMA support.
 - [ ] Define capability negotiation, memory registration/ownership, completion handling, backpressure, and recovery.
-- [ ] Verify rkyv archive-profile compatibility for Rust workers and Cap'n Proto conformance for cross-language workers.
+- [x] Define and implement QCI rkyv archive profile v1 for compatible Rust process boundaries, with structural validation and semantic round-trip tests.
+- [ ] Verify cross-process and cross-architecture rkyv compatibility for Rust workers.
+- [ ] Define the Cap'n Proto schema and conformance tests for cross-language workers.
 
 **Exit criteria:** GPU/distributed additions have repeatable benchmark wins, explicit failure semantics, and no mandatory dependency imposed on CPU-only users. Distributed execution is not considered complete until RDMA and fallback paths pass cross-node correctness, failure, and resource-lifetime tests.
 
