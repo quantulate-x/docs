@@ -1,6 +1,6 @@
-# Quantulatex Documentation
+# Quantulate-X Documentation
 
-This repository is the documentation source of truth for the Quantulatex Quantum Development Platform.
+This repository is the documentation source of truth for the Quantulate-X Quantum Development Platform.
 
 ## Documentation
 
