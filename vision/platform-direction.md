@@ -147,7 +147,7 @@ Planned backend families:
 - **Decision diagrams and other compressed forms:** experimental until benchmark evidence shows where they help.
 - **Hybrid methods:** later work, only after standalone backends have trustworthy correctness tests and benchmarks.
 
-Every backend must publish supported operations, supported execution modes, exact-model or approximate modes, output capabilities, precision, and resource requirements. QSim owns capability declarations and request preflight; it does not choose a backend automatically. QPlanner may reject a workload; it must not silently pretend that a backend supports an operation it cannot execute.
+Every backend must publish supported operations, supported execution modes, exact-model or approximate modes, output capabilities, precision, and resource requirements. QSim owns capability declarations and request preflight. Its registry supports stable namespaced backend IDs and externally registered implementations behind the same execution contract; it does not choose a backend automatically. QPlanner may reject a workload; it must not silently pretend that a backend supports an operation it cannot execute.
 
 ### 5.6 `qplanner` — execution planning
 
@@ -157,10 +157,10 @@ Responsibilities:
 - derive a reusable circuit profile (width, operation counts, gate families, controls, measurements, resets, required features, and conservative structural classifications);
 - filter backends by declared QCI-operation support and requested execution-mode compatibility;
 - implement explicit backend selection and deterministic automatic selection as distinct policies;
-- return an immutable execution plan with the selected backend, unchanged request semantics, profile, selection rationale, and rejected-candidate reasons;
+- return an execution plan with a stable backend ID, unchanged request semantics, profile, selection rationale, and rejected-candidate reasons;
 - reject requests for which no backend is known to satisfy the declared contract.
 
-QPlanner MUST NOT execute circuits, allocate simulator state, implement gates, mutate QCI, rewrite/optimize circuits, schedule jobs, or silently change exactness or execution mode. The initial selection policy is capability-based and deterministic; it MUST NOT claim to predict runtime or memory accurately. Cost models, hard resource guarantees, approximation selection, and learned policies are deferred. QPlanner depends on QCI and QSim's public execution/capability contract; QSim MUST NOT depend on QPlanner.
+QPlanner MUST NOT execute circuits, allocate simulator state, implement gates, mutate QCI, rewrite/optimize circuits, schedule jobs, or silently change exactness or execution mode. The initial selection policy is capability-based and deterministic. External backends may be selected explicitly through a caller-owned QSim registry; the initial automatic policy considers only built-in CPU backends. QPlanner MUST NOT claim to predict runtime or memory accurately. Cost models, hard resource guarantees, approximation selection, and learned policies are deferred. QPlanner depends on QCI and QSim's public execution/capability contract; QSim MUST NOT depend on QPlanner.
 
 ### 5.7 `qcuda` — optional GPU backend
 
