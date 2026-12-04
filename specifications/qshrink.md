@@ -30,7 +30,7 @@ The oracle returns one of three outcomes:
 - **PASS:** the target failure is not reproduced.
 - **INCONCLUSIVE:** the oracle could not reliably determine whether the failure was reproduced (timeout, infrastructure error, nondeterministic result outside policy, etc.).
 
-An inconclusive candidate must never be treated as a preserved failure. The oracle contract must state whether it is deterministic. For nondeterministic or timing-sensitive failures, the request must define repetition and acceptance policy; QShrink must record the policy and all observations.
+An inconclusive candidate must never be treated as a preserved failure. The oracle contract must state whether it is deterministic. For nondeterministic or timing-sensitive failures, the request must define repetition and acceptance policy. QShrink v0.3 records the configured retry count and the final per-candidate verdict; a complete per-attempt observation transcript is deferred.
 
 The oracle may wrap an external tool or process. QShrink does not require a built-in simulator.
 
@@ -88,7 +88,7 @@ A completed or interrupted result should include:
 - original and final qubit and operation counts;
 - QCI version and canonicalization version;
 - oracle identity/version and configuration digest;
-- final oracle observations;
+- baseline and final oracle outcomes, plus the configured retry count;
 - reduction operators enabled and algorithm/order;
 - accepted/rejected/inconclusive candidate counts;
 - elapsed time and oracle-call count;
