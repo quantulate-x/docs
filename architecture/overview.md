@@ -1,12 +1,12 @@
-# Quantulatex — Platform Architecture
+# Quantulate-X — Platform Architecture
 
 > **Status:** Architecture baseline v0.2  
-> **Authority:** The product scope and component boundaries are defined in [Platform Direction](../vision/platform-direction.md). This document describes the architecture of the current Quantulatex workspace within that platform.  
+> **Authority:** The product scope and component boundaries are defined in [Platform Direction](../vision/platform-direction.md). This document describes the architecture of the current Quantulate-X workspace within that platform.  
 > **Implementation status:** Design target only; listed capabilities are not claims of implementation.
 
 ## 1. Role of this repository
 
-Quantulatex is the current development and integration workspace for the Quantum Development Platform direction. It is not a promise that one executable will simulate arbitrary quantum circuits. The platform is intended to become a set of independently useful components with explicit contracts.
+Quantulate-X is the current development and integration workspace for the Quantum Development Platform direction. It is not a promise that one executable will simulate arbitrary quantum circuits. The platform is intended to become a set of independently useful components with explicit contracts.
 
 The proposed component boundaries are:
 
