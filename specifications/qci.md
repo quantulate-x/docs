@@ -3,7 +3,7 @@
 > **Document status:** Proposed specification, draft 0.1  
 > **IR schema version:** `1.0` (proposed)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** Proposed normative contract. The initial Rust implementation in [`quantulatex/qci`](https://github.com/quantulatex/qci) provides a JSON reader/writer, circuit validation, a unitary state-vector reference runner, a seeded single-trajectory runner for Z measurement and reset, backend capability declarations with preflight validation, and a conservative Clifford classifier. The separate QSim crate now provides an initial CPU stabilizer backend for a declared Clifford subset. Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. This draft remains subject to review.
+> **Implementation status:** Proposed normative contract. The initial Rust implementation in [`quantulatex/qci`](https://github.com/quantulatex/qci) currently provides a Serde-based JSON reader/writer, circuit validation, a unitary state-vector reference runner, a seeded single-trajectory runner for Z measurement and reset, backend capability declarations with preflight validation, and a conservative Clifford classifier. The separate QSim crate now provides an initial CPU stabilizer backend for a declared Clifford subset. Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. This draft remains subject to review.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -542,19 +542,29 @@ The IR semantics are independent of its wire encoding. A transport must preserve
 - required feature declarations;
 - operation IDs and source provenance when present.
 
-### 14.2 Initial transport recommendation
+### 14.2 Rust-to-Rust exchange: rkyv
 
-Use a human-readable JSON representation for early fixtures, debugging, and test vectors. Keep the schema explicit and versioned. Do not assume JSON is the final high-throughput interchange format.
+Rust components MUST use rkyv for structured Rust-to-Rust data exchange, including internal high-throughput boundaries and compatible Rust remote workers. This is the selected archive format, not an optional candidate.
 
-Before choosing FlatBuffers, Protocol Buffers, Cap'n Proto, or a custom binary encoding, benchmark:
-- parse/encode throughput;
-- memory overhead;
-- zero-copy feasibility;
-- schema evolution;
-- availability and maturity of implementations in Rust and Haskell;
-- integration complexity for Lean and Elixir.
+The rkyv archive profile MUST be explicit and versioned. It MUST define the supported rkyv format version, endianness, alignment, pointer-width assumptions, and any format-affecting feature settings. Schema evolution MUST be deliberate: incompatible archived-layout changes require a new archive compatibility version and migration or rejection behavior. Rust-native `usize`/`isize` and implicit platform-sized fields SHOULD NOT appear in long-lived or cross-machine archive contracts; use fixed-width semantic fields instead.
 
-### 14.3 FFI boundary
+An archive buffer MUST remain alive and immovable for the full lifetime of references into it. Ownership transfer, mutability, alignment, and buffer length MUST be explicit. Data received from an untrusted or remote source MUST pass archive validation before safe access; unchecked access MUST NOT be used for untrusted data. A valid rkyv archive is not automatically portable across arbitrary architectures or compiler/library versions. If endpoints cannot negotiate a compatible archive profile, use the language-neutral Cap'n Proto representation instead.
+
+### 14.3 Cross-language exchange: Cap'n Proto
+
+Cap'n Proto is the required language-neutral serialization and interchange format whenever a QCI producer or consumer is implemented in a language other than Rust. The QCI semantic schema remains authoritative; Cap'n Proto schemas are versioned encodings of that semantic contract.
+
+Schema evolution MUST preserve compatibility deliberately. Field ordinals MUST NOT be reused, new fields SHOULD be added compatibly, and required semantic features MUST be represented so that readers can reject unsupported requirements rather than silently discard them. Rust and non-Rust implementations MUST share cross-language conformance fixtures covering operation order, target order, controls, numeric parameters, and feature declarations.
+
+Cap'n Proto's representation does not by itself guarantee zero-copy access across every runtime, language binding, or ownership boundary. Implementations MUST define buffer ownership, lifetime, alignment, validation, and conversion costs at each boundary.
+
+### 14.4 Human-readable JSON and Serde
+
+Serde with JSON remains supported for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. JSON fixtures MUST carry the same QCI schema version and preserve the same semantics as the binary encodings.
+
+Serde/JSON MUST NOT be the default high-throughput internal Rust-to-Rust data path or the cross-language binary interchange path. The current QCI Rust implementation uses JSON; adoption of rkyv and Cap'n Proto is planned implementation work and MUST NOT be described as already complete.
+
+### 14.5 FFI boundary
 
 No language may depend on another language's private heap representation.
 
@@ -778,7 +788,7 @@ These features may be added through versioned extensions. They must not be repre
 | Dynamic control | Structured if, optional feature |
 | Barrier | Scheduling/order constraint, no state effect |
 | Global phase | No standalone operation; equivalence contract explicit |
-| Serialization | Versioned language-neutral schema; JSON initially for fixtures |
+| Serialization | rkyv for Rust-to-Rust; Cap'n Proto across languages; Serde/JSON for fixtures and diagnostics |
 | Unknown required semantics | Reject; never silently ignore |
 
 **Core rule:** Every frontend, optimizer, and backend must agree on the same operation meaning. A circuit that parses successfully but has ambiguous or unsupported semantics is not executable IR.
