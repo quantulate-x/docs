@@ -148,7 +148,7 @@ Two operations on disjoint qubits may sometimes commute, but a compiler MUST est
 
 ### 5.2 Operation identifiers
 
-Each operation MAY have a stable `op_id`. If present, an `op_id` MUST be unique within its circuit. IDs are diagnostic identities, not execution order. IDs are diagnostic identities, not execution order. If an optimizer replaces or combines operations, it SHOULD preserve source provenance through a source-map relation rather than pretending the new operation is the original one.
+Each operation MAY have a stable `op_id`. If present, an `op_id` MUST be unique within its circuit. IDs are diagnostic identities, not execution order. If an optimizer replaces or combines operations, it SHOULD preserve source provenance through a future source-map extension rather than pretending the new operation is the original one.
 
 ### 5.3 Barriers
 
@@ -258,7 +258,9 @@ A rewrite justified only up to global phase MUST NOT be applied where that phase
 A measurement operation contains:
 - `qubit`: one logical qubit ID.
 - `target`: one classical bit ID.
-- optional `op_id` and `source`.
+- optional `op_id`.
+
+Source locations/provenance are deferred; the current Rust model has no `source` field.
 
 Schema 1.0 measurement is in the computational (Z) basis only. General-basis measurement must be represented by an explicitly defined basis-change sequence followed by Z measurement, or added as a future operation with its own semantics.
 
@@ -358,7 +360,7 @@ Schema 1.0 does not define loops, unbounded recursion, dynamic qubit allocation,
 
 A compiler MUST preserve measurement-write to condition-read dependencies. It MUST NOT move an operation across a condition or measurement if doing so changes which classical value is read or which branch executes.
 
-## 10. Barriers and source annotations
+## 10. Barriers and deferred source annotations
 
 ### 10.1 Barrier shape
 
@@ -368,18 +370,18 @@ Barriers have no ideal quantum-state effect. They exist for ordering and schedul
 
 ### 10.2 Source information
 
-Source information is optional and non-semantic. A source span SHOULD contain:
+Source information is a proposed, optional, non-semantic extension and is not represented in the current Rust QCI core. If added, a source span SHOULD contain:
 - source identifier or file name;
 - start line and column;
 - end line and column.
 
 Offsets SHOULD be included when the source encoding is known. The encoding and offset unit (bytes, Unicode scalar values, or UTF-16 code units) MUST be explicit.
 
-Optimizers SHOULD preserve a many-to-many provenance map from output operations to input operation IDs/spans. Source annotations MUST NOT affect simulation results.
+Optimizers SHOULD preserve a many-to-many provenance map from output operations to input operation IDs/spans when the source-metadata extension is implemented. Source annotations MUST NOT affect simulation results.
 
 ## 11. Proposed language-neutral data model
 
-The following is a conceptual schema. It illustrates field names and types; it does not define a JSON wire format.
+The following is a proposed conceptual schema. It illustrates possible field names and types; it does not define a JSON wire format or claim that every field/variant exists in the current Rust core. In particular, `metadata`, `source`, and `If` are not represented by the implemented Rust `Circuit`/`Operation` types.
 
 ```text
 Circuit {
@@ -463,9 +465,9 @@ A circuit is valid only if all applicable checks pass.
 - Supported `ir_version`.
 - Non-negative counts within implementation limits.
 - Every operation is a recognized operation variant.
-- Every required feature is supported by the validator.
-- Every `op_id` is unique within the circuit, including nested operations.
-- Every source span is well-formed.
+- The current Rust QCI validator preserves required/optional feature declarations but does not decide backend support. QSim request preflight MUST reject unsupported required features before execution.
+- Every present `op_id` is unique within the circuit's implemented operation list.
+- Source-span validation applies only if/when the deferred source-metadata extension is implemented.
 
 ### 12.2 Gate checks
 
