@@ -19,7 +19,7 @@ The proposed component boundaries are:
 - `qcuda`: optional GPU acceleration;
 - `qorchestrator`: optional future job/distributed execution.
 
-The repository split is a future organizational choice. Until it provides concrete benefits, modules can be developed here without weakening their API boundaries.
+The component repositories now exist as separate GitHub repositories. Empty repositories represent planned boundaries only; they do not imply implemented APIs. Cross-repository dependencies must follow the direction below and the component specifications.
 
 ## 2. Dependency direction
 
@@ -28,15 +28,18 @@ The repository split is a future organizational choice. Until it provides concre
                 |
                 v
                qci
-          /     |      \
-         v      v       v
-     qshrink  qopt     qplanner
-                 |        |  \
-                 v        v   v
-               qproof   qci  qsim ---- qcuda (optional)
-                            ^
-                            |
-                       qorchestrator (future)
+          /     |       \
+         v      v        v
+     qshrink  qopt      qsim <---- qcuda
+                 |        ^        optional
+                 v        |
+               qproof  qplanner
+                         ^
+                         |
+                   qorchestrator
+
+        qx composes user-facing workflows;
+        qreport consumes result artifacts.
 ```
 
 All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
