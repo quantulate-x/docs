@@ -14,7 +14,8 @@ The proposed component boundaries are:
 - `qshrink`: failure-preserving circuit reduction;
 - `qproof`: Lean 4 formal semantics and selected rewrite proofs;
 - `qopt`: candidate optimization, e-graphs, and cost models;
-- `qsim`: simulation backends and adaptive selection;
+- `qsim`: execution backends, execution contracts, and capability declarations;
+- `qplanner`: circuit analysis and deterministic execution-plan selection;
 - `qcuda`: optional GPU acceleration;
 - `qorchestrator`: optional future job/distributed execution.
 
@@ -29,12 +30,13 @@ The repository split is a future organizational choice. Until it provides concre
                qci
           /     |      \
          v      v       v
-     qshrink  qopt     qsim
-                 |       |
-                 v       v
-               qproof  qcuda (optional)
-                          |
-                  qorchestrator (future)
+     qshrink  qopt     qplanner
+                 |        |  \
+                 v        v   v
+               qproof   qci  qsim ---- qcuda (optional)
+                            ^
+                            |
+                       qorchestrator (future)
 ```
 
 All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
@@ -64,9 +66,9 @@ Candidate search and proof checking are separate. An e-graph can represent equal
 
 ### 3.4 Simulation
 
-The simulator is a portfolio of algorithms. The planner must evaluate backend capabilities, circuit structure, peak memory, and the user's exactness/approximation requirements. State vector, stabilizer, tensor-network/MPS, and experimental compressed representations have different favorable regions and different worst cases.
+QSim is a portfolio of execution backends. It owns backend implementations, execution modes, result contracts, capability declarations, and request preflight. State vector, stabilizer, tensor-network/MPS, and experimental compressed representations have different favorable regions and different worst cases.
 
-A plan estimate is not a guarantee. Runtime allocation checks remain mandatory. Exact-model simulation may still have floating-point rounding error; intentional approximation must be labeled and configured explicitly.
+QPlanner is a separate planning component. It analyzes QCI circuits, evaluates QSim backend capabilities and execution-mode compatibility, and returns an explainable plan. It does not execute circuits or own backend algorithms. The initial planner is deterministic and capability-based; cost prediction and resource-budget guarantees are deferred. A plan estimate is never a substitute for runtime allocation checks. Exact-model simulation may still have floating-point rounding error; intentional approximation must be labeled and configured explicitly.
 
 ## 4. Resource and hardware policy
 
@@ -102,7 +104,7 @@ Single-machine, in-process execution remains the initial baseline. The platform 
 
 RDMA is the selected primary data-plane transport for high-throughput inter-node transfer of large circuit, state, and result buffers. RDMA transports bytes; it does not replace the serialization rules above. Rust-to-Rust payloads use the declared rkyv archive profile, while cross-language payloads use Cap'n Proto. Compact job control and coordination messages may use a separate control channel.
 
-The distributed design MUST define capability negotiation, buffer registration and ownership, completion handling, backpressure, cancellation, failure recovery, and resource limits. A conventional TCP/IP transport SHOULD remain available as a portability and development fallback when RDMA hardware or fabric support is unavailable; both transports MUST preserve the same logical job and result semantics.
+QOrchestrator may consume a QPlanner execution plan, but owns job lifecycle, scheduling, worker coordination, and distributed resource accounting. It MUST NOT duplicate backend-selection policy. The distributed design MUST define capability negotiation, buffer registration and ownership, completion handling, backpressure, cancellation, failure recovery, and resource limits. A conventional TCP/IP transport SHOULD remain available as a portability and development fallback when RDMA hardware or fabric support is unavailable; both transports MUST preserve the same logical job and result semantics.
 
 RDMA and multi-machine execution are architectural targets, not implemented capabilities. No RDMA availability, performance gain, or distributed correctness is claimed until measured and tested on supported environments. Maintain canonical fixtures and benchmark the selected encodings on representative workloads to guide implementation and tuning; these benchmarks do not reopen the accepted format choices.
 
