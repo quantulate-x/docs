@@ -168,6 +168,12 @@ The initial implementation reports `algorithm_version = 1` and uses this fixed o
 
 An empty QCI barrier operand list refers to all declared qubits, so a circuit containing such a barrier has no unused qubit candidates until the barrier itself is removed by the oracle-preserving operation-deletion search.
 
+## 9.2 Differential-test integration boundary
+
+QShrink remains implementation-agnostic and has no runtime dependency on QSim. The crate's integration tests use a development-only QSim dependency to adapt independent execution paths into normalized classical-register distributions. The adapter compares distributions using total variation distance and exposes the comparison as a `FailureOracle`. Adapter execution errors are reported as INCONCLUSIVE rather than being mislabeled as semantic mismatches. A deterministic test-only fault injection verifies that a reproducible mismatch is detected and reduced to a 1-minimal circuit. This injected fault is test infrastructure; it is not a reported QSim defect.
+
+The adapter interface is currently test-local, not a stable public QShrink API. Portable external-process adapters, structured failure diagnostics, and persisted regression fixtures remain future work.
+
 ## 10. QCI compatibility boundary
 
 The MVP accepts only QCI's implemented straight-line core: `Gate`, `Measure`, `Reset`, and `Barrier`. QShrink must preserve the circuit's QCI version and feature declarations while editing its operations and qubit indices. It must not invent support for structured `if`, source spans, symbolic parameters, or other schema-level features absent from the current QCI Rust model. A future QCI extension requires explicit QShrink support and tests before its constructs can be reduced.
