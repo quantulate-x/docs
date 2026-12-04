@@ -64,7 +64,7 @@ RDMA and multi-machine execution are planned architectural targets. This ADR doe
 1. Define and pin the first rkyv archive profile for QCI types.
 2. Add validated rkyv encode/access tests and compatibility fixtures.
 3. Define the Cap'n Proto schema corresponding to QCI schema 1.0 and add cross-language conformance fixtures.
-4. Benchmark JSON, rkyv, and Cap'n Proto on representative circuit sizes without changing semantic contracts.
+4. Benchmark JSON and rkyv on representative circuit sizes without changing semantic contracts; Cap'n Proto benchmarks follow when its schema and bindings exist.
 5. Design the distributed job protocol and prototype RDMA only after local execution and payload contracts are stable.
 6. Test the TCP/IP fallback against the same distributed conformance suite.
 
