@@ -1,9 +1,9 @@
 # QCI — Canonical Quantum Circuit Intermediate Representation
 
-> **Document status:** Proposed specification, draft 0.1  
-> **IR schema version:** `1.0` (proposed)  
+> **Document status:** Core semantics accepted for the implemented straight-line subset; dynamic-control and metadata extensions remain proposed.  
+> **IR schema version:** `1.0` (implemented core subset)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** The Rust [`quantulate-x/qci`](https://github.com/quantulate-x/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v1. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. This draft remains subject to review.
+> **Implementation status:** The Rust [`quantulate-x/qci`](https://github.com/quantulate-x/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v1. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. The implemented straight-line core is accepted as the QCI 1.0 semantic baseline. This does not claim that every schema-level extension described below is implemented; the structured `if` operation and source metadata remain deferred from the current Rust data model.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -148,7 +148,7 @@ Two operations on disjoint qubits may sometimes commute, but a compiler MUST est
 
 ### 5.2 Operation identifiers
 
-Each operation SHOULD have a stable `op_id` unique within its circuit. IDs are diagnostic identities, not execution order. If an optimizer replaces or combines operations, it SHOULD preserve source provenance through a source-map relation rather than pretending the new operation is the original one.
+Each operation MAY have a stable `op_id`. If present, an `op_id` MUST be unique within its circuit. IDs are diagnostic identities, not execution order. IDs are diagnostic identities, not execution order. If an optimizer replaces or combines operations, it SHOULD preserve source provenance through a source-map relation rather than pretending the new operation is the original one.
 
 ### 5.3 Barriers
 
@@ -172,14 +172,15 @@ Classical arithmetic, loops, arbitrary subroutines, allocation/deallocation, tim
 
 ### 6.1 General gate representation
 
-A gate operation contains:
+The implemented Rust `GateOperation` contains:
 
-- `kind`: stable gate identifier.
+- `gate`: stable gate identifier.
 - `targets`: ordered, non-empty list of target qubit IDs.
 - `params`: typed parameter list, empty for non-parameterized gates.
 - `controls`: optional ordered list of control predicates.
 - `op_id`: optional diagnostic identifier.
-- `source`: optional source location/provenance.
+
+Source locations/provenance are deferred; the current Rust model has no `source` field. Adding source metadata must not alter the meaning of existing operations.
 
 Each control predicate contains a qubit ID and required computational-basis value (0 or 1). A control is positive when its required value is 1 and negative when it is 0.
 
@@ -329,7 +330,7 @@ Reset is non-unitary. It MUST NOT be treated as a Pauli gate or removed merely b
 
 ### 9.1 Scope
 
-Dynamic control is represented by a structured `if` operation. It is an optional schema 1.0 feature named `dynamic.classical_if`. The first implementation MAY omit it and support only straight-line circuits; such an implementation MUST reject circuits requiring it.
+Dynamic control is reserved as an optional schema-level feature named `dynamic.classical_if`, but it is **not part of the implemented QCI 1.0 Rust core**. The current `Operation` enum contains only `Gate`, `Measure`, `Reset`, and `Barrier`; it has no structured `if` variant or condition-expression model. Producers MUST NOT encode dynamic control by inventing ad hoc operations or metadata. A consumer of the current Rust core MUST reject such input rather than silently dropping or partially interpreting it. A future implementation requires a separately reviewed extension and conformance tests.
 
 ### 9.2 Condition model
 
