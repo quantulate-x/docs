@@ -3,7 +3,7 @@
 > **Status:** Subsystem design baseline v0.2  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md) and [Platform Architecture](../architecture/overview.md).  
 > **Scope:** Backend algorithms, adaptive planning, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
-> **Implementation status:** Design baseline with an initial CPU stabilizer backend implemented in `quantulate-x/qsim`; remaining backend and planner capabilities are tracked per section.
+> **Implementation status:** Design baseline with CPU state-vector and seeded trajectory reference runners plus an initial CPU stabilizer backend implemented in `quantulate-x/qsim`; remaining backend and planner capabilities are tracked per section.
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
