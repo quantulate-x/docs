@@ -43,32 +43,25 @@ The platform should help developers work with large quantum circuits even when a
 
 ## 4. System map
 
-The intended logical flow is (arrows indicate dependency or data consumption, not mandatory network calls):
+Arrows show dependency or data consumption, not mandatory network calls:
 
 ```text
-Circuit sources / generators
-          |
-          v
-         qci  <---------------- shared versioned circuit contract
-          |
-          +-------------------------------+
-          |               |               |
-          v               v               v
-                         qci
-              ___________|____________
-             |           |            |
-             v           v            v
-          qshrink      qopt          qsim <---- qcuda
-             |           |             ^       optional
-             |           v             |
-             |         qproof       qplanner
-             |      checked rules   plan only
-             |_________________________|
-                         |
-                   result artifacts
-                    /          \
-                qreport    qorchestrator
+                 qci
+          ________|___________
+         |        |           |
+         v        v           v
+      qshrink   qopt         qsim <----- qcuda
+                  |            ^        optional
+                  v            |
+                qproof      qplanner
+                           planning only
+
+       qx composes user-facing workflows.
+       qorchestrator consumes plans and manages jobs.
+       qreport consumes result and diagnostic artifacts.
 ```
+
+The core dependency direction is QShrink/QOpt/QSim/QPlanner to QCI, QOpt to QProof, QPlanner to QSim, and QCUDA to QSim's backend contract. QSim MUST NOT depend on QPlanner. QOrchestrator may call QPlanner and QSim but does not duplicate backend selection. QX is a user-facing composition layer; QReport is a post-execution reporting layer.
 
 This is a logical component map, not a requirement to build a distributed service graph. Early components should communicate through in-process APIs and versioned files/fixtures where practical. Introduce process boundaries only when isolation, independent release cycles, or measured throughput justify them.
 
