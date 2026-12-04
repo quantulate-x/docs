@@ -8,7 +8,7 @@
 
 QShrink reduces a QCI circuit while preserving a caller-defined failure predicate. The current MVP targets only the implemented QCI 1.0 straight-line core (`Gate`, `Measure`, `Reset`, and `Barrier`). It is not a general circuit compressor, a quantum-state compression algorithm, or a simulator. It is intended for debugging failures in parsers, compilers, optimizers, simulators, resource estimators, and cross-backend comparisons.
 
-QShrink is not a general circuit compressor, a quantum-state compression algorithm, or a simulator. It does not decide independently what counts as a bug. The caller supplies the failure oracle and the shrinker preserves the oracle's reported failure.
+It does not decide independently what counts as a bug. The caller supplies the failure oracle and the shrinker preserves the oracle's reported failure.
 
 ## 2. Input contract
 
@@ -45,7 +45,7 @@ The planned reduction families are:
 
 Only operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Subgraph/causal-cone reduction, parameter simplification, and broader operand rewrites are deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
 
-Each operator must be deterministic under a fixed request configuration, produce valid candidate QCI, and declare its preconditions. The initial MVP may implement only operation/range deletion and safe unused-qubit removal; other operators are added independently.
+Every candidate generator must be deterministic under a fixed request configuration and declare its preconditions. The shrinker validates every generated candidate before invoking the oracle.
 
 ### 3.1 Causal-cone reduction
 
