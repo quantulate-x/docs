@@ -43,7 +43,7 @@ The platform should help developers work with large quantum circuits even when a
 
 ## 4. System map
 
-The intended logical flow is:
+The intended logical flow is (arrows indicate dependency or data consumption, not mandatory network calls):
 
 ```text
 Circuit sources / generators
@@ -54,18 +54,20 @@ Circuit sources / generators
           +-------------------------------+
           |               |               |
           v               v               v
-       qshrink          qopt           qplanner
-   failure reduction  candidate search  plan selection
-          |               |                 |
-          |               v                 v
-          |             qproof             qsim ---- qcuda
-          |         checked rewrite    execution backends
-          |           certificates           |
-          +---------------+------------------+
-                          |
-                    results / artifacts
-                          |
-                 qreport / qorchestrator
+                         qci
+              ___________|____________
+             |           |            |
+             v           v            v
+          qshrink      qopt          qsim <---- qcuda
+             |           |             ^       optional
+             |           v             |
+             |         qproof       qplanner
+             |      checked rules   plan only
+             |_________________________|
+                         |
+                   result artifacts
+                    /          \
+                qreport    qorchestrator
 ```
 
 This is a logical component map, not a requirement to build a distributed service graph. Early components should communicate through in-process APIs and versioned files/fixtures where practical. Introduce process boundaries only when isolation, independent release cycles, or measured throughput justify them.
@@ -257,7 +259,7 @@ The intended component split is:
 | `quantulate-x.github.io` | Public project website and static project information |
 | `.github` | Organization-wide GitHub profile and shared community/repository defaults |
 
-This table records the current `quantulate-x` organization repositories and their intended responsibilities. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented.
+This table records all repositories visible in the current `quantulate-x` organization inventory and their intended responsibilities. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented. The qx and qreport roles are based on their repository descriptions and are intentionally kept narrow until their own specifications exist.
 
 ## 10. Development order
 
