@@ -68,7 +68,7 @@ Candidate filtering has two independent parts:
 
 The distinction is required because a backend may support measurement in trajectory mode while rejecting measurement in dense state-vector mode. A gate-capability list alone is not sufficient to prove that a particular request is executable.
 
-QSim MUST expose a side-effect-free way to check request compatibility before execution. At this design baseline, QSim exposes circuit-level capability validation but not yet the required request-level compatibility API; implementing that API is a prerequisite for QPlanner's first executable planner. QPlanner MUST NOT probe compatibility by executing the circuit.
+QSim exposes the side-effect-free `ExecutionBackend::validate_request` and `BackendRegistry::validate_request` APIs for request compatibility. They validate QCI structure, backend capabilities, and mode-specific constraints without executing the circuit or allocating simulator state. QPlanner MUST use this API and MUST NOT probe compatibility by executing the circuit.
 
 ## 5. Selection policies
 
