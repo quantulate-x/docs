@@ -118,7 +118,7 @@ QPlanner does not own:
 - failure-preserving reduction and oracle retries (QShrink);
 - GPU kernels (QCUDA);
 - job lifecycle, scheduling, workers, retries, distributed transport, or resource accounting (QOrchestrator);
-- CLI parsing and user interaction (QX);
+- CLI parsing and user interaction (`q9x`);
 - report formatting or LaTeX typesetting (QReport);
 - benchmark harness ownership (Benchmarks).
 
@@ -142,7 +142,7 @@ The intended dependency direction is:
 - QPlanner -> QSim
 - QSim -> QCI
 
-There MUST be no reverse dependency from QSim to QPlanner. QCUDA integrates through QSim's backend contract; QPlanner does not depend directly on QCUDA. QX may compose QCI, QPlanner, QSim, QOpt, QShrink, and QReport. QOrchestrator may request plans and execute/schedule them, but does not reimplement selection policy.
+There MUST be no reverse dependency from QSim to QPlanner. QCUDA integrates through QSim's backend contract; QPlanner does not depend directly on QCUDA. `q9x` may compose QCI, QPlanner, QSim, QOpt, QShrink, and QReport. QOrchestrator may request plans and execute/schedule them, but does not reimplement selection policy.
 
 ## 10. Initial implementation and acceptance criteria
 
