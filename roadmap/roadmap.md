@@ -75,7 +75,7 @@
 - [ ] Prototype RDMA as the primary inter-node data plane for bulk buffers and remote execution.
 - [ ] Add a semantics-preserving TCP/IP fallback for environments without RDMA support.
 - [ ] Define capability negotiation, memory registration/ownership, completion handling, backpressure, and recovery.
-- [x] Define and implement QCI rkyv archive profile v1 for compatible Rust process boundaries, with structural validation and semantic round-trip tests.
+- [x] Define and implement QCI rkyv archive profile v1 for compatible Rust process boundaries, with little-endian 16-byte-aligned payloads, structural validation and semantic round-trip tests.
 - [ ] Verify cross-process and cross-architecture rkyv compatibility for Rust workers.
 - [ ] Define the Cap'n Proto schema and conformance tests for cross-language workers.
 
