@@ -3,7 +3,7 @@
 > **Status:** Subsystem design baseline v0.2  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md) and [Platform Architecture](../architecture/overview.md).  
 > **Scope:** Backend algorithms, execution contracts, capability declarations, memory/resource safety, correctness, benchmarking, diagnostics, and testing.  
-> **Implementation status:** Design baseline with CPU state-vector and seeded trajectory reference runners plus an initial CPU stabilizer backend implemented in `quantulate-x/qsim`; remaining backend and planner capabilities are tracked per section.
+> **Implementation status:** Design baseline with CPU state-vector and seeded trajectory reference runners plus an initial CPU stabilizer backend implemented in `quantulate-x/qsim`; additional backend and execution-contract capabilities are tracked per section; planning is specified separately in QPlanner.
 
 QSim is a portfolio of simulation methods, not the definition of the whole platform. The shared circuit semantics are defined by [QCI](../specifications/qci.md). A backend must never reinterpret QCI operations privately.
 
@@ -88,7 +88,7 @@ Hybrid execution is a later research track. Do not build a complex dispatcher be
 
 ## 3. Planning boundary
 
-QSim does not implement automatic or heuristic backend selection. It exposes the execution contract, backend capability declarations, request preflight, and explicit registry lookup/dispatch. A caller may explicitly select a backend and ask QSim to validate and execute the request.
+QSim does not implement automatic or heuristic backend selection. It exposes the execution contract, backend capability declarations, request preflight, and explicit registry lookup/dispatch. A caller may explicitly select a backend and ask QSim to validate and execute the request. The current QSim trait exposes circuit-level capability validation; a side-effect-free request-level compatibility API is a prerequisite for QPlanner's first implementation.
 
 QPlanner owns circuit profiling, candidate filtering, deterministic automatic selection, explicit-versus-automatic policy, and human/machine-readable plan explanations. The normative planning contract is defined in [QPlanner specification](qplanner.md). QSim MUST NOT depend on QPlanner. QPlanner consumes QSim's public backend and capability interfaces and returns a plan; execution remains a separate call into QSim.
 
