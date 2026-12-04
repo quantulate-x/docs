@@ -1,6 +1,6 @@
 # QCUDA — Optional CUDA State-Vector Backend
 
-> **Status:** Initial implementation specification. QCUDA is an optional QSim backend; the first target is dense state-vector execution.
+> **Status:** Initial backend implementation is present and CUDA-feature CI passes. Real-device differential validation and performance measurement remain pending.
 
 ## 1. Responsibility
 
