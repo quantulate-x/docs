@@ -144,7 +144,7 @@ pub fn shrink(
 ) -> Result<ShrinkResult, ShrinkError>;
 ```
 
-- The request borrows the original circuit, a mutable caller-owned oracle, immutable run configuration, and an optional cancellation flag.
+- The request borrows the original circuit, a mutable caller-owned oracle, and an optional cancellation flag; it owns a run configuration that is not mutated during execution.
 - The run configuration contains the enabled operators, maximum oracle calls, optional wall-time limit, inconclusive retry count, trace mode, and optional opaque oracle metadata (ID, version, and configuration fingerprint).
 - The baseline circuit is evaluated before any reduction. A baseline PASS or INCONCLUSIVE result does not produce a successful shrink result.
 - Oracle calls are sequential in deterministic candidate order. No speculative or parallel calls are made in the MVP.
@@ -152,7 +152,7 @@ pub fn shrink(
 - Only FAIL candidates replace the best-known circuit. PASS and unresolved INCONCLUSIVE candidates never do.
 - A result distinguishes baseline failure confirmation, completed 1-minimality, and incomplete termination. It includes machine-readable termination, algorithm/fingerprint versions, original/final fingerprints and sizes, oracle-call and candidate-outcome counts, elapsed time, the effective configuration, and the optional trace.
 - Cancellation is cooperative. It is checked before and after each oracle call, but an in-flight call is not forcibly interrupted by QShrink; the caller controls any process-level timeout. The wall-time limit is likewise checked before and after calls.
-- Oracle configuration and environment metadata are supplied by the caller and recorded as opaque identifiers/digests. QShrink does not serialize oracle objects or require a built-in simulator.
+- Optional oracle identity/version/configuration metadata is supplied by the caller and copied into the result. QShrink does not serialize oracle objects or require a built-in simulator.
 
 The initial Rust implementation exposes the conceptual contract above. Its algorithm version and fingerprint version are returned with the result. Fingerprint version 1 uses SHA-256 over the QCI fields in stored order, including version, qubit/classical-bit counts, feature declarations, ordered operations, operands, parameters (binary64 bit patterns), controls, and operation IDs. This digest identifies a concrete circuit representation; it is not a semantic-equivalence proof and is not a wire format. The trace stores candidate fingerprints, reduction kind, oracle outcome, and acceptance. This specification does not require JSON or Serde.
 
