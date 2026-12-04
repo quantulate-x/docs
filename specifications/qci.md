@@ -3,7 +3,7 @@
 > **Document status:** Proposed specification, draft 0.1  
 > **IR schema version:** `1.0` (proposed)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** Proposed normative contract. The initial Rust implementation in [`quantulate-x/qci`](https://github.com/quantulate-x/qci) currently provides an optional Serde-based JSON reader/writer behind the `json` feature (disabled by default), circuit validation, a unitary state-vector reference runner, a seeded single-trajectory runner for Z measurement and reset, backend capability declarations with preflight validation, and a conservative Clifford classifier. The separate QSim crate now provides an initial CPU stabilizer backend for a declared Clifford subset. Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. This draft remains subject to review.
+> **Implementation status:** The Rust [`quantulate-x/qci`](https://github.com/quantulate-x/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v1. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. This draft remains subject to review.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
@@ -49,7 +49,7 @@ A circuit MAY include `required_features` and `optional_features` arrays. Exampl
 - `parameters.symbolic` (future)
 - `metadata.source_map`
 
-If a feature is required and unsupported by the selected reader or backend, execution MUST fail before partially executing the circuit.
+QCI structural validation preserves feature declarations without deciding whether an execution backend supports them. The selected backend MUST reject unsupported required features before partially executing the circuit.
 
 ### 2.3 Evolution policy
 
@@ -233,7 +233,7 @@ Schema 1.0 supports numeric angle parameters represented as finite IEEE-754 bina
 - Angle parameter type identifier: `angle.f64.rad`.
 - Values MUST be finite; NaN and positive/negative infinity are invalid.
 - The value is interpreted as radians without implicit degree conversion.
-- The serializer MUST preserve enough information to round-trip the binary64 value exactly. A JSON transport SHOULD use a representation that round-trips to the same binary64 value.
+- Any future interchange encoding MUST preserve enough information to round-trip the binary64 value exactly.
 - Parameter count and parameter type are determined by the gate definition.
 - Symbolic expressions and runtime parameter binding are future features and MUST NOT be approximated by strings in a numeric parameter field.
 
@@ -378,7 +378,7 @@ Optimizers SHOULD preserve a many-to-many provenance map from output operations 
 
 ## 11. Proposed language-neutral data model
 
-The following is a conceptual schema. It illustrates field names and types; it is not a commitment to JSON as the high-performance transport.
+The following is a conceptual schema. It illustrates field names and types; it does not define a JSON wire format.
 
 ```text
 Circuit {
@@ -546,9 +546,9 @@ The IR semantics are independent of its wire encoding. A transport must preserve
 
 Components running inside the same process MUST exchange QCI values through ordinary typed Rust APIs: owned values, borrowed references, slices, or explicitly owned buffers as appropriate. They MUST NOT serialize and deserialize a circuit merely to cross a module, crate, or function boundary.
 
-This rule applies regardless of whether the serialization format is JSON, rkyv, or Cap'n Proto. Serialization is reserved for a real representation boundary (for example, persistence, IPC, a remote worker, or a language boundary), not used as an internal calling convention. The hot simulation path MUST consume the validated in-memory QCI representation directly and MUST NOT perform implicit serialization.
+This rule applies to archive and interchange encodings such as rkyv and Cap'n Proto. Encoding is reserved for a real representation boundary (for example, persistence, IPC, a remote worker, or a language boundary), not used as an internal calling convention. The hot simulation path MUST consume the validated in-memory QCI representation directly and MUST NOT perform implicit serialization.
 
-Serde derives or optional serializer adapters do not themselves imply runtime serialization overhead. The cost is incurred only when an encode/decode operation is actually invoked. Implementations MAY retain Serde support for fixtures and explicit import/export without invoking it in the execution path.
+The QCI crate does not provide a general-purpose JSON/Serde adapter. Human-readable diagnostics or fixture tooling, if needed, are external tools and are not part of the QCI compatibility contract.
 
 ### 14.2 Rust-to-Rust exchange: rkyv
 
@@ -566,11 +566,9 @@ Schema evolution MUST preserve compatibility deliberately. Field ordinals MUST N
 
 Cap'n Proto's representation does not by itself guarantee zero-copy access across every runtime, language binding, or ownership boundary. Implementations MUST define buffer ownership, lifetime, alignment, validation, and conversion costs at each boundary.
 
-### 14.4 Human-readable JSON and Serde
+### 14.4 JSON compatibility
 
-Serde with JSON remains supported through the optional QCI `json` feature for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. The feature MUST remain disabled by default for core consumers that do not need JSON. JSON fixtures MUST carry the same QCI schema version and preserve the same semantics as the binary encodings.
-
-Serde/JSON MUST NOT be the default high-throughput internal Rust-to-Rust data path or the cross-language binary interchange path. The current QCI Rust implementation uses JSON; adoption of rkyv and Cap'n Proto is planned implementation work and MUST NOT be described as already complete.
+QCI intentionally does not define or provide a JSON wire format, Serde adapter, JSON fixtures, or JSON import/export compatibility. Consumers MUST NOT depend on a QCI `json` feature or assume that QCI values can be encoded as JSON through the QCI crate. Human-readable diagnostic output is an external tooling concern, not a supported interchange contract.
 
 ### 14.5 FFI boundary
 
@@ -716,29 +714,28 @@ The IR is designed to support incremental implementation.
 
 ### IR-0: Semantic core
 
-**Implementation status:** Implemented in the initial Rust reference crate. The crate has versioned circuit/operation types, validation, canonical JSON fixtures (including invalid fixtures), gate execution, and bit-order/serialization tests. The specification itself remains a draft pending review.
+**Implementation status:** Implemented in the Rust QCI crate: versioned circuit/operation types, structural validation, Clifford classification, and optional rkyv archive profile v1. Execution is outside QCI and is implemented in QSim. The specification itself remains a draft pending review.
 
 - Define versioned circuit and operation data types.
 - Implement range, arity, uniqueness, and parameter validation.
-- Implement canonical JSON fixtures.
 - Implement gate definitions and bit-order conformance tests.
 
-**Exit criteria:** Rust can parse/construct a straight-line circuit, validate it, and execute it with a small state-vector backend.
+**Exit criteria:** Rust can construct a straight-line circuit and validate its IR structure. Execution is validated separately in QSim.
 
 ### IR-1: Measurements and reset
 
-**Implementation status:** Initial Rust single-trajectory support is implemented: Z-basis collapse, classical-bit overwrite, seeded replay, and reset. Statistical Hadamard measurement tests are included. A shot-batch API and cross-backend RNG compatibility are not yet implemented.
+**Implementation status:** QCI defines measurement and reset semantics. The seeded single-trajectory and state-vector reference runners that implement these semantics are in QSim.
 
 - Add Z-basis measurement, classical writes, seeded trajectory execution, and reset.
 - Test state collapse, reset, and reproducibility.
 
-**Exit criteria:** State-vector backend passes analytic measurement/reset tests.
+**Exit criteria:** QSim trajectory execution passes analytic measurement/reset and seeded reproducibility tests.
 
 ### IR-2: Stabilizer-compatible subset
 
-**Implementation status:** Backend capability declarations, preflight validation, and an initial conservative Clifford classifier are implemented in the Rust crate. A stabilizer backend and cross-backend conformance tests are not yet implemented.
+**Implementation status:** Clifford classification is implemented in QCI. Backend capability declarations and preflight validation, along with an initial CPU stabilizer backend, are implemented in QSim.
 
-- Add capability declarations and Clifford gate classification.
+- Define Clifford classification in QCI and backend capability checks in QSim.
 - Ensure canonical controlled-X and CZ semantics are consistent across backends.
 
 **Exit criteria:** Stabilizer backend can consume the same validated IR for its supported subset.
@@ -797,7 +794,7 @@ These features may be added through versioned extensions. They must not be repre
 | Barrier | Scheduling/order constraint, no state effect |
 | Global phase | No standalone operation; equivalence contract explicit |
 | In-process communication | Direct typed Rust values/references; no serialization |
-| Serialization | rkyv across Rust process boundaries; Cap'n Proto across languages; Serde/JSON for fixtures and explicit diagnostics/import-export |
+| Serialization | rkyv across compatible Rust process boundaries; Cap'n Proto across languages; no QCI JSON compatibility |
 | Unknown required semantics | Reject; never silently ignore |
 
 **Core rule:** Every frontend, optimizer, and backend must agree on the same operation meaning. A circuit that parses successfully but has ambiguous or unsupported semantics is not executable IR.
