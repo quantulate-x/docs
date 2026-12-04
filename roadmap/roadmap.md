@@ -70,13 +70,15 @@
 
 ## Phase 6 — qplanner MVP
 
-- [ ] Add side-effect-free QSim request compatibility checks for each execution mode.
-- [ ] Derive a reusable circuit profile from validated QCI without duplicating IR semantics.
-- [ ] Implement explicit backend selection with no fallback.
-- [ ] Implement deterministic automatic selection for the built-in QSim backends.
-- [ ] Return stable selection reasons and rejected-candidate explanations.
-- [ ] Preserve the caller's execution request without changing its semantics.
-- [ ] Test mode-specific incompatibility, no-compatible-backend, and deterministic selection cases.
+- [x] Add side-effect-free QSim request compatibility checks for each execution mode.
+- [x] Derive a reusable circuit profile from validated QCI without duplicating IR semantics.
+- [x] Implement explicit backend selection with no fallback.
+- [x] Implement deterministic automatic selection for the built-in QSim backends.
+- [x] Return stable selection reasons and rejected-candidate explanations.
+- [x] Preserve the caller's execution request without changing its semantics.
+- [x] Test mode-specific incompatibility, no-compatible-backend, and deterministic selection cases.
+
+**MVP implementation verified:** QSim Rust CI and QPlanner Rust CI pass formatting, Clippy with warnings denied, and all-target tests. The planner currently targets QSim's built-in StateVector and Stabilizer backends only.
 
 **Exit criteria:** QPlanner never selects a backend whose QSim request preflight rejects the request, never changes execution semantics, and explains every automatic choice. Performance ranking and hard resource guarantees remain deferred.
 
