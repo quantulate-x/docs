@@ -6,7 +6,7 @@
 
 ## Context
 
-Quantulate-X currently has a Rust QCI implementation that uses Serde with JSON. JSON is useful for readable fixtures and diagnostics, but it is not the desired high-throughput internal data path. The platform also needs a stable language-neutral interchange contract and a future path from single-machine execution to multi-machine execution.
+Quantulate-X has a Rust QCI implementation for the canonical circuit IR. The platform needs a stable language-neutral interchange contract and a future path from single-machine execution to multi-machine execution. A JSON compatibility layer is not required and is intentionally excluded from QCI.
 
 The QCI semantic model must remain independent of any particular serialization format or network transport. A transport choice must not change circuit meaning, ordering, validation, or execution results.
 
@@ -28,11 +28,9 @@ The QCI semantic schema remains authoritative; Cap'n Proto schemas encode that c
 
 Cap'n Proto does not imply zero-copy access across every language runtime or ownership boundary. Each binding must define buffer ownership, lifetime, alignment, validation, and conversion behavior.
 
-### 3. Human-readable representation: Serde and JSON
+### 3. No QCI JSON compatibility layer
 
-Serde with JSON remains supported as an optional adapter for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. The QCI `json` Cargo feature is disabled by default. Inside a single process, components MUST pass typed Rust values, references, slices, or owned buffers directly; they MUST NOT serialize and deserialize merely to cross an internal module or function boundary.
-
-Serde/JSON is not the default high-throughput Rust-to-Rust path and is not the cross-language binary interchange format. Existing JSON support remains valid during migration. Documentation and implementation status must clearly distinguish current JSON support from future rkyv and Cap'n Proto support.
+QCI does not expose a Serde/JSON adapter, JSON fixtures, or JSON import/export API. This is an intentional scope decision: QCI remains a typed IR, and human-readable diagnostics are external tooling concerns. Components must use direct typed values within a process, rkyv for compatible Rust process boundaries, and Cap'n Proto for cross-language interchange.
 
 ### 4. Future distributed execution: RDMA
 
@@ -53,7 +51,7 @@ RDMA and multi-machine execution are planned architectural targets. This ADR doe
 
 - QCI semantics stay stable while multiple encodings are introduced behind adapters.
 - In-process Rust components exchange typed values and references directly, with no serialization step.
-- Rust process boundaries can use validated, versioned rkyv archives instead of repeated JSON parsing and object reconstruction.
+- Rust process boundaries can use validated, versioned rkyv archives for Rust process-boundary exchange.
 - Cross-language implementations have one explicit schema-based interchange contract.
 - Archive compatibility, validation, and buffer lifetime become correctness and security requirements.
 - Distributed execution requires network, memory-registration, failure, and resource-lifetime engineering; it is not merely a remote function call.
@@ -64,7 +62,7 @@ RDMA and multi-machine execution are planned architectural targets. This ADR doe
 1. Define and pin the first rkyv archive profile for QCI types.
 2. Add validated rkyv encode/access tests and compatibility fixtures.
 3. Define the Cap'n Proto schema corresponding to QCI schema 1.0 and add cross-language conformance fixtures.
-4. Benchmark JSON and rkyv on representative circuit sizes without changing semantic contracts; Cap'n Proto benchmarks follow when its schema and bindings exist.
+4. Benchmark rkyv on representative circuit sizes; Cap'n Proto benchmarks follow when its schema and bindings exist.
 5. Design the distributed job protocol and prototype RDMA only after local execution and payload contracts are stable.
 6. Test the TCP/IP fallback against the same distributed conformance suite.
 
