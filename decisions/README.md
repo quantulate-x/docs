@@ -2,6 +2,10 @@
 
 Use this directory for decisions that change or clarify cross-component contracts, repository boundaries, dependencies, or platform-wide architecture.
 
+## Accepted decisions
+
+- [ADR 0001: Serialization and Distributed Execution](0001-serialization-and-distributed-execution.md) — rkyv for Rust-to-Rust exchange, Cap'n Proto for cross-language interchange, and RDMA for future multi-machine data transfer.
+
 ## When to write an ADR
 
 Create an ADR when a decision:
