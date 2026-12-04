@@ -17,11 +17,13 @@
 
 - [x] Define the synchronous sequential shrinker API contract over the implemented QCI 1.0 core.
 - [x] Define the pluggable FAIL/PASS/INCONCLUSIVE oracle contract and baseline/inconclusive handling.
-- [ ] Implement operation/range deletion with validity-preserving candidate generation.
-- [ ] Record accepted/rejected reductions and oracle outcomes.
-- [ ] Support cancellation, call/time budgets, and best-known-result return.
-- [ ] Report completion state and the exact minimization guarantee.
-- [ ] Add tests where the failure is preserved, removed, or oracle execution is inconclusive.
+- [x] Implement operation/range deletion with validity-preserving candidate generation.
+- [x] Record accepted/rejected reductions and oracle outcomes.
+- [x] Support cancellation, call/time budgets, and best-known-result return.
+- [x] Report completion state and the exact minimization guarantee.
+- [x] Add tests where the failure is preserved, removed, or oracle execution is inconclusive.
+
+**MVP implementation verified:** QShrink's Rust CI passes formatting, Clippy with warnings denied, and all-target tests (13 unit tests). CI run [#15](https://github.com/quantulate-x/qshrink/actions/runs/47317413379), commit `7c11f7d0a408cb32ae58010a80946f4e6989e4a9`.
 
 **Exit criteria:** on deterministic fixtures, the shrinker returns a valid failing circuit and, when it reports completion, a 1-minimal result relative to its enabled reduction operators. It never labels an interrupted run as fully minimized.
 
