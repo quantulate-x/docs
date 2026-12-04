@@ -30,7 +30,7 @@ Cap'n Proto does not imply zero-copy access across every language runtime or own
 
 ### 3. Human-readable representation: Serde and JSON
 
-Serde with JSON remains supported for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. Inside a single process, components MUST pass typed Rust values, references, slices, or owned buffers directly; they MUST NOT serialize and deserialize merely to cross an internal module or function boundary.
+Serde with JSON remains supported as an optional adapter for canonical fixtures, debugging, inspection, test vectors, and explicit human-facing import/export. The QCI `json` Cargo feature is disabled by default. Inside a single process, components MUST pass typed Rust values, references, slices, or owned buffers directly; they MUST NOT serialize and deserialize merely to cross an internal module or function boundary.
 
 Serde/JSON is not the default high-throughput Rust-to-Rust path and is not the cross-language binary interchange format. Existing JSON support remains valid during migration. Documentation and implementation status must clearly distinguish current JSON support from future rkyv and Cap'n Proto support.
 
