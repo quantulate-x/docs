@@ -30,7 +30,7 @@
 ## Phase 2 — Testing integration
 
 - [x] Add property-based generation of valid QCI 1.0 circuits in QShrink tests (shared cross-component generators remain future work).
-- [ ] Add adapters for differential tests between independent implementations.
+- [x] Add dev-only differential adapters for QSim's seeded trajectory reference and CPU stabilizer backend; verify mismatch detection and QShrink reduction with a test-only injected fault.
 - [ ] Add regression fixture format for minimized counterexamples.
 - [ ] Preserve seeds, oracle configuration, tool versions, and failure diagnostics.
 
