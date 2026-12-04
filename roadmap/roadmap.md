@@ -15,8 +15,8 @@
 
 ## Phase 1 — qshrink MVP (first flagship)
 
-- [ ] Define a stable shrinker API over the IR.
-- [ ] Define a pluggable, deterministic failure-oracle contract.
+- [x] Define the synchronous sequential shrinker API contract over the implemented QCI 1.0 core.
+- [x] Define the pluggable FAIL/PASS/INCONCLUSIVE oracle contract and baseline/inconclusive handling.
 - [ ] Implement operation/range deletion with validity-preserving candidate generation.
 - [ ] Record accepted/rejected reductions and oracle outcomes.
 - [ ] Support cancellation, call/time budgets, and best-known-result return.
