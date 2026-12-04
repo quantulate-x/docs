@@ -81,13 +81,29 @@ The project does not designate a reference machine or fixed hardware configurati
 
 The platform should support wide and sparse logical circuits where the selected representation and backend permit them. No fixed qubit-count target is promised; feasibility depends on circuit structure, representation, algorithm, and available resources.
 
-## 5. Language and interoperability policy
+## 5. Serialization and interoperability policy
 
-Rust is the default for the initial systems core and CPU execution. Lean 4 is used for selected formal definitions and proofs. CUDA is optional and deferred until a correct CPU baseline exists.
+Rust is the default for the systems core and CPU execution. Lean 4 is used for selected formal definitions and proofs. CUDA remains optional and is deferred until a correct CPU baseline exists. Haskell and Elixir may be introduced only for a concrete compiler, planning, or orchestration need.
 
-Haskell and Elixir are not mandatory. They may be introduced later for a concrete compiler/planning or orchestration advantage. Cap'n Proto is a candidate transport, not a fixed dependency. No cross-runtime zero-copy behavior is assumed.
+The platform uses distinct encodings for distinct boundaries:
 
-Any FFI or binary boundary must specify ABI version, buffer length, ownership, lifetime, error propagation, and compatibility. Begin with canonical fixtures and a stable schema; benchmark binary encodings before selecting one.
+- **Rust-to-Rust data exchange:** MUST use rkyv archives. This applies to Rust components exchanging structured data across an in-process, process, or compatible remote-worker boundary. Archive format settings and compatibility profiles MUST be explicit; rkyv bytes are not an unrestricted, architecture-independent public wire format.
+- **Cross-language data exchange:** MUST use Cap'n Proto schemas. This is the language-neutral interchange contract when a participant is not Rust. Schema evolution and compatibility tests are required.
+- **Human-readable fixtures and diagnostics:** Serde with JSON MAY be used for canonical test fixtures, debugging, inspection, and explicit human-facing import/export. It MUST NOT be the default high-throughput internal data path.
+
+These choices do not change QCI semantics. Encodings are adapters around the versioned QCI contract, not alternate definitions of a circuit.
+
+Every binary/FFI boundary MUST specify schema or archive version, buffer length, ownership, lifetime, alignment requirements, error propagation, and compatibility behavior. Untrusted archived data MUST be validated before safe access. No component may depend on another language's private heap representation.
+
+## 6. Distributed execution and network transport
+
+Single-machine, in-process execution remains the initial baseline. The platform is intended to support future execution across multiple networked machines through qorchestrator and remote workers.
+
+RDMA is the selected primary data-plane transport for high-throughput inter-node transfer of large circuit, state, and result buffers. RDMA transports bytes; it does not replace the serialization rules above. Rust-to-Rust payloads use the declared rkyv archive profile, while cross-language payloads use Cap'n Proto. Compact job control and coordination messages may use a separate control channel.
+
+The distributed design MUST define capability negotiation, buffer registration and ownership, completion handling, backpressure, cancellation, failure recovery, and resource limits. A conventional TCP/IP transport SHOULD remain available as a portability and development fallback when RDMA hardware or fabric support is unavailable; both transports MUST preserve the same logical job and result semantics.
+
+RDMA and multi-machine execution are architectural targets, not implemented capabilities. No RDMA availability, performance gain, or distributed correctness is claimed until measured and tested on supported environments. Begin with canonical fixtures and a stable schema; benchmark binary encodings before selecting one.
 
 ## 6. Validation strategy
 
@@ -109,6 +125,6 @@ Any FFI or binary boundary must specify ABI version, buffer length, ownership, l
 5. Implement candidate optimization with explicit proof status and cost estimates.
 6. Expand simulation backends incrementally.
 7. Prototype GPU acceleration only for measured bottlenecks.
-8. Consider distributed orchestration only after local workflows justify it.
+8. Add distributed orchestration after local workflows justify it; use RDMA as the primary inter-node data plane, with a semantics-preserving TCP/IP fallback.
 
 For detailed goals, non-goals, scale benchmarks, and repository boundaries, see [Platform Direction](../vision/platform-direction.md).
