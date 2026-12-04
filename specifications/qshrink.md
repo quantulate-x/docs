@@ -1,8 +1,8 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
-> **Status:** MVP contract v0.3; initial Rust implementation present, CI verification pending  
+> **Status:** MVP contract v0.3; initial Rust implementation verified by CI  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Design target only.
+> **Implementation status:** Initial synchronous Rust MVP is implemented and CI-verified; broader reduction families remain deferred.
 
 ## 1. Purpose
 
