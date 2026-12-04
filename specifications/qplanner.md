@@ -1,6 +1,6 @@
 # QPlanner — Execution Planning Specification
 
-> **Status:** Initial design baseline. The deterministic capability-based planner is the first implementation target; cost prediction and resource guarantees are not implemented by this specification alone.
+> **Status:** Initial implementation baseline. QPlanner now implements circuit profiling, explicit backend selection, deterministic built-in automatic selection, and request-level preflight. Cost prediction and resource guarantees remain deferred.
 
 ## 1. Purpose and boundary
 
@@ -146,7 +146,7 @@ There MUST be no reverse dependency from QSim to QPlanner. QCUDA integrates thro
 
 ## 10. Initial implementation and acceptance criteria
 
-The first implementation should provide:
+The initial implementation provides the following baseline; additional backend descriptors and richer plan metadata remain future work:
 
 1. A reusable circuit profile derived from validated QCI.
 2. Explicit backend selection with no fallback.
