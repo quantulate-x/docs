@@ -84,8 +84,11 @@
 
 ## Phase 7 — optional acceleration and scale-out
 
-- [ ] Prototype CUDA for a CPU-validated bottleneck.
-- [ ] Measure transfer overhead, temporary buffers, peak VRAM, and numerical behavior.
+- [x] Define the initial QCUDA state-vector backend contract and optional CUDA build policy.
+- [x] Add an opt-in QCUDA Rust backend using CUDA Driver/NVRTC bindings and a generic state-vector gate kernel.
+- [x] Add CPU-only preflight/capability tests and an ignored GPU differential test against QSim's reference runner.
+- [ ] Run the differential test on real NVIDIA hardware and verify every supported gate/control case.
+- [ ] Measure transfer overhead, temporary buffers, peak VRAM, and numerical behavior against the CPU reference.
 - [ ] Add GPU support only for demonstrated useful workload classes.
 - [ ] Define the multi-machine job, worker, failure, cancellation, and resource-accounting contracts.
 - [ ] Prototype RDMA as the primary inter-node data plane for bulk buffers and remote execution.
