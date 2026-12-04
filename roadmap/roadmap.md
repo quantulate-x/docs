@@ -56,12 +56,14 @@
 
 ## Phase 5 — qsim backend portfolio
 
-- [ ] Maintain a small state-vector backend as a reference for tractable circuits.
+- [x] Maintain a small CPU state-vector reference runner in QSim for tractable circuits.
+- [x] Add seeded trajectory reference execution for measurement and reset in QSim.
 - [x] Add an initial CPU stabilizer backend for a declared Clifford subset, with randomized differential sampling tests against the state-vector reference (performance optimization remains).
 - [x] Add a synchronous multi-shot API with one-time circuit preflight and deterministic per-shot seed derivation.
 - [ ] Prototype MPS/tensor-network execution for favorable structures.
 - [ ] Evaluate decision diagrams and other representations experimentally.
-- [ ] Add capability declarations, planner explanations, and hard resource checks.
+- [x] Add QSim backend capability declarations and preflight checks.
+- [ ] Add planner explanations and hard resource checks.
 - [ ] Differential-test backends on overlapping tractable workloads.
 
 **Exit criteria:** each backend publishes real capabilities and benchmark evidence; the planner rejects unsupported or over-budget plans instead of silently changing semantics.
