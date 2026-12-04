@@ -239,7 +239,7 @@ The intended component split is:
 | `qcuda` | Optional CUDA kernels/backend |
 | `qorchestrator` | Future job and distributed execution layer |
 
-This is a proposed repository topology, not a statement that a GitHub organization or these repositories have already been created. The organization name is undecided. Until the split is justified, develop in the existing Quantulatex repository with clear module boundaries and versioned contracts. Do not split repositories merely for appearance; split when independent ownership, release cadence, dependency direction, or contributor workflow benefits are concrete.
+This is a proposed repository topology, not a statement that a GitHub organization or these repositories have already been created. The organization name is undecided. Until the split is justified, develop in the existing Quantulate-X repository with clear module boundaries and versioned contracts. Do not split repositories merely for appearance; split when independent ownership, release cadence, dependency direction, or contributor workflow benefits are concrete.
 
 ## 10. Development order
 
