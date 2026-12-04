@@ -38,7 +38,7 @@ The component repositories now exist as separate GitHub repositories. Empty repo
                          |
                    qorchestrator
 
-        qx composes user-facing workflows;
+        q9x composes user-facing workflows;
         qreport consumes result artifacts.
 ```
 
