@@ -552,7 +552,7 @@ Serde derives or optional serializer adapters do not themselves imply runtime se
 
 ### 14.2 Rust-to-Rust exchange: rkyv
 
-Rust components MUST use rkyv for structured data exchanged across Rust process boundaries, including compatible Rust remote workers. It is the selected archive format, not an optional candidate. It MUST NOT be used as a substitute for direct typed communication between components in the same process.
+Rust components MUST use rkyv for structured data exchanged across Rust process boundaries, including compatible Rust remote workers. It is the selected archive format, not an optional candidate. It MUST NOT be used as a substitute for direct typed communication between components in the same process. QCI archive profile v1 is implemented behind the opt-in `archive` feature; the archive contains a magic tag and profile tag, and the reader rejects unknown profiles.
 
 The rkyv archive profile MUST be explicit and versioned. It MUST define the supported rkyv format version, endianness, alignment, pointer-width assumptions, and any format-affecting feature settings. Schema evolution MUST be deliberate: incompatible archived-layout changes require a new archive compatibility version and migration or rejection behavior. Rust-native `usize`/`isize` and implicit platform-sized fields SHOULD NOT appear in long-lived or cross-machine archive contracts; use fixed-width semantic fields instead.
 
