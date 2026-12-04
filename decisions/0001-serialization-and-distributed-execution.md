@@ -6,7 +6,7 @@
 
 ## Context
 
-Quantulatex currently has a Rust QCI implementation that uses Serde with JSON. JSON is useful for readable fixtures and diagnostics, but it is not the desired high-throughput internal data path. The platform also needs a stable language-neutral interchange contract and a future path from single-machine execution to multi-machine execution.
+Quantulate-X currently has a Rust QCI implementation that uses Serde with JSON. JSON is useful for readable fixtures and diagnostics, but it is not the desired high-throughput internal data path. The platform also needs a stable language-neutral interchange contract and a future path from single-machine execution to multi-machine execution.
 
 The QCI semantic model must remain independent of any particular serialization format or network transport. A transport choice must not change circuit meaning, ordering, validation, or execution results.
 
