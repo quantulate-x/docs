@@ -10,7 +10,7 @@ QOpt analyzes a QCI circuit and proposes semantics-preserving transformations un
 
 Dependency direction:
 - QOpt consumes QCI's public circuit model and validation contract.
-- QOpt consumes QProof's stable rule IDs, versions, theorem references, preconditions, and equivalence strength.
+- QOpt consumes the shared `quantulate-x-qproof-catalog` Rust crate, which exports QProof's stable rule IDs, versions, ordered gate patterns, replacement symbols, theorem references, preconditions, and equivalence strength. QOpt MUST NOT maintain a separate copy of the rule table.
 - QOpt does not depend on QSim or QPlanner for its core rewrite engine.
 - A future cost adapter may consume versioned benchmark evidence without changing circuit semantics.
 
@@ -48,13 +48,13 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 The initial Rust implementation is in `quantulate-x/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
-The proof catalog is pinned to QProof source commit `ce1af289b4bfa9ef4537e59691fa8df428a5715f`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 3 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both circuit-context theorem references, preconditions, equivalence kind, and source indices.
+The shared QProof catalog crate is pinned to QProof source commit `41052b302702683631adcfedce1253d2185d2e20`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 3 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both circuit-context theorem references, preconditions, equivalence kind, and source indices.
 
 Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
 
 ## 3. Initial rule set
 
-The initial local candidate set mirrors QProof v1:
+The initial local candidate set is obtained from the canonical shared QProof v1 catalog:
 
 | Rule ID | Input pattern | Replacement |
 |---|---|---|
