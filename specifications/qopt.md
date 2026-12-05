@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Initial architecture contract; implementation not started.  
+> **Status:** Proposal-only Rust candidate generator implemented; local proof catalog is pinned to a QProof revision whose stricter Lean CI is still pending. QOpt CI passes formatting, Clippy with warnings denied, and tests.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quantulate-x/qopt
 
@@ -22,9 +22,9 @@ QOpt MUST distinguish three states:
 2. **Local identity verified:** QProof contains a checked theorem for the local operator identity.
 3. **Circuit-context verified:** a checked theorem establishes that applying the local identity in the declared QCI circuit context preserves the circuit's declared equivalence relation.
 
-The initial QProof v1 theorems establish single-qubit matrix identities. They do not yet establish arbitrary n-qubit circuit-context lifting. Therefore, QOpt MUST NOT label a candidate as circuit-equivalence verified or silently replace the input circuit using those local theorems alone.
+The initial QProof v1 theorems establish single-qubit matrix identities and algebraic 2×2 operator-context preservation. They do not yet establish arbitrary n-qubit QCI circuit-context lifting. Therefore, QOpt MUST NOT label a candidate as circuit-equivalence verified or silently replace the input circuit using those local theorems alone.
 
-Until contextual soundness is available, the QOpt MVP is proposal-only: it returns candidates and their local proof references, but does not commit them into a replacement circuit.
+Until contextual soundness is available, the QOpt MVP is proposal-only: it returns candidates and their local proof references, but does not commit them into a replacement circuit. The current build reports local proof status as Unverified until the exact pinned QProof revision has a successful Lean build and axiom-audit run.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -36,6 +36,14 @@ Every candidate MUST include:
 - deterministic candidate ID/fingerprint.
 
 Only exact operator equality is accepted for the initial rule set. Global-phase equivalence is not a default optimization relation.
+
+## 2.1 Implemented candidate-generation contract
+
+The initial Rust implementation is in `quantulate-x/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
+
+The proof catalog is pinned to an immutable QProof commit. Each candidate carries the catalog revision, stable rule ID/version, theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. The fingerprint is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, and source indices (fingerprint version 1).
+
+Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match.
 
 ## 3. Initial rule set
 
