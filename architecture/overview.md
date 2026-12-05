@@ -2,7 +2,7 @@
 
 > **Status:** Architecture baseline v0.2  
 > **Authority:** The product scope and component boundaries are defined in [Platform Direction](../vision/platform-direction.md). This document describes the architecture of the current Quantulate-X workspace within that platform.  
-> **Implementation status:** Partial. The QCI straight-line core, QSim CPU execution/backends, QPlanner MVP, and QShrink MVP are implemented with passing Rust CI. QCUDA has an initial optional backend implementation, but real-device differential validation and performance measurement remain pending. QProof has a compiled single-qubit Lean semantics/rule catalog with a passing 161-declaration axiom audit; QOpt has a tested proposal-only Rust candidate generator, while n-qubit circuit-context proofs remain pending. Other capabilities in this document are architectural targets, not claims of implementation.
+> **Implementation status:** Partial. The QCI straight-line core, QSim CPU execution/backends, QPlanner MVP, and QShrink MVP are implemented with passing Rust CI. QCUDA has an initial optional backend implementation, but real-device differential validation and performance measurement remain pending. QProof has compiled QCI 1.0 single-qubit circuit-context theorems and passed an explicit 228-declaration axiom audit. QOpt consumes those theorem references and reports circuit-context proof as Verified only for the restricted one-qubit gate subset; it remains proposal-only and does not apply candidates. Multi-qubit contextual proofs remain pending. Other capabilities in this document are architectural targets, not claims of implementation.
 
 ## 1. Role of this repository
 
