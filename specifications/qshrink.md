@@ -1,8 +1,8 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
-> **Status:** MVP contract v0.4; initial proof-aware reduction integration implemented; CI verification pending  
+> **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration CI-verified  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP is implemented; QProof-backed exact-equivalence rewrites are opt-in; broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified; broader reduction families remain deferred.
 
 ## 1. Purpose
 
