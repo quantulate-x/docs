@@ -47,7 +47,7 @@ A scheduler restart recovers persisted queued jobs and converts interrupted runn
 
 ## 4. Scheduling and supervision
 
-The scheduler MUST enforce a positive configured maximum number of active tasks. It MUST NOT dispatch another task while the active count is at the limit.
+The scheduler MUST enforce a positive configured maximum number of active tasks and a positive maximum pending-queue length. It MUST NOT dispatch another task while the active count is at the limit. When the pending queue is full, new submissions MUST be rejected with a stable `:queue_full` error rather than growing memory without bound.
 
 The runtime supervisor uses a one-for-all relationship between the Task.Supervisor and Scheduler. A scheduler failure therefore restarts the task supervisor as well, terminating in-flight local tasks before the scheduler reconstructs jobs from the store.
 
@@ -99,7 +99,7 @@ Implemented in `quantulate-x/qorchestrator`:
 
 - OTP application and one-for-all runtime supervision;
 - DETS-backed job records;
-- bounded scheduler and supervised asynchronous tasks;
+- bounded scheduler and pending queue with supervised asynchronous tasks;
 - isolated worker crashes;
 - bounded exponential retry;
 - cancellation;
