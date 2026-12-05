@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Initial single-qubit formalization source and rule metadata are present and verified. [Lean CI run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442) compiled 6,378 Lake jobs and passed the explicit axiom-audit policy. The audit inspected 161 declarations under the `QProof` module prefix and allowed only `propext`, `Classical.choice`, and `Quot.sound`. Both S/Sdg inverse directions and the algebraic single-qubit context-preservation theorem compile successfully.  
+> **Document status:** Initial single-qubit formalization and the QCI 1.0 single-qubit circuit-context extension are verified. [Lean CI run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458) compiled 6,378 Lake jobs and passed the explicit axiom-audit policy. The audit inspected 228 declarations under the `QProof` module prefix and allowed only `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -55,7 +55,7 @@ QProof defines `SingleQubitContextEq`: two 2×2 operators remain equal when the 
 
 The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z, H, S, Sdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem proves that an exact local product replacement preserves every prefix/suffix sequence in this one-qubit gate language. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
 
-The source for this extension is present, but its latest CI build is pending in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). Do not consume the new context theorem references as verified until that build and the axiom audit pass.
+The implementation and rule-specific context theorems passed Lean compilation and the axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt pins the corresponding source revision `a61456532779a15c22ccc9b281ab2d238d9ed663`.
 
 This remains a **one-qubit** QCI circuit-context result. It does not embed gates into an n-qubit Hilbert space, model controls, parameterized gates, CZ/SWAP, measurement, reset, or dynamic control. QOpt MUST report circuit-context proof as unavailable for circuits outside the formalized subset.
 
