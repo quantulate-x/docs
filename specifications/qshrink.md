@@ -1,8 +1,8 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
-> **Status:** MVP contract v0.3; initial Rust implementation and property-based QCI core tests verified by CI  
+> **Status:** MVP contract v0.4; initial proof-aware reduction integration implemented; CI verification pending  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Initial synchronous Rust MVP is implemented and CI-verified; broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP is implemented; QProof-backed exact-equivalence rewrites are opt-in; broader reduction families remain deferred.
 
 ## 1. Purpose
 
@@ -44,7 +44,7 @@ The planned reduction families are:
 4. **Parameter simplification:** move numeric parameters toward a declared set of simpler values.
 5. **Operand simplification:** simplify controls only when the resulting candidate remains structurally valid.
 
-Only operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Subgraph/causal-cone reduction, parameter simplification, and broader operand rewrites are deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
+Operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. An optional QProof-backed semantic rewrite family is now implemented for the currently verified subset. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Subgraph/causal-cone reduction, parameter simplification, and broader operand rewrites are deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
 
 Every candidate generator must be deterministic under a fixed request configuration and declare its preconditions. The shrinker validates every generated candidate before invoking the oracle.
 
@@ -55,7 +55,7 @@ Causal-cone analysis may identify operations and qubits that cannot influence a 
 It is sound only when the requested output contract, measurement dependencies, classical control, reset semantics, and selected observables are represented completely enough to justify the dependency analysis. If the analysis cannot establish this, it must not remove the candidate region on causal-cone grounds.
 
 
-### 3.2 Proof-aware semantic rewrite reduction (planned)
+### 3.2 Proof-aware semantic rewrite reduction
 
 QProof is a shared formal verification foundation, not a QOpt-only service. QShrink may consume the same versioned exact-equivalence rewrite rules as QOpt as an optional reduction family.
 
@@ -71,7 +71,7 @@ The proof and failure oracle answer different questions. QProof establishes sema
 
 Ordinary operation deletion and unused-qubit removal generally change circuit semantics; they remain governed by the failure oracle and MUST NOT inherit a proof status from an unrelated local rewrite theorem. A proof-backed rewrite is not a promise that a bug will survive: it is only a candidate transformation, and the oracle remains authoritative for failure preservation.
 
-The initial QShrink MVP does not implement this family. It requires a separate API and trace contract, plus cross-repository conformance checks between QCI's Rust representation and QProof's Lean model. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, and feature declarations remain outside the current proof-backed rewrite subset.
+The initial implementation exposes `proof_rewrite_candidates` and an opt-in `ReductionOperators::proof_rewrites` flag, disabled by default to preserve existing behavior. It consumes the shared `quantulate-x-qproof-catalog` Rust crate pinned to a specific QProof source revision; no Lean runtime is loaded. The complete circuit must belong to the verified context subset before any candidates are emitted. Cross-repository QCI Rust-to-Lean conformance checks remain future work. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, classical bits, and feature declarations remain outside the current proof-backed rewrite subset.
 
 ## 4. Algorithm and minimization guarantee
 
@@ -81,7 +81,7 @@ The initial completion guarantee is:
 
 **1-minimal relative to the enabled atomic reduction operators and the supplied oracle.**
 
-For the MVP, the atomic neighborhood consists of (a) deleting any one operation and (b) removing any one currently unreferenced qubit. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final single-operation verification pass. Before reporting 1-minimality, QShrink MUST check every atomic candidate from the final circuit. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
+For the MVP, the atomic neighborhood consists of (a) deleting any one operation and (b) removing any one currently unreferenced qubit. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final single-operation verification pass. Before reporting 1-minimality, QShrink MUST check every enabled atomic candidate from the final circuit, including proof-backed rewrite candidates when that operator is enabled. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
 - globally minimum gate count or qubit count;
 - minimum under reduction operators that were disabled or not implemented;
 - minimum under a different oracle, retry policy, or execution environment;
