@@ -2,7 +2,7 @@
 
 > **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration CI-verified  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quantulate-x/qshrink/actions/runs/47481212100); broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quosep/qshrink/actions/runs/47481212100); broader reduction families remain deferred.
 
 ## 1. Purpose
 
@@ -71,7 +71,7 @@ The proof and failure oracle answer different questions. QProof establishes sema
 
 Ordinary operation deletion and unused-qubit removal generally change circuit semantics; they remain governed by the failure oracle and MUST NOT inherit a proof status from an unrelated local rewrite theorem. A proof-backed rewrite is not a promise that a bug will survive: it is only a candidate transformation, and the oracle remains authoritative for failure preservation.
 
-The implementation exposes `proof_rewrite_candidates` and an opt-in `ReductionOperators::proof_rewrites` flag, disabled by default to preserve existing behavior. Enabling it advances the shrink algorithm version to 2; the circuit fingerprint format remains separately versioned. It consumes the shared `quantulate-x-qproof-catalog` Rust crate pinned to QProof source commit `7b513c301898746619b79efb2e2cab9d83ce680c`; no Lean runtime is loaded. The complete circuit must belong to the verified context subset before any candidates are emitted. Cross-repository QCI Rust-to-Lean conformance checks remain future work. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, classical bits, and feature declarations remain outside the current proof-backed rewrite subset.
+The implementation exposes `proof_rewrite_candidates` and an opt-in `ReductionOperators::proof_rewrites` flag, disabled by default to preserve existing behavior. Enabling it advances the shrink algorithm version to 2; the circuit fingerprint format remains separately versioned. It consumes the shared `quosep-qproof-catalog` Rust crate pinned to QProof source commit `7b513c301898746619b79efb2e2cab9d83ce680c`; no Lean runtime is loaded. The complete circuit must belong to the verified context subset before any candidates are emitted. Cross-repository QCI Rust-to-Lean conformance checks remain future work. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, classical bits, and feature declarations remain outside the current proof-backed rewrite subset.
 
 ## 4. Algorithm and minimization guarantee
 
@@ -195,7 +195,7 @@ The adapter interface is currently test-local, not a stable public QShrink API. 
 
 ## 9.3 Regression fixture format v1
 
-QShrink's initial regression fixture format is UTF-8 TOML with the root marker `format = "quantulate-x.qshrink-regression"` and integer `format_version = 1`. A fixture contains:
+QShrink's initial regression fixture format is UTF-8 TOML with the root marker `format = "quosep.qshrink-regression"` and integer `format_version = 1`. A fixture contains:
 
 - `tools`: QCI IR version, QCI/QSim/QShrink crate versions, and immutable source revisions;
 - `oracle`: stable adapter identity/version, shot count, seed, comparison threshold, and adapter-specific settings;
