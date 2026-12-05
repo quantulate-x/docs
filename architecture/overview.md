@@ -31,15 +31,18 @@ The component repositories now exist as separate GitHub repositories. Empty repo
           /     |       \
          v      v        v
      qshrink  qopt      qsim <---- qcuda
-                 |        ^        optional
-                 v        |
-               qproof  qplanner
-                         ^
-                         |
-                   qorchestrator
+         ^      ^         ^        optional
+         |      |         |
+         +------+---------+
+                |
+              qproof
+       shared formal evidence
 
-        q9x composes user-facing workflows;
-        qreport consumes result artifacts.
+  future consumers: qci conformance,
+                    qplanner, qorchestrator
+
+  q9x composes user-facing workflows;
+  qreport consumes result artifacts.
 ```
 
 All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
