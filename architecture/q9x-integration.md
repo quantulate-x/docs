@@ -63,7 +63,7 @@ Supported initial execution modes:
 
 The CLI asks QPlanner to select a backend with `BackendSelection::Auto`, preserves the exact `ExecutionRequest`, and dispatches the returned backend ID through QSim's `BackendRegistry`. It does not silently fall back after execution failure.
 
-QReport receives a structured report containing circuit metadata, the selected backend and planner reason, the seed, a quantikz circuit diagram, and the execution result. The default QReport configuration enables `quantikz` and `physics`. The generated file is LaTeX source; q9x does not invoke a TeX engine or claim that a PDF has been compiled.
+q9x passes the canonical QCI circuit, QPlanner plan, and QSim output to QReport's optional `platform-adapters` feature. QReport owns conversion into its structured report model, including circuit diagrams, planner metadata, execution results, QOpt/QProof proposal metadata, and QShrink traces. The default QReport configuration enables `quantikz` and `physics`. The generated file is LaTeX source; q9x does not invoke a TeX engine or claim that a PDF has been compiled.
 
 ## 4. Why arbitrary circuit files are not accepted yet
 
@@ -125,7 +125,7 @@ Q9x must remain a thin composition layer. It must not add its own gate model, pl
 2. QPlanner is called before QSim execution.
 3. The selected plan's backend ID and request are passed unchanged to QSim.
 4. QSim does not depend on QPlanner.
-5. QReport consumes structured artifacts and does not execute or reinterpret a circuit.
+5. QReport consumes typed in-process component outputs through its optional adapters and does not execute or reinterpret a circuit.
 6. LaTeX compilation is caller-controlled and outside the initial CLI workflow.
 7. The default workflow is CPU-only. QCUDA remains opt-in, is registered only on explicit backend selection, and requires real-device validation before performance claims.
 8. No network/distributed execution or QOrchestrator dependency is introduced.
@@ -133,8 +133,8 @@ Q9x must remain a thin composition layer. It must not add its own gate model, pl
 
 ## 7. Next integration stages
 
-1. Add stable, versioned artifact adapters so QReport can consume QSim, QPlanner, QOpt, QProof, QShrink, and benchmark artifacts without depending on private internals.
-2. Add explicit external QCUDA backend registration and hardware-gated integration tests.
+1. Define stable, versioned artifact schemas for cross-process and cross-language use; current QReport adapters are typed in-process APIs pinned to component revisions.
+2. Validate QCUDA on real NVIDIA hardware and measure it against the CPU reference.
 3. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
 4. Add reusable examples and cross-repository end-to-end tests.
 5. Stabilize the Rust workflow before designing the Python SDK.
