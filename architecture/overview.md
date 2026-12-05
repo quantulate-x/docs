@@ -84,6 +84,10 @@ QSim is a portfolio of execution backends. It owns backend implementations, exec
 
 QPlanner is a separate planning component. It analyzes QCI circuits, evaluates QSim backend capabilities and execution-mode compatibility, and returns an explainable plan keyed by a stable backend ID. QSim's registry can include external implementations under the same execution contract; QPlanner accepts caller-owned registries for explicit external-backend selection. Its initial automatic policy remains limited to built-in CPU backends and does not rank external implementations by registration order. QPlanner does not execute circuits or own backend algorithms. Cost prediction and resource-budget guarantees are deferred. A plan is never a substitute for runtime allocation checks. Exact-model simulation may still have floating-point rounding error; intentional approximation must be labeled and configured explicitly.
 
+### 3.5 Reporting
+
+QReport owns structured report assembly and LaTeX typesetting from result and diagnostic artifacts. Its initial Rust API emits article source with escaped text, tables, display math, and optional quantikz circuit grids. The default package profile enables quantikz and physics; braket is an alternative notation package because it overlaps with physics commands. QReport does not execute the TeX toolchain. Adapters from QSim, QPlanner, QOpt, QProof, QShrink, Benchmarks, and QOrchestrator remain incremental integration work.
+
 ## 4. Resource and hardware policy
 
 The project does not designate a reference machine or fixed hardware configuration. Resource budgets are configurable and must be evaluated against the resources available at runtime.
