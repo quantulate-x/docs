@@ -44,8 +44,8 @@
 - [x] Define exact equality versus equality up to global phase.
 - [x] Version rewrite-rule identifiers and preconditions.
 - [x] Document the trusted computing base and unverified implementation layers.
-- [ ] Verify arbitrary-width computational-basis statevectors and local single-qubit operator embedding.
-- [ ] Prove embedded-operator composition and n-qubit circuit-context rewrite preservation.
+- [x] Verify arbitrary-width computational-basis statevectors, local single-qubit operator embedding, embedded identity action, and generic sequence-context lifting.
+- [ ] Prove embedded-operator composition and instantiate n-qubit circuit-context preservation for the v1 rewrite rules.
 
 **Verification status:** The initial corrected QProof source passed real Lean compilation and explicit axiom audit in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). The follow-up QCI 1.0 single-qubit context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458): Lake compiled 6,378 jobs, and the axiom-audit tool inspected 228 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were allowlisted. Rule-specific context theorems cover all v1 rewrites, including both S/Sdg orders.
 
