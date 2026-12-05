@@ -17,7 +17,8 @@ The proposed component boundaries are:
 - `qsim`: execution backends, execution contracts, and capability declarations;
 - `qplanner`: circuit analysis and deterministic execution-plan selection;
 - `qcuda`: optional GPU acceleration;
-- `qorchestrator`: optional future job/distributed execution.
+- `parallel`: bounded in-process execution of independent QSim jobs;
+- `qorchestrator`: optional future multi-machine job/distributed execution.
 
 The initial `q9x` vertical slice composes QCI, QPlanner, QSim, and QReport in-process. See [q9x Integration Workflow](q9x-integration.md). The executable is named `q9x`; its implementation repository is `quantulate-x/cli`.
 
@@ -84,11 +85,19 @@ Candidate search and proof checking are separate. An e-graph can represent equal
 
 QSim is a portfolio of execution backends. It owns backend implementations, execution modes, result contracts, capability declarations, and request preflight. State vector, stabilizer, tensor-network/MPS, and experimental compressed representations have different favorable regions and different worst cases.
 
-QPlanner is a separate planning component. It analyzes QCI circuits, evaluates QSim backend capabilities and execution-mode compatibility, and returns an explainable plan keyed by a stable backend ID. QSim's registry can include external implementations under the same execution contract; QPlanner accepts caller-owned registries for explicit external-backend selection. Its initial automatic policy remains limited to built-in CPU backends and does not rank external implementations by registration order. QPlanner does not execute circuits or own backend algorithms. Cost prediction and resource-budget guarantees are deferred. A plan is never a substitute for runtime allocation checks. Exact-model simulation may still have floating-point rounding error; intentional approximation must be labeled and configured explicitly.
+QPlanner is a separate planning component. It analyzes QCI circuits, evaluates QSim backend capabilities and execution-mode compatibility, and returns an explainable plan keyed by a stable backend ID. Parallel consumes already-selected backend execution and runs independent jobs concurrently; it does not replace planning. QSim's registry can include external implementations under the same execution contract; QPlanner accepts caller-owned registries for explicit external-backend selection. Its initial automatic policy remains limited to built-in CPU backends and does not rank external implementations by registration order. QPlanner does not execute circuits or own backend algorithms. Cost prediction and resource-budget guarantees are deferred. A plan is never a substitute for runtime allocation checks. Exact-model simulation may still have floating-point rounding error; intentional approximation must be labeled and configured explicitly.
 
 ### 3.5 Reporting
 
 QReport owns structured report assembly and LaTeX typesetting from result and diagnostic artifacts. Its initial Rust API emits article source with escaped text, tables, display math, and optional quantikz circuit grids. The default package profile enables quantikz and physics; braket is an alternative notation package because it overlaps with physics commands. QReport does not execute the TeX toolchain. Adapters from QSim, QPlanner, QOpt, QProof, QShrink, Benchmarks, and QOrchestrator remain incremental integration work.
+
+### 3.6 Parallel batch execution
+
+The parallel component provides bounded, in-process execution of independent QCI circuit and QSim request pairs. Its unit of parallelism is a complete job, not a gate or a state-vector partition. It uses a reusable Rayon worker pool because the current QSim execution API is synchronous and CPU-oriented; it does not add an async runtime to the simulator path.
+
+The caller or QPlanner selects the backend before dispatch. Parallel preserves each request, including its seed, associates each result with a caller-assigned unique job ID, and returns results in submission order. Ordinary execution errors and unwinding panics are isolated per job. Cancellation is cooperative before dispatch; a synchronous execution already in progress is not forcibly interrupted. The initial QSim convenience API accepts a concrete Sync backend or a caller-provided executor closure; it does not share QSim's currently non-Sync trait-object registry across workers.
+
+This component is local batch parallelism, not distributed scheduling. It makes no speedup guarantee: workload size, state-vector memory pressure, and memory bandwidth determine whether parallel execution helps. See the [parallel component](https://github.com/quantulate-x/parallel) for its API and tests.
 
 ## 4. Resource and hardware policy
 
