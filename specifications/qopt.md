@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844). QOpt's shared-catalog integration, including positive/negative controls, canonical pattern matching, and mismatched-control rejection, passes formatting, Clippy with warnings denied, and all 9 tests in [run 47481203008](https://github.com/quantulate-x/qopt/actions/runs/47480470951).  
+> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844). QOpt's shared-catalog integration, including positive/negative controls, canonical pattern matching, and mismatched-control rejection, passes formatting, Clippy with warnings denied, and all 9 tests in [run 47481652854](https://github.com/quantulate-x/qopt/actions/runs/47480470951).  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quantulate-x/qopt
 
