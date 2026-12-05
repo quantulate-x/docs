@@ -8,6 +8,7 @@ Use this directory for decisions that change or clarify cross-component contract
 - [ADR 0002: Separate Execution Planning from QSim](0002-planner-separation.md) — QSim owns backend execution and capabilities; QPlanner owns deterministic backend selection and plan explanations.
 - [ADR 0003: QCI 1.0 Straight-Line Core](0003-qci-core-semantics.md) — freeze the implemented gate/measurement/reset/barrier semantics without claiming the unimplemented dynamic-control or source-metadata extensions.
 - [ADR 0004: QProof Exact Gate Semantics Baseline](0004-qproof-formal-semantics.md) — establish exact single-qubit matrix semantics, equality relations, versioned rewrite rules, and the Lean trusted computing base.
+- [ADR 0005: Proof-Gated, Proposal-Only QOpt Baseline](0005-qopt-proof-gating.md) — keep local identities distinct from circuit-context proofs and defer mutation, e-graphs, and runtime prediction.
 
 ## When to write an ADR
 
