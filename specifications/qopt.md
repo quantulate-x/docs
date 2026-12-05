@@ -43,7 +43,7 @@ The initial Rust implementation is in `quantulate-x/qopt`. It validates the comp
 
 The proof catalog is pinned to an immutable QProof commit. Each candidate carries the catalog revision, stable rule ID/version, theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. The fingerprint is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, theorem reference, preconditions, equivalence kind, and source indices (fingerprint version 1).
 
-Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match.
+Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
 
 ## 3. Initial rule set
 
