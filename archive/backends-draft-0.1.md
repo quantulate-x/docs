@@ -2,15 +2,15 @@
 
 ---
 
-# Quantulate-X Backend Architecture
+# Quosep Backend Architecture
 
 > **Document status:** Proposed specification, draft 0.1  
 > **Related documents:** [Architecture](../architecture/overview.md), [Circuit IR](../specifications/qci.md)  
 > **Implementation status:** Design contract only; this document does not claim that any backend is implemented or benchmarked.
 
-This document defines how Quantulate-X represents, selects, budgets, and executes simulation backends. Backend selection is an explicit, explainable decision based on circuit semantics, structural estimates, requested outputs, and available resources.
+This document defines how Quosep represents, selects, budgets, and executes simulation backends. Backend selection is an explicit, explainable decision based on circuit semantics, structural estimates, requested outputs, and available resources.
 
-Quantulate-X does not promise efficient classical simulation of arbitrary large, highly entangled universal circuits. It MUST NOT silently change an exact request into an approximate computation.
+Quosep does not promise efficient classical simulation of arbitrary large, highly entangled universal circuits. It MUST NOT silently change an exact request into an approximate computation.
 
 The words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are normative.
 
@@ -104,7 +104,7 @@ The simulator MUST NOT assume a fixed development machine or publish default bud
 
 These budgets are policy inputs, not guaranteed safe limits. The runtime MUST query available memory at execution time and MUST handle allocation failure even after a successful estimate.
 
-A user-configured budget MUST be treated as a hard ceiling for Quantulate-X-owned allocations. If a backend cannot enforce or reliably account for a memory category, it MUST report that limitation and use a conservative estimate.
+A user-configured budget MUST be treated as a hard ceiling for Quosep-owned allocations. If a backend cannot enforce or reliably account for a memory category, it MUST report that limitation and use a conservative estimate.
 
 ### 2.3 Safety margin and allocation accounting
 
@@ -212,7 +212,7 @@ Methods such as stabilizer decomposition or sum-over-Cliffords MAY be explored l
 
 ### 5.1 Two distinct execution modes
 
-“Tensor network” is not one exactness class. Quantulate-X MUST distinguish:
+“Tensor network” is not one exactness class. Quosep MUST distinguish:
 
 1. **Exact contraction:** represent the circuit or state as a tensor network and contract it without truncating nonzero contributions. This is exact-model / floating-point numerics. The contraction may still require exponential time or memory.
 2. **Truncated MPS or other bounded representation:** use decomposition (for example, SVD) and discard or approximate components to keep tensor sizes bounded. This is an approximate model unless the implementation proves that no nonzero component was discarded.
@@ -496,11 +496,11 @@ These decisions MUST be resolved with conformance tests and reproducible benchma
 
 ## 15. References
 
-These references provide implementation context, not normative Quantulate-X semantics:
+These references provide implementation context, not normative Quosep semantics:
 
 - NVIDIA CUDA-Q tensor-network simulators: https://nvidia.github.io/cuda-quantum/latest/using/backends/sims/tnsims.html — distinguishes exact tensor-network contraction from truncated MPS simulation and documents workspace considerations.
 - NVIDIA cuQuantum tensor-network APIs: https://docs.nvidia.com/cuda/cuquantum/latest/python/tensornet.html — describes contraction-oriented outputs such as amplitudes, reduced density matrices, and expectation-value workflows.
 - PennyLane Lightning Tensor: https://docs.pennylane.ai/projects/lightning/en/stable/lightning_tensor/device.html — documents MPS and exact tensor-network execution modes.
 - Pawsey GPU circuit simulation guide: https://pawsey.atlassian.net/wiki/spaces/US/pages/1353023551/GPU+Circuit+Simulation — summarizes state-vector memory scaling and MPS entanglement limitations.
 
-Quantulate-X's IR and backend contracts remain authoritative for Quantulate-X implementations.
+Quosep's IR and backend contracts remain authoritative for Quosep implementations.
