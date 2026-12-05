@@ -8,9 +8,18 @@
 
 ## 1. Responsibility
 
-QProof owns machine-checked mathematical semantics and proofs for selected quantum-gate identities and rewrite rules. It does not execute circuits, optimize circuits, parse QCI archives, or choose simulation backends.
+QProof is the platform-wide formal verification foundation. It owns machine-checked mathematical semantics, reusable lemmas, invariant statements, and versioned theorem evidence for selected Quantulate-X contracts. QOpt is an initial consumer, not the exclusive consumer.
 
-QProof is a proof artifact repository. QOpt may consume its stable rule identifiers and theorem references, but QOpt must not treat an unverified rewrite as proven.
+Potential consumers include:
+
+- **QCI:** formal reference semantics and conformance obligations for the canonical IR;
+- **QOpt:** proof-gated optimization candidates and rewrite soundness;
+- **QShrink:** semantics-preserving rewrite reductions, used together with—not instead of—the failure oracle;
+- **QSim/QCUDA:** formal reference behavior and implementation-refinement obligations, complemented by differential tests;
+- **QPlanner:** selected planning-policy invariants once policy contracts stabilize;
+- **QOrchestrator:** job lifecycle, cancellation, and resource-accounting invariants.
+
+QProof does not execute circuits, optimize or shrink circuits, parse QCI archives, select simulation backends, or prove that a concrete Rust/CUDA implementation conforms merely because its mathematical model is proven. Each consumer must separately establish that its input satisfies the theorem's exact preconditions and that its QCI-to-Lean mapping is conformant.
 
 ## 2. Initial semantic domain
 
@@ -110,6 +119,8 @@ A passing build demonstrates that the declarations type-check under the pinned t
 
 ## 7. Integration boundary
 
-QProof depends on mathematical definitions and does not depend on QCI's Rust implementation or QSim. The mapping from QCI 1.0 gate names to formal definitions is documented. Automated cross-repository conformance checks against the Rust QCI crate remain future work.
+QProof depends on mathematical definitions and does not depend on QCI's Rust implementation, QSim, QOpt, or QShrink. The mapping from QCI 1.0 gate names to formal definitions is documented. Automated cross-repository conformance checks against the Rust QCI crate remain future work.
 
-QOpt may refer to QProof's rule identifiers and theorem references. It MUST preserve each rule's preconditions and equivalence relation and MUST NOT label an unproved candidate as formally verified.
+Consumers MUST NOT add a mandatory Lean/Mathlib runtime dependency merely to use reviewed theorem evidence. Integration metadata must identify the QCI semantic version, QProof revision/catalog, stable theorem or rule ID, exact preconditions, and equivalence/property being claimed. A consumer may report `Verified` only after checking all theorem preconditions and the required mapping assumptions; unsupported scope is `Unavailable`, and untrusted or stale evidence is `Unverified` or rejected.
+
+QOpt may use rewrite theorem references to produce optimization candidates. QShrink may use the same exact-equivalence rules as an optional proof-aware reduction family, but it MUST still invoke its caller-owned failure oracle: theorem applicability establishes semantic preservation under the formal model, while an oracle `FAIL` independently establishes that the target failure remains reproducible. Ordinary operation/qubit deletion is not semantics-preserving in general and remains oracle-defined. QSim and QCUDA may use QProof semantics as reference contracts, but claims about implementation correctness require separate conformance/refinement evidence and differential testing. QPlanner and QOrchestrator may consume future proofs of stable policy/state-machine invariants without taking ownership of QProof.
