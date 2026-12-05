@@ -2,7 +2,7 @@
 
 > **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration CI-verified  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481016147](https://github.com/quantulate-x/qshrink/actions/runs/47481016147); broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quantulate-x/qshrink/actions/runs/47481016147); broader reduction families remain deferred.
 
 ## 1. Purpose
 
