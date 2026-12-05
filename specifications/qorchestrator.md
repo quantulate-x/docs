@@ -84,7 +84,7 @@ Before multi-node execution, the platform must define shared durable job ownersh
 
 ## 9. Cross-language and distributed evolution
 
-The accepted platform serialization ADR remains authoritative:
+The accepted platform serialization ADR remains authoritative. ADR 0008 records the BEAM binding evaluation: the current third-party Erlang implementation is not accepted as a production dependency without an OTP/schema compatibility audit, and a Port alone does not provide Cap'n Proto encoding or decoding:
 
 - Cap'n Proto is required for Elixir/Rust interchange.
 - rkyv remains the Rust-to-Rust process-boundary archive format under a negotiated profile.
