@@ -3,11 +3,11 @@
 > **Document status:** Core semantics accepted for the implemented straight-line subset; dynamic-control and metadata extensions remain proposed.  
 > **IR schema version:** `1.0` (implemented core subset)  
 > **Related design:** [architecture overview](../architecture/overview.md)   
-> **Implementation status:** The Rust [`quantulate-x/qci`](https://github.com/quantulate-x/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v1. An initial QCI 1.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quantulate-x/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quantulate-x/qsim`](https://github.com/quantulate-x/qsim). Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. The implemented straight-line core is accepted as the QCI 1.0 semantic baseline. This does not claim that every schema-level extension described below is implemented; the structured `if` operation and source metadata remain deferred from the current Rust data model.
+> **Implementation status:** The Rust [`quosep/qci`](https://github.com/quosep/qci) crate provides the versioned circuit/operation model, structural validation, Clifford classification, and the optional rkyv archive profile v1. An initial QCI 1.0 Cap'n Proto schema is now maintained at [`schemas/qci.capnp`](https://github.com/quosep/qci/blob/main/schemas/qci.capnp) and compiled in QCI CI; generated Rust/BEAM bindings and cross-language conformance fixtures remain pending. QCI does not execute circuits, negotiate backend capabilities, or provide JSON compatibility. State-vector reference execution, seeded measurement/reset trajectories, backend capability declarations, and stabilizer simulation are owned by [`quosep/qsim`](https://github.com/quosep/qsim). Structured `if`, source spans, circuit metadata, symbolic parameters, and additional simulation backends are not yet implemented. The implemented straight-line core is accepted as the QCI 1.0 semantic baseline. This does not claim that every schema-level extension described below is implemented; the structured `if` operation and source metadata remain deferred from the current Rust data model.
 
 This document specifies the language-neutral circuit representation shared by the platform's frontends, qshrink, qopt, qproof integration, and qsim backends. It is the semantic contract for all components; no component may redefine gate or operation meaning privately. It defines operation meaning, indexing, ordering, validation, measurement behavior, and interchange requirements. An implementation must not infer semantics from a gate's name alone.
 
-**Naming and scope:** QCI (Quantulate-X Circuit Intermediate Representation) is the platform's canonical, language-neutral representation for quantum circuits. It defines shared circuit structure and semantics for frontends, analysis tools, optimizers, and simulation backends. External data exchange, when needed, is handled by explicitly specified adapters.
+**Naming and scope:** QCI (Quosep Circuit Intermediate Representation) is the platform's canonical, language-neutral representation for quantum circuits. It defines shared circuit structure and semantics for frontends, analysis tools, optimizers, and simulation backends. External data exchange, when needed, is handled by explicitly specified adapters.
 
 The words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are used as normative requirements.
 
@@ -37,7 +37,7 @@ Every serialized circuit MUST carry an `ir_version` field with a major and minor
 - A reader MAY accept a newer minor version only if it can prove that all encountered required features are understood. Otherwise it MUST reject the input with an `UnsupportedFeature` diagnostic.
 - A reader MUST NOT silently drop an unknown operation, required field, condition, or semantic annotation.
 
-The schema version is distinct from the Quantulate-X application version, frontend language version, and backend version.
+The schema version is distinct from the Quosep application version, frontend language version, and backend version.
 
 ### 2.2 Feature declarations
 
@@ -79,7 +79,7 @@ $$
 |0\rangle^{\otimes n}.
 $$
 
-Classical bits are initialized to zero. This deterministic initialization is a Quantulate-X IR rule. A frontend that imports a source language with different initialization semantics MUST insert explicit initialization/reset operations or reject the source program; it MUST NOT silently assume equivalence.
+Classical bits are initialized to zero. This deterministic initialization is a Quosep IR rule. A frontend that imports a source language with different initialization semantics MUST insert explicit initialization/reset operations or reject the source program; it MUST NOT silently assume equivalence.
 
 A future extension may add explicit initial states, density matrices, or state preparation. Those are not part of schema 1.0.
 
@@ -281,7 +281,7 @@ $$
 \frac{P_b^{(q)}|\psi\rangle}{\sqrt{p(b)}}.
 $$
 
-The sampled outcome is written to the target classical bit. Measurement is non-destructive: the measured qubit remains part of the circuit and can be used by later operations. This matches the projective Z-measurement model used by common circuit languages, but Quantulate-X defines its own IR contract. See the OpenQASM instruction reference for a related language's measurement and reset description: https://openqasm.com/versions/3.0/language/insts.html.
+The sampled outcome is written to the target classical bit. Measurement is non-destructive: the measured qubit remains part of the circuit and can be used by later operations. This matches the projective Z-measurement model used by common circuit languages, but Quosep defines its own IR contract. See the OpenQASM instruction reference for a related language's measurement and reset description: https://openqasm.com/versions/3.0/language/insts.html.
 
 ### 7.3 Repeated writes
 
@@ -671,14 +671,14 @@ A frontend translates source-language constructs into this IR. It must preserve 
 
 ### 17.1 OpenQASM
 
-OpenQASM 3 includes quantum declarations, gates, measurement, reset, and classical feed-forward constructs. Quantulate-X will support only a declared subset at first; it does not claim full OpenQASM 2 or 3 conformance.
+OpenQASM 3 includes quantum declarations, gates, measurement, reset, and classical feed-forward constructs. Quosep will support only a declared subset at first; it does not claim full OpenQASM 2 or 3 conformance.
 
 Relevant references:
 - OpenQASM project and current language specification: https://github.com/openqasm/openqasm
 - OpenQASM 3.0 built-in quantum instructions (measurement/reset): https://openqasm.com/versions/3.0/language/insts.html
 - OpenQASM 3.0 types and qubit indexing: https://openqasm.com/versions/3.0/language/types.html
 
-The frontend must explicitly map source register ordering, bit ordering, gate definitions, and conditional semantics to the Quantulate-X conventions. If source semantics cannot be represented without loss, it must reject the program with a precise diagnostic rather than approximate the meaning.
+The frontend must explicitly map source register ordering, bit ordering, gate definitions, and conditional semantics to the Quosep conventions. If source semantics cannot be represented without loss, it must reject the program with a precise diagnostic rather than approximate the meaning.
 
 ### 17.2 Native API
 
