@@ -24,27 +24,25 @@ The component repositories now exist as separate GitHub repositories. Empty repo
 ## 2. Dependency direction
 
 ```text
-              qproof
-       shared formal evidence
-          |      |       |
-          v      v       v
-       qshrink  qopt   qsim/qcuda
-          ^      ^       ^
-          |      |       |
-          +------+-------+
-                 |
-                qci
-          /      |       \
-         v       v        v
-      qshrink   qopt     qsim
-                          ^
-                        qcuda
+frontends / generators
+          |
+          v
+         qci
+      /   |   \
+     v    v    v
+ qshrink qopt qsim <---- qcuda
+     ^    ^     ^
+     |    |     |
+     +----+-----+
+          |
+        qproof
+  shared formal evidence
 
-  future consumers: qci conformance,
-                    qplanner, qorchestrator
+future proof consumers:
+  qci conformance, qplanner, qorchestrator
 
-  q9x composes user-facing workflows;
-  qreport consumes result artifacts.
+q9x composes user-facing workflows;
+qreport consumes result artifacts.
 ```
 
 All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
