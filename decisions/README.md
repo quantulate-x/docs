@@ -12,6 +12,8 @@ Use this directory for decisions that change or clarify cross-component contract
 - [ADR 0006: Arbitrary-Width Single-Qubit Circuit-Context Proofs](0006-arbitrary-width-single-qubit-context-proofs.md) — establish arbitrary-width single-qubit rewrite-context lifting; controlled single-qubit contexts were subsequently added under the same proof foundation.
 - [ADR 0007: QProof as a Shared Formal Verification Foundation](0007-qproof-shared-verification-foundation.md) — make formal semantics reusable across QCI, QOpt, QShrink, simulation, planning, and orchestration, with explicit evidence scope.
 
+- [ADR 0008: BEAM Cap'n Proto Binding Evaluation](0008-beam-capnp-binding-evaluation.md) — do not adopt the current work-in-progress Erlang binding without an OTP/schema compatibility audit; a Port is an isolation mechanism, not a serializer.
+
 ## When to write an ADR
 
 Create an ADR when a decision:
