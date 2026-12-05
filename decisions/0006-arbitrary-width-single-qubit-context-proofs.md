@@ -33,11 +33,11 @@ A circuit with multiple qubits is supported only when its operations all belong 
 ## Verification
 
 - QProof source revision: `4ba76c541d496013ee300d9bf8eec05db351dbc7`
-- Lean CI: [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215)
+- Lean CI: [run 47476612215](https://github.com/quosep/qproof/actions/runs/47476612215)
 - Lean build: 6,378 Lake jobs
 - Axiom audit: 289 declarations under `QProof`
 - Allowed axiom dependencies: `propext`, `Classical.choice`, `Quot.sound`
-- QOpt integration CI: [run 47476975039](https://github.com/quantulate-x/qopt/actions/runs/47476975039), format, Clippy with warnings denied, and all 7 tests passing
+- QOpt integration CI: [run 47476975039](https://github.com/quosep/qopt/actions/runs/47476975039), format, Clippy with warnings denied, and all 7 tests passing
 
 ## Consequences
 
