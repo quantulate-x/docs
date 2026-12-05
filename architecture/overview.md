@@ -100,6 +100,14 @@ The caller or QPlanner selects the backend before dispatch. Parallel preserves e
 
 This component is local batch parallelism, not distributed scheduling. It makes no speedup guarantee: workload size, state-vector memory pressure, and memory bandwidth determine whether parallel execution helps. See the [parallel component](https://github.com/quantulate-x/parallel) for its API and tests.
 
+### 3.7 Job orchestration
+
+QOrchestrator owns job admission, lifecycle transitions, bounded scheduling, retry, cancellation, and worker supervision. Its v0.1 implementation is a single-node Elixir/OTP application with a local DETS store. The Task.Supervisor and Scheduler are supervised together with a one-for-all strategy so an orchestration-process failure terminates in-flight local tasks before persisted jobs are recovered.
+
+QOrchestrator does not own backend selection or simulation. Its future Rust adapter must call QPlanner, then QSim, and may use Parallel for bounded local batches. The current executor behaviour is an integration seam only; the Cap'n Proto cross-language envelope and Rust adapter are not yet implemented.
+
+DETS does not replicate records or provide multi-node consensus. The current implementation is not highly available across hosts. Multi-node execution requires a separate design for shared durable ownership, leases/fencing, duplicate suppression, node membership, failure detection, cancellation arbitration, and resource accounting. See [QOrchestrator specification](../specifications/qorchestrator.md).
+
 ## 4. Resource and hardware policy
 
 The project does not designate a reference machine or fixed hardware configuration. Resource budgets are configurable and must be evaluated against the resources available at runtime.
@@ -162,10 +170,3 @@ RDMA and multi-machine execution are architectural targets, not implemented capa
 
 For detailed goals, non-goals, scale benchmarks, and repository boundaries, see [Platform Direction](../vision/platform-direction.md).
 
-### 3.7 Job orchestration
-
-QOrchestrator owns job admission, lifecycle transitions, bounded scheduling, retry, cancellation, and worker supervision. Its v0.1 implementation is a single-node Elixir/OTP application with a local DETS store. The Task.Supervisor and Scheduler are supervised together with a one-for-all strategy so an orchestration-process failure terminates in-flight local tasks before persisted jobs are recovered.
-
-QOrchestrator does not own backend selection or simulation. Its future Rust adapter must call QPlanner, then QSim, and may use Parallel for bounded local batches. The current executor behaviour is an integration seam only; the Cap'n Proto cross-language envelope and Rust adapter are not yet implemented.
-
-DETS does not replicate records or provide multi-node consensus. The current implementation is not highly available across hosts. Multi-node execution requires a separate design for shared durable ownership, leases/fencing, duplicate suppression, node membership, failure detection, cancellation arbitration, and resource accounting. See [QOrchestrator specification](../specifications/qorchestrator.md).
