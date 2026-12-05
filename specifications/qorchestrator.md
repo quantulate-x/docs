@@ -107,3 +107,11 @@ Implemented in `quantulate-x/qorchestrator`:
 - eight tests for concurrency limits, queue backpressure, worker crash isolation, retries, cancellation, persistence, scheduler recovery, and supervisor-level recovery after Scheduler failure.
 
 Not implemented: production-supported BEAM Cap'n Proto bindings, supervised Rust Port/transport, complete cross-language conformance across all message variants, external-result codec/provider, QPlanner/QSim adapter, multi-node execution, distributed persistence, node failure detection, RDMA, global quotas, and exactly-once effects.
+
+## 12. Cross-process protocol correlation
+
+The Cap'n Proto `JobRequest` and `JobReply` messages include a transport-level `requestId: UInt64`. A reply MUST echo the request ID of the request it answers. This ID is independent of the durable `jobId`: multiple status, cancellation, or result requests for the same job may be outstanding concurrently.
+
+The request ID is scoped to one sidecar connection and MUST NOT be used as a durable job identifier or idempotency key. The Port owner is responsible for allocating IDs without reusing an ID while it may still have a pending request. Timed-out requests are removed from the pending map; late replies are discarded and recorded as diagnostics.
+
+The sidecar transport design is proposed in [ADR 0009](../decisions/0009-qorchestrator-sidecar-transport.md). No production Port owner or Rust sidecar is implemented yet. The current schema field addition is not evidence of a functioning multiplexed transport.
