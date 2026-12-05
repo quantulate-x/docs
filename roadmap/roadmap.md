@@ -39,15 +39,15 @@
 
 ## Phase 3 — qproof foundation
 
-- [ ] Formalize a deliberately small gate semantics.
-- [ ] Prove a small set of exact identities and inverses.
-- [ ] Define exact equality versus equality up to global phase.
-- [ ] Version rewrite-rule identifiers and preconditions.
+- [x] Formalize a deliberately small gate semantics.
+- [x] Prove a small set of exact identities and inverses.
+- [x] Define exact equality versus equality up to global phase.
+- [x] Version rewrite-rule identifiers and preconditions.
 - [x] Document the trusted computing base and unverified implementation layers.
 
-**Verification status:** The Lean source and rule catalog are present, but the first real CI build exposed compiler/proof issues after earlier false-positive successes (`Nothing to build`). The default Lake library target is now configured and a corrected build is pending in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974). Do not mark the formalization or proof exit criteria complete until CI compiles the actual library and the axiom audit output is reviewed.
+**Verification status:** The first genuine Lean build passed in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974), compiling the actual library and axiom-audit module (6,378 Lake jobs). The reviewed theorem set depends only on `propext`, `Classical.choice`, and `Quot.sound`. A follow-up adds both directions of the S/Sdg inverse rule and enables explicit CI enforcement of the sorry/axiom policy; that stricter run is [run 47460087510](https://github.com/quantulate-x/qproof/actions/runs/47460087510) and remains pending.
 
-**Exit criteria:** Each exported exact-identity rule has a kernel-checked theorem reference and unconditional precondition. Multi-qubit/contextual soundness and automated axiom-policy enforcement remain future work.
+**Exit criteria:** Met for the initial single-qubit rule set once the stricter CI policy run passes. Multi-qubit/contextual soundness and cross-repository QCI conformance remain future work.
 
 ## Phase 4 — qopt foundation
 
