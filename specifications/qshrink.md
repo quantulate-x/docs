@@ -16,7 +16,7 @@ A shrink request contains:
 
 - a structurally valid QCI 1.0 circuit;
 - a caller-owned failure oracle;
-- an explicit reduction configuration;
+- an explicit reduction configuration, including an opt-in QProof rewrite operator (disabled by default);
 - execution limits (oracle-call budget, wall-time budget, and cancellation);
 - the implementation's versioned deterministic candidate-ordering algorithm;
 - optional caller-supplied oracle identity/version/configuration metadata;
@@ -65,13 +65,13 @@ This family is distinct from deletion:
 - The initial eligible subset is QProof's verified arbitrary-width single-qubit language: I/X/Y/Z/H/S/Sdg, optionally with target-disjoint positive/negative controls.
 - A controlled pair must have the same target and identical ordered control predicates. The replacement must preserve those predicates.
 - The rewrite candidate must pass QCI structural validation, satisfy the theorem preconditions, and still return FAIL from the caller's failure oracle before it is accepted.
-- The trace must distinguish proof-backed rewrites from ordinary operation/range deletion and record the QProof revision, stable rule ID/version, theorem reference, and proof applicability result.
+- The trace must distinguish proof-backed rewrites from ordinary operation/range deletion and record the QProof catalog revision, pinned source revision, stable rule ID/version, theorem reference, and proof applicability result. `ShrinkResult` also reports whether the proof context was Verified or Unavailable and records catalog provenance whenever the operator is enabled.
 
 The proof and failure oracle answer different questions. QProof establishes semantic equivalence in the formal model. The failure oracle establishes that the particular target failure is still reproduced. A theorem match alone MUST NOT accept a candidate, and an oracle FAIL alone MUST NOT be described as a semantic-equivalence proof.
 
 Ordinary operation deletion and unused-qubit removal generally change circuit semantics; they remain governed by the failure oracle and MUST NOT inherit a proof status from an unrelated local rewrite theorem. A proof-backed rewrite is not a promise that a bug will survive: it is only a candidate transformation, and the oracle remains authoritative for failure preservation.
 
-The initial implementation exposes `proof_rewrite_candidates` and an opt-in `ReductionOperators::proof_rewrites` flag, disabled by default to preserve existing behavior. It consumes the shared `quantulate-x-qproof-catalog` Rust crate pinned to a specific QProof source revision; no Lean runtime is loaded. The complete circuit must belong to the verified context subset before any candidates are emitted. Cross-repository QCI Rust-to-Lean conformance checks remain future work. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, classical bits, and feature declarations remain outside the current proof-backed rewrite subset.
+The implementation exposes `proof_rewrite_candidates` and an opt-in `ReductionOperators::proof_rewrites` flag, disabled by default to preserve existing behavior. Enabling it advances the shrink algorithm version to 2; the circuit fingerprint format remains separately versioned. It consumes the shared `quantulate-x-qproof-catalog` Rust crate pinned to a specific QProof source revision; no Lean runtime is loaded. The complete circuit must belong to the verified context subset before any candidates are emitted. Cross-repository QCI Rust-to-Lean conformance checks remain future work. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, classical bits, and feature declarations remain outside the current proof-backed rewrite subset.
 
 ## 4. Algorithm and minimization guarantee
 
