@@ -1,6 +1,6 @@
 # QReport — LaTeX Report Generation
 
-> **Status:** Initial Rust library implementation; formatting, Clippy with warnings denied, and tests pass in [QReport CI run 47483756883](https://github.com/quantulate-x/qreport/actions/runs/47483756883). Integration with QSim/QShrink/QPlanner result artifacts remains future work.
+> **Status:** Initial Rust library plus optional typed platform adapters; formatting, Clippy with warnings denied, and adapter tests pass in [QReport CI run 47486168311](https://github.com/quantulate-x/qreport/actions/runs/47486168311).
 
 ## 1. Responsibility
 
@@ -17,7 +17,7 @@ The public model supports:
 - escaped paragraphs and bullet lists;
 - rectangular tables;
 - trusted display-math fragments;
-- quantikz circuit diagrams represented as a wire-by-column grid.
+- quantikz circuit diagrams represented as a wire-by-column grid, including positive and negative (open) controls.
 
 Ordinary text is escaped for LaTeX. TrustedLatex is an explicit escape hatch for caller-authored math/source. It must only contain trusted input because TeX compilation can execute commands depending on the engine and configuration.
 
@@ -48,14 +48,14 @@ QReport does not enable shell escape, execute external commands, install TeX pac
 
 ## 5. Integration boundaries and future work
 
-The initial API is independent of QCI and QSim. This avoids introducing unnecessary runtime dependencies while the report schema is being established.
+The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, and `shrink_report`; the adapters preserve backend identity, planner selection reason, execution mode, QProof rule/theorem metadata, QShrink completion status, oracle trace, and caller-provided oracle description where available.
 
-Future adapters may consume versioned QSim execution outputs, QPlanner plans, QShrink traces, QProof evidence, benchmark records, and QOrchestrator job metadata. Such adapters must preserve source revisions, backend identity, execution mode, precision, resource observations, proof status, and diagnostic provenance where available.
+These adapters consume pinned Rust component APIs directly. They are not yet a versioned serialized artifact schema, and they do not establish a stable cross-language or cross-version interchange contract.
 
 Future work includes:
 
 - stable report schema/versioning and artifact provenance;
-- adapters for QSim, QPlanner, QOpt, QProof, QShrink, Benchmarks, and QOrchestrator;
+- versioned artifact schemas and adapters for Benchmarks, QCUDA diagnostics, and QOrchestrator jobs;
 - richer quantikz generation from canonical QCI operations;
 - optional PDF compilation integration with explicit toolchain configuration;
 - report fixtures and golden-output tests;
