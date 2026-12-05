@@ -121,7 +121,7 @@ A passing build demonstrates that the declarations type-check under the pinned t
 
 ## 7. Integration boundary
 
-QProof depends on mathematical definitions and does not depend on QCI's Rust implementation, QSim, QOpt, or QShrink. The mapping from QCI 1.0 gate names to formal definitions is documented. Automated cross-repository conformance checks against the Rust QCI crate remain future work.
+QProof depends on mathematical definitions and does not depend on QCI's Rust implementation, QSim, QOpt, or QShrink. The mapping from QCI 1.0 gate names to formal definitions is documented. Initial Rust CI conformance fixtures now check QCI v1 gate-to-Lean constructor/operator mapping, reject unsupported gate variants, and check operation-array order plus positive/negative control representation against the Lean model. Exhaustive target/control index correspondence and broader semantic conformance remain future work.
 
 Consumers MUST NOT add a mandatory Lean/Mathlib runtime dependency merely to use reviewed theorem evidence. Rust consumers SHOULD depend on the pinned `quantulate-x-qproof-catalog` crate rather than copying its identifiers, patterns, or theorem metadata. Integration metadata must identify the QCI semantic version, QProof revision/catalog, stable theorem or rule ID, exact preconditions, and equivalence/property being claimed. A consumer may report `Verified` only after checking all theorem preconditions and the required mapping assumptions; unsupported scope is `Unavailable`, and untrusted or stale evidence is `Unverified` or rejected.
 
