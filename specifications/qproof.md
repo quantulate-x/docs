@@ -87,6 +87,8 @@ Every exported rewrite rule MUST have:
 
 Changing a theorem's preconditions or equivalence strength requires a new rule version. Renaming a Lean declaration does not change the stable RuleId.
 
+The Rust catalog's human-readable `precondition` field is descriptive metadata, not a proof term or a machine-executable predicate. The actual mathematical conditions are encoded in the referenced Lean theorem statements. Each consumer must independently check the corresponding QCI structural conditions before treating a theorem as applicable; a catalog entry alone does not validate a candidate.
+
 Initial rule identifiers are:
 
 | Rule ID | Version | Contract |
