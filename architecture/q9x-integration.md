@@ -71,6 +71,16 @@ QCI currently exposes a typed Rust IR and validation API. It does not yet define
 
 The first CLI must therefore not invent an undocumented JSON format or treat a debug representation as a stable file format. The built-in Bell example is a temporary, reproducible integration fixture.
 
+### Proof-aware optimization proposals
+
+```sh
+q9x optimize propose --example redundant-x --report proposals.tex
+```
+
+This fixture contains two adjacent X gates on the same target. q9x invokes QOpt with its built-in pinned QProof v1 catalog, then reports the candidate's stable rule ID, source indices, local proof status, circuit-context proof status, theorem reference, and deterministic fingerprint. QReport renders the proposal as LaTeX.
+
+The command is proposal-only. It does not apply the rewrite, mutate the input QCI circuit, execute a simulator, or claim that the whole optimizer implementation is formally verified. `Verified` describes the candidate's compatibility with the pinned QProof catalog and its declared theorem context; it is not a blanket proof of the CLI, Rust implementation, or downstream simulator.
+
 Arbitrary circuit input is blocked on a separately reviewed, versioned interchange contract. Candidate approaches include a documented textual source language or the platform's selected Cap'n Proto cross-language boundary. The choice must be made through the platform specification/RFC process; this document does not preselect it.
 
 ## 5. Component ownership
@@ -81,6 +91,8 @@ Arbitrary circuit input is blocked on a separately reviewed, versioned interchan
 | Circuit profile and backend selection | QPlanner |
 | Backend capability checks and execution | QSim |
 | LaTeX document model and rendering | QReport |
+| Candidate discovery and proof-gated proposal metadata | QOpt, using QProof's shared catalog |
+| Mathematical theorem authority | QProof (Lean 4) |
 | CLI arguments, workflow sequencing, and user-facing errors | q9x |
 
 Q9x must remain a thin composition layer. It must not add its own gate model, planner, simulator, optimizer, proof checker, or LaTeX renderer.
@@ -100,12 +112,11 @@ Q9x must remain a thin composition layer. It must not add its own gate model, pl
 ## 7. Next integration stages
 
 1. Add stable, versioned artifact adapters so QReport can consume QSim, QPlanner, QOpt, QProof, QShrink, and benchmark artifacts without depending on private internals.
-2. Connect QOpt proposal generation and QProof evidence while preserving the current proposal-only and proof-scope guarantees.
-3. Connect QShrink only through an explicit caller-owned failure oracle and reproducible run configuration.
-4. Add explicit external QCUDA backend registration and hardware-gated integration tests.
-5. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
-6. Add reusable examples and cross-repository end-to-end tests.
-7. Stabilize the Rust workflow before designing the Python SDK.
-8. Add QOrchestrator only after local job workflows justify it.
+2. Connect QShrink only through an explicit caller-owned failure oracle and reproducible run configuration.
+3. Add explicit external QCUDA backend registration and hardware-gated integration tests.
+4. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
+5. Add reusable examples and cross-repository end-to-end tests.
+6. Stabilize the Rust workflow before designing the Python SDK.
+7. Add QOrchestrator only after local job workflows justify it.
 
 The first vertical slice is complete only when its component integration tests and CI pass. This is not the completion of the full Quantulate-X platform.
