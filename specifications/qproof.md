@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Initial single-qubit formalization source and rule metadata are present. Earlier CI success was a false positive because Lake had no default target and reported `Nothing to build`. The default library target is now configured; the first real build exposed noncomputable derivation and proof issues. A corrected build is pending in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974). No successful real compilation is claimed yet.  
+> **Document status:** Initial single-qubit formalization source and rule metadata are present. The first genuine build passed in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974): Lake compiled 6,378 jobs, including the semantics, rule catalog, and axiom audit modules. The audit output for the reviewed theorem set contains only `propext`, `Classical.choice`, and `Quot.sound`. A stricter CI run with explicit sorry/axiom policy and both S/Sdg inverse directions is pending in [run 47460087510](https://github.com/quantulate-x/qproof/actions/runs/47460087510).  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
