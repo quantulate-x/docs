@@ -57,7 +57,7 @@
 - [x] Reject or visibly label candidates whose proof metadata is missing, stale, or incompatible; local proof status is Verified against the pinned QProof revision, which passed Lean compilation and the axiom-audit policy.
 - [x] Preserve source-operation indices and optional IDs; emit deterministic candidate fingerprints.
 
-**Implementation status:** QOpt's initial Rust candidate generator passes formatting, Clippy with warnings denied, and tests in [CI run #8](https://github.com/quantulate-x/qopt/actions/runs/47460888372). The proof catalog is pinned to QProof source commit `103ae1d27802fdffb01489387b21f8a666bd0ac2`, which was compiled and audited successfully in [QProof CI run #28](https://github.com/quantulate-x/qproof/actions/runs/47460865442). QOpt remains proposal-only because n-qubit circuit-context proof is unavailable.
+**Implementation status:** QOpt's initial Rust candidate generator passes formatting, Clippy with warnings denied, and tests in [CI run #15](https://github.com/quantulate-x/qopt/actions/runs/47461341343). The proof catalog is pinned to QProof source commit `103ae1d27802fdffb01489387b21f8a666bd0ac2`, which was compiled and audited successfully in [QProof CI run #28](https://github.com/quantulate-x/qproof/actions/runs/47460865442). QOpt remains proposal-only because n-qubit circuit-context proof is unavailable.
 
 **Exit criteria:** Partial. Candidate generation, proof metadata checks, and provenance are implemented. Materialization remains blocked until multi-qubit QCI contextual soundness is proved. Cost prediction remains deferred pending benchmark evidence.
 
