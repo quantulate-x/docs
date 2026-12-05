@@ -49,7 +49,7 @@
 
 **Verification status:** The initial corrected QProof source passed real Lean compilation and explicit axiom audit in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). The follow-up QCI 1.0 single-qubit context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458): Lake compiled 6,378 jobs, and the axiom-audit tool inspected 228 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were allowlisted. Rule-specific context theorems cover all v1 rewrites, including both S/Sdg orders.
 
-**Exit criteria:** Met for the initial one-qubit QCI subset. The next arbitrary-width embedding layer is present in QProof source but awaits Lean build and axiom-audit verification in [run 47476058161](https://github.com/quantulate-x/qproof/actions/runs/47476058161). Embedded-operator composition, n-qubit circuit-context rewriting, controlled-gate semantics, cross-repository QCI conformance, and stronger independent proof checking remain future work.
+**Exit criteria:** Met for the initial one-qubit QCI subset. The next arbitrary-width embedding layer is present in QProof source but awaits Lean build and axiom-audit verification in [run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476058161). Embedded-operator composition, n-qubit circuit-context rewriting, controlled-gate semantics, cross-repository QCI conformance, and stronger independent proof checking remain future work.
 
 ## Phase 4 — qopt foundation
 
