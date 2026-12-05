@@ -57,13 +57,13 @@ Arrows show dependency or data consumption, not mandatory network calls:
                 qproof      qplanner
                            planning only
 
-       q9x composes user-facing workflows.
+       quosep composes user-facing workflows.
        parallel executes independent jobs locally after backend selection.
        qorchestrator consumes plans and manages multi-machine jobs.
        qreport consumes result and diagnostic artifacts.
 ```
 
-The core dependency direction is QShrink/QOpt/QSim/QPlanner to QCI, QOpt to QProof, QPlanner to QSim, and QCUDA to QSim's backend contract. QSim MUST NOT depend on QPlanner. QOrchestrator may call QPlanner and QSim but does not duplicate backend selection. `q9x` is a user-facing composition layer; QReport is a post-execution reporting layer.
+The core dependency direction is QShrink/QOpt/QSim/QPlanner to QCI, QOpt to QProof, QPlanner to QSim, and QCUDA to QSim's backend contract. QSim MUST NOT depend on QPlanner. QOrchestrator may call QPlanner and QSim but does not duplicate backend selection. `quosep` is a user-facing composition layer; QReport is a post-execution reporting layer.
 
 This is a logical component map, not a requirement to build a distributed service graph. Early components should communicate through in-process APIs and versioned files/fixtures where practical. Introduce process boundaries only when isolation, independent release cycles, or measured throughput justify them.
 
@@ -187,7 +187,7 @@ Responsibilities:
 - isolate per-job execution errors and unwinding panics;
 - provide cooperative cancellation before dispatch.
 
-The caller or QPlanner selects the backend before submission. Parallel does not select backends, mutate circuits, parallelize gates within one circuit, or provide distributed scheduling. Its QSim adapter requires a concrete thread-safe backend; the generic executor accepts a caller-provided concurrency-safe closure. Cancellation does not preempt a synchronous execution already in progress. No speedup is guaranteed; memory bandwidth and concurrent state-vector memory use can make a larger worker count slower or infeasible. See the [parallel implementation](https://github.com/quantulate-x/parallel).
+The caller or QPlanner selects the backend before submission. Parallel does not select backends, mutate circuits, parallelize gates within one circuit, or provide distributed scheduling. Its QSim adapter requires a concrete thread-safe backend; the generic executor accepts a caller-provided concurrency-safe closure. Cancellation does not preempt a synchronous execution already in progress. No speedup is guaranteed; memory bandwidth and concurrent state-vector memory use can make a larger worker count slower or infeasible. See the [parallel implementation](https://github.com/quosep/parallel).
 
 ### 5.9 `qorchestrator` — job orchestration
 
@@ -266,14 +266,14 @@ The intended component split is:
 | `parallel` | Bounded in-process parallel execution of independent QSim jobs |
 | `qcuda` | Optional CUDA backend implementing the QSim execution contract |
 | `qorchestrator` | Job lifecycle, scheduling, workers, and distributed execution |
-| `cli` | Repository for the `q9x` user-facing CLI; composes platform components without duplicating domain engines |
+| `cli` | Repository for the `quosep` user-facing CLI; composes platform components without duplicating domain engines |
 | `qreport` | Report assembly and LaTeX-based typesetting from result/diagnostic artifacts |
 | `benchmarks` | Reproducible cross-component performance harnesses and result methodology |
 | `docs` | Platform-wide normative specifications, architecture, decisions, and roadmap |
-| `quantulate-x.github.io` | Public project website and static project information |
+| `quosep.github.io` | Public project website and static project information |
 | `.github` | Organization-wide GitHub profile and shared community/repository defaults |
 
-This table records the intended repository responsibilities. The CLI repository slug is `cli`; its executable name is `q9x`. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented. See the [q9x integration workflow](../architecture/q9x-integration.md) for the initial vertical slice.
+This table records the intended repository responsibilities. The CLI repository slug is `cli`; its executable name is `quosep`. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented. See the [quosep integration workflow](../architecture/quosep-integration.md) for the initial vertical slice.
 
 ## 10. Development order
 
@@ -313,6 +313,6 @@ If a proposal cannot answer these questions, it remains an experiment rather tha
 - [QShrink](../specifications/qshrink.md) defines the failure-oracle contract, reduction operators, and minimization guarantee.
 - [QSim](../specifications/qsim.md) defines execution backends, capability declarations, request contracts, resource safety, benchmarking, and diagnostics.
 - [QPlanner](../specifications/qplanner.md) defines circuit profiling, backend selection, plan explanations, and selection policy.
-- [Parallel](https://github.com/quantulate-x/parallel) implements bounded local batch execution without duplicating backend selection.
+- [Parallel](https://github.com/quosep/parallel) implements bounded local batch execution without duplicating backend selection.
 
 These subsystem specifications refine this document; if a conflict is found, the platform direction and its hard constraints take precedence until an explicit design decision updates them.
