@@ -177,8 +177,28 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Specify the circuit input/interchange format and support arbitrary user circuits.
 - [ ] Add reusable cross-repository examples and end-to-end workflows.
 - [ ] Stabilize the Rust integration before starting the Python SDK.
-- [ ] Add QOrchestrator only after local job workflows establish a concrete need.
+- [x] Establish QOrchestrator as the optional orchestration layer after local q9x workflows established a concrete job lifecycle need.
 
 **Initial vertical slice verified:** The `quantulate-x/cli` Rust CI passes formatting, Clippy with warnings denied (including all-feature compilation), unit tests, and command-level end-to-end tests in [run 47486413291](https://github.com/quantulate-x/cli/actions/runs/47486413291), commit `e379a11cdbe9e7cc278720dbdcc447049c2c3f28`. The implementation includes Bell-circuit validation/execution/reporting, QOpt/QProof-backed proposal generation, QShrink reduction with a QSim trajectory oracle, and opt-in explicit QCUDA registration. It does not yet accept arbitrary circuit files, compile TeX to PDF, verify QCUDA on real hardware, or orchestrate distributed jobs.
 
 **Exit criteria:** Partial. CPU execution/reporting, proof-aware proposal generation, a deterministic QShrink/QSim oracle workflow, optional explicit QCUDA registration, and typed QReport adapters are implemented and CI-verified. The full platform integration remains incomplete until versioned artifact schemas, real-device QCUDA validation, user circuit interchange, and reusable cross-component workflows are implemented.
+
+
+## Phase 11 — QOrchestrator single-node OTP core
+
+- [x] Establish the Elixir/OTP application and one-for-all runtime supervision for Scheduler and Task.Supervisor.
+- [x] Persist local job lifecycle records with DETS and synchronize writes.
+- [x] Enforce a configured bound on active executor tasks.
+- [x] Isolate worker failures and implement bounded exponential retry.
+- [x] Implement local cancellation and recover queued/interrupted jobs after scheduler restart.
+- [x] Add tests for concurrency limits, worker crashes, retries, cancellation, persistence, and scheduler recovery.
+- [x] Document the explicit single-node and local-storage limitations.
+- [ ] Define the versioned Cap'n Proto job envelope and cross-language conformance fixtures.
+- [ ] Implement the Rust executor adapter to QPlanner → QSim, optionally delegating local batches to Parallel.
+- [ ] Add stable execution IDs, downstream idempotency, and explicit completion/cancellation arbitration across the process boundary.
+- [ ] Define shared durable job ownership, leases/fencing, node membership, failure detection, and multi-node recovery before claiming distributed availability.
+- [ ] Prototype RDMA bulk-data transport only after the control-plane protocol and buffer lifetime rules are stable.
+
+**Implementation status:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. CI verification is tracked in that repository. Cross-language execution and multi-node availability remain unimplemented.
+
+**Exit criteria:** The local scheduler reliably bounds concurrency and recovers interrupted local work under tested process failures. Cross-language integration is complete only when Cap'n Proto conformance tests and QPlanner/QSim adapter tests pass. Distributed execution is complete only when multi-node ownership, duplicate suppression, failure, cancellation, and storage recovery tests pass.
