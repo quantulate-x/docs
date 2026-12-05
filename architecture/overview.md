@@ -19,6 +19,8 @@ The proposed component boundaries are:
 - `qcuda`: optional GPU acceleration;
 - `qorchestrator`: optional future job/distributed execution.
 
+The initial `q9x` vertical slice composes QCI, QPlanner, QSim, and QReport in-process. See [q9x Integration Workflow](q9x-integration.md). The executable is named `q9x`; its implementation repository is `quantulate-x/cli`.
+
 The component repositories now exist as separate GitHub repositories. Empty repositories represent planned boundaries only; they do not imply implemented APIs. Cross-repository dependencies must follow the direction below and the component specifications.
 
 ## 2. Dependency direction
