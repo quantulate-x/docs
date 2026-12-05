@@ -48,6 +48,13 @@ Exact equality implies equality up to global phase, but the converse is false. T
 
 The initial rewrite rules use exact operator equality unless a rule explicitly declares a weaker equivalence relation. A future rule may use global-phase equivalence only when its circuit context and preconditions make that substitution sound. A global phase MUST NOT be discarded when a circuit may later be controlled or composed in a phase-sensitive context.
 
+
+## 3.1 Single-qubit operator-context preservation
+
+The implementation additionally defines `SingleQubitContextEq`: two 2×2 operators remain equal when the same arbitrary 2×2 prefix and suffix operators are composed around them. Exact operator equality implies this relation, and the generic implication is kernel-checked.
+
+This is deliberately only an algebraic single-qubit matrix-context theorem. It does **not** embed a 2×2 gate into an n-qubit Hilbert space, model QCI target ordering or controls, or prove whole-circuit equivalence. QOpt MUST continue to report circuit-context proof status as unavailable until those multi-qubit lifting obligations are formalized.
+
 ## 4. Versioned rewrite rules
 
 Every exported rewrite rule MUST have:
