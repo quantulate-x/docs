@@ -94,6 +94,6 @@ A passing build demonstrates that the declarations type-check under the pinned t
 
 ## 7. Integration boundary
 
-QProof depends on mathematical definitions and does not depend on QCI's Rust implementation or QSim. The mapping from QCI 1.0 gate names to formal definitions is documented and tested as a conformance boundary.
+QProof depends on mathematical definitions and does not depend on QCI's Rust implementation or QSim. The mapping from QCI 1.0 gate names to formal definitions is documented. Automated cross-repository conformance checks against the Rust QCI crate remain future work.
 
 QOpt may refer to QProof's rule identifiers and theorem references. It MUST preserve each rule's preconditions and equivalence relation and MUST NOT label an unproved candidate as formally verified.
