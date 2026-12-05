@@ -45,7 +45,7 @@
 - [ ] Version rewrite-rule identifiers and preconditions.
 - [x] Document the trusted computing base and unverified implementation layers.
 
-**Verification status:** The Lean source and rule catalog are present, but the first real CI build exposed compiler/proof issues after earlier false-positive successes (`Nothing to build`). The default Lake library target is now configured and a corrected build is pending in [run 47459233690](https://github.com/quantulate-x/qproof/actions/runs/47459233690). Do not mark the formalization or proof exit criteria complete until CI compiles the actual library and the axiom audit output is reviewed.
+**Verification status:** The Lean source and rule catalog are present, but the first real CI build exposed compiler/proof issues after earlier false-positive successes (`Nothing to build`). The default Lake library target is now configured and a corrected build is pending in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974). Do not mark the formalization or proof exit criteria complete until CI compiles the actual library and the axiom audit output is reviewed.
 
 **Exit criteria:** Each exported exact-identity rule has a kernel-checked theorem reference and unconditional precondition. Multi-qubit/contextual soundness and automated axiom-policy enforcement remain future work.
 
