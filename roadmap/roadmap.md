@@ -45,9 +45,9 @@
 - [x] Version rewrite-rule identifiers and preconditions.
 - [x] Document the trusted computing base and unverified implementation layers.
 
-**Verification status:** The corrected QProof source passed real Lean compilation and the explicit axiom-audit policy in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). Lake compiled 6,378 jobs. The axiom-audit tool inspected 161 declarations under the `QProof` module prefix and passed with only `propext`, `Classical.choice`, and `Quot.sound` on the allowlist. The S/Sdg inverse theorem covers both operation orders, and the single-qubit algebraic context-preservation theorem is compiled.
+**Verification status:** The initial corrected QProof source passed real Lean compilation and explicit axiom audit in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). The follow-up QCI 1.0 single-qubit context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458): Lake compiled 6,378 jobs, and the axiom-audit tool inspected 228 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were allowlisted. Rule-specific context theorems cover all v1 rewrites, including both S/Sdg orders.
 
-**Exit criteria:** Met for the initial single-qubit rule set. Embedding single-qubit operators into n-qubit QCI circuits, controlled-gate semantics, cross-repository QCI conformance, and stronger independent proof checking remain future work.
+**Exit criteria:** Met for the initial one-qubit QCI subset. Embedding single-qubit operators into n-qubit QCI circuits, controlled-gate semantics, cross-repository QCI conformance, and stronger independent proof checking remain future work.
 
 ## Phase 4 — qopt foundation
 
@@ -55,11 +55,12 @@
 - [ ] Prototype e-graph/equality-saturation only where it helps; not required for the initial MVP.
 - [ ] Add backend-aware cost estimates and uncertainty reporting.
 - [x] Reject or visibly label candidates whose proof metadata is missing, stale, or incompatible; local proof status is Verified against the pinned QProof revision, which passed Lean compilation and the axiom-audit policy.
+- [x] Add restricted one-qubit QCI circuit-context proof gating using QProof's rule-specific context theorem references; unsupported contexts remain Unavailable and untrusted catalogs remain Unverified.
 - [x] Preserve source-operation indices and optional IDs; emit deterministic candidate fingerprints.
 
-**Implementation status:** QOpt's initial Rust candidate generator passes formatting, Clippy with warnings denied, and tests in [CI run #15](https://github.com/quantulate-x/qopt/actions/runs/47461341343). The proof catalog is pinned to QProof source commit `103ae1d27802fdffb01489387b21f8a666bd0ac2`, which was compiled and audited successfully in [QProof CI run #28](https://github.com/quantulate-x/qproof/actions/runs/47460865442). QOpt remains proposal-only because n-qubit circuit-context proof is unavailable.
+**Implementation status:** QOpt's initial candidate generator passed formatting, Clippy with warnings denied, and tests in [CI run #15](https://github.com/quantulate-x/qopt/actions/runs/47461341343). The QProof catalog is now pinned to source commit `a61456532779a15c22ccc9b281ab2d238d9ed663`, which passed Lean build and audit in [QProof CI run #37](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt added rule-specific context theorem references, a whole-circuit eligibility scan for the restricted one-qubit QCI subset, and fingerprint format v2. Unsupported circuits report context proof Unavailable; caller-supplied catalogs remain Unverified. The implementation and initial tests passed in [QOpt CI run #19](https://github.com/quantulate-x/qopt/actions/runs/47474582207); controlled/parameterized negative-scope tests are pending their own CI result. QOpt remains proposal-only and does not apply candidates.
 
-**Exit criteria:** Partial. Candidate generation, proof metadata checks, and provenance are implemented. Materialization remains blocked until multi-qubit QCI contextual soundness is proved. Cost prediction remains deferred pending benchmark evidence.
+**Exit criteria:** Partial. Candidate generation, local proof metadata, restricted one-qubit context proof gating, and provenance are implemented. Materialization remains blocked for general circuits until multi-qubit QCI contextual soundness is proved. Cost prediction remains deferred pending benchmark evidence.
 
 ## Phase 5 — qsim backend portfolio
 
