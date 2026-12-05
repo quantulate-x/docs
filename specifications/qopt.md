@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proposal-only Rust candidate generator implemented; local proof catalog is pinned to a QProof revision whose stricter Lean CI is still pending. QOpt CI passes formatting, Clippy with warnings denied, and tests.  
+> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities passed real Lean compilation and axiom-audit CI (161 declarations audited). QOpt CI passes formatting, Clippy with warnings denied, and tests.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quantulate-x/qopt
 
@@ -24,7 +24,7 @@ QOpt MUST distinguish three states:
 
 The initial QProof v1 theorems establish single-qubit matrix identities and algebraic 2×2 operator-context preservation. They do not yet establish arbitrary n-qubit QCI circuit-context lifting. Therefore, QOpt MUST NOT label a candidate as circuit-equivalence verified or silently replace the input circuit using those local theorems alone.
 
-Until contextual soundness is available, the QOpt MVP is proposal-only: it returns candidates and their local proof references, but does not commit them into a replacement circuit. The current build reports local proof status as Unverified until the exact pinned QProof revision has a successful Lean build and axiom-audit run.
+Until contextual soundness is available, the QOpt MVP is proposal-only: it returns candidates and their local proof references, but does not commit them into a replacement circuit. The current build reports local proof status as Verified against the pinned QProof revision, which passed Lean compilation and axiom-audit CI. Circuit-context proof remains unavailable.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
