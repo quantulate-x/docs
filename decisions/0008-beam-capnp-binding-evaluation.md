@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0001 requires Cap'n Proto for cross-language data exchange. QOrchestrator now has a versioned job schema and generated Rust bindings, but it still has no BEAM-side binding or runtime transport.
+ADR 0001 requires Cap'n Proto for cross-language data exchange. QOrchestrator has a versioned job schema and generated Rust bindings. An isolated CI prototype now generates BEAM modules from the QCI and job schemas using a pinned ecapnp revision and verifies one bidirectional `queryResult` fixture. This is a narrow proof of basic serialization interoperability, not a full BEAM binding qualification or runtime transport.
 
 The official Cap'n Proto language list identifies Erlang as a third-party implementation, not an official Elixir implementation. The listed Erlang project, `kaos/ecapnp`, describes itself as work in progress. Its README says the API is subject to change, some serialization corner cases are untested, and its stated future work includes refactoring and efficiency improvements. The repository's latest commit is from 2016-09-05. This is insufficient evidence to add it as a production dependency without a compatibility and maintenance audit.
 
@@ -32,14 +32,14 @@ A BEAM binding candidate must demonstrate all of the following on the supported 
 - bounded allocation behavior for large list and Data fields;
 - reproducible CI with no unpinned compiler or runtime dependency.
 
-Only after this gate passes should the project choose between a maintained BEAM implementation, a narrowly maintained fork, or a generated project-owned binding. The transport mechanism can then be selected independently.
+The initial CI smoke test passes on Elixir 1.17.3 / OTP 27.2: both schemas compile to BEAM modules, Rust-produced `queryResult` data is decoded by Elixir, and Elixir-produced `queryResult` data is decoded by Rust. This does not pass the full evaluation gate above. `ecapnp` remains isolated to the CI prototype and is not a production dependency. The remaining gate includes all request/reply union arms, every result payload variant, malformed/truncated-message rejection, traversal/allocation limits, and compatibility testing across supported OTP versions. Only after that gate passes should the project choose between a maintained BEAM implementation, a narrowly maintained fork, or a generated project-owned binding. The transport mechanism can then be selected independently.
 
 ## Consequences
 
-- The existing Rust protocol crate remains useful and independently testable.
+- The existing Rust protocol crate remains useful and independently testable. The isolated BEAM prototype proves one bidirectional request fixture against the pinned schemas without adding an application dependency.
 - The QOrchestrator scheduler remains language-neutral at its executor seam, but it is not yet connected to QSim.
 - No unsafe assumption is made that a Port automatically supplies Cap'n Proto support.
-- The integration milestone is intentionally gated on real cross-language compatibility rather than a superficial process launch.
+- The integration milestone is intentionally gated on complete cross-language compatibility rather than a superficial process launch. The current CI probe is an early smoke test, not the milestone exit criterion.
 
 ## References
 
