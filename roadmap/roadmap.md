@@ -46,10 +46,11 @@
 - [x] Document the trusted computing base and unverified implementation layers.
 - [x] Verify arbitrary-width computational-basis statevectors, local single-qubit operator embedding, embedded identity action, and generic sequence-context lifting.
 - [x] Prove embedded-operator composition and instantiate n-qubit circuit-context preservation for all v1 rewrite rules.
+- [ ] Formalize QCI positive/negative control predicates, target-disjoint controlled single-qubit composition, and controlled v1 rewrite contexts.
 
 **Verification status:** The initial single-qubit context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). The arbitrary-width statevector and embedded-operator foundation passed in [run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476066137). Embedded-operator composition and the rule-specific n-qubit context theorems for all six v1 rules then passed Lean build in [run 47476602191](https://github.com/quantulate-x/qproof/actions/runs/47476602191), followed by the explicit 289-declaration axiom audit in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215). The audit allowed only `propext`, `Classical.choice`, and `Quot.sound`.
 
-**Exit criteria:** Met for arbitrary-width circuits composed solely of uncontrolled, parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg. Controlled gates, multi-qubit gate operators, measurement, reset, noise, dynamic classical control, cross-repository QCI conformance, and stronger independent proof checking remain future work.
+**Exit criteria:** Met for arbitrary-width circuits composed solely of uncontrolled, parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg. A follow-up controlled-gate semantics extension is now present in QProof source and awaits verification in [run 47477480599](https://github.com/quantulate-x/qproof/actions/runs/47477480599). Multi-qubit gate operators, measurement, reset, noise, dynamic classical control, cross-repository QCI conformance, and stronger independent proof checking remain future work.
 
 ## Phase 4 — qopt foundation
 
