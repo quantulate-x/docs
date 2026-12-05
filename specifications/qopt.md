@@ -1,0 +1,119 @@
+# QOpt — Proof-Aware Circuit Optimization Specification
+
+> **Status:** Initial architecture contract; implementation not started.  
+> **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
+> **Implementation:** https://github.com/quantulate-x/qopt
+
+## 1. Responsibility and boundaries
+
+QOpt analyzes a QCI circuit and proposes semantics-preserving transformations under an explicit proof contract. It does not define or reinterpret QCI gate semantics, execute circuits or own simulation backends (QSim), select execution backends (QPlanner), shrink failing circuits or invoke failure oracles (QShrink), or claim a transformation is proven merely because it passed sampled simulation tests.
+
+Dependency direction:
+- QOpt consumes QCI's public circuit model and validation contract.
+- QOpt consumes QProof's stable rule IDs, versions, theorem references, preconditions, and equivalence strength.
+- QOpt does not depend on QSim or QPlanner for its core rewrite engine.
+- A future cost adapter may consume versioned benchmark evidence without changing circuit semantics.
+
+## 2. Core safety model
+
+QOpt MUST distinguish three states:
+
+1. **Candidate:** a syntactically applicable rewrite proposal exists.
+2. **Local identity verified:** QProof contains a checked theorem for the local operator identity.
+3. **Circuit-context verified:** a checked theorem establishes that applying the local identity in the declared QCI circuit context preserves the circuit's declared equivalence relation.
+
+The initial QProof v1 theorems establish single-qubit matrix identities. They do not yet establish arbitrary n-qubit circuit-context lifting. Therefore, QOpt MUST NOT label a candidate as circuit-equivalence verified or silently replace the input circuit using those local theorems alone.
+
+Until contextual soundness is available, the QOpt MVP is proposal-only: it returns candidates and their local proof references, but does not commit them into a replacement circuit.
+
+Every candidate MUST include:
+- stable rule ID and rule version;
+- theorem reference and proof-catalog revision;
+- source operation IDs in original order;
+- exact replacement operation sequence;
+- applicability preconditions;
+- local proof status and circuit-context proof status;
+- deterministic candidate ID/fingerprint.
+
+Only exact operator equality is accepted for the initial rule set. Global-phase equivalence is not a default optimization relation.
+
+## 3. Initial rule set
+
+The initial local candidate set mirrors QProof v1:
+
+| Rule ID | Input pattern | Replacement |
+|---|---|---|
+| pauli.x.involution | X, X | I |
+| pauli.y.involution | Y, Y | I |
+| pauli.z.involution | Z, Z | I |
+| phase.s.adjoint-inverse | S, Sdg | I |
+| phase.s.adjoint-inverse | Sdg, S | I |
+| phase.s.square-z | S, S | Z |
+| hadamard.involution | H, H | I |
+
+QOpt v1 applicability is intentionally narrow:
+- both operations are adjacent in the QCI operation list;
+- both are one-target gate operations;
+- target qubit IDs are equal;
+- neither operation has controls;
+- neither operation has parameters;
+- both source operations pass QCI validation;
+- the exact rule ID/version is present in the supplied proof catalog.
+
+QOpt MUST NOT commute operations, reorder targets, cross barriers, cross measurement/reset, or infer control-flow equivalence in v1. It MUST NOT match a pattern based only on gate names while ignoring targets, controls, parameters, or operation ordering.
+
+The replacement is a local candidate sequence, not yet a whole-circuit rewrite. QOpt does not add an identity-elimination rule unless QProof provides an appropriate verified rule.
+
+## 4. Candidate generation and determinism
+
+The first strategy is a deterministic left-to-right scan of adjacent operation pairs. It emits every applicable candidate in source order and does not mutate the input circuit. Candidate generation is pure and repeatable for the same circuit and proof-catalog revision.
+
+No e-graph or equality-saturation engine is required for the MVP. Such machinery may be considered only after local candidate generation, proof gating, provenance, and cost accounting are stable and benchmarks show a concrete benefit.
+
+## 5. Provenance
+
+QOpt MUST retain the ordered source op_id values for every candidate. It MUST NOT invent or rewrite source operation IDs during proposal generation.
+
+If a future application phase materializes a new circuit, it must emit an explicit provenance map from each output operation to the source operation IDs and rule application that produced it. QCI operation IDs remain identifiers, not semantic operands.
+
+## 6. Cost model and uncertainty
+
+The MVP reports structural deltas only:
+- operation count before/after the proposed local replacement;
+- gate count before/after;
+- per-gate histogram delta.
+
+These are structural measurements, not runtime predictions or speedup claims.
+
+Any future runtime estimate MUST identify:
+- cost-model ID and version;
+- backend/device scope;
+- benchmark dataset revision and workload class;
+- predicted value and units;
+- uncertainty or confidence interval;
+- assumptions and missing features.
+
+QOpt MUST NOT claim that fewer gates are necessarily faster on every backend. Backend selection remains QPlanner's responsibility; QSim remains the source of backend capability truth.
+
+## 7. Interfaces and errors
+
+The public API should expose:
+- OptimizationRequest with strategy and proof-catalog selection;
+- OptimizationResult with candidates, source provenance, structural deltas, and diagnostics;
+- structured rejection reasons for unsupported patterns, absent rules, rule-version mismatch, missing theorem references, and unavailable circuit-context proofs.
+
+A missing or stale proof-catalog entry is a rejection, not a warning that permits application. Unknown future QCI operations/features must be preserved and must prevent unsafe pattern matching where their semantics could matter.
+
+## 8. Non-goals
+
+The initial implementation does not provide:
+- whole-circuit equivalence proofs;
+- arbitrary commutation or gate reordering;
+- global-phase rewrites;
+- controlled-gate rewrites;
+- measurement/reset/dynamic-control rewrites;
+- e-graphs or equality saturation;
+- backend runtime prediction;
+- automatic backend selection or execution.
+
+These require separately specified semantics, proof obligations, and evidence.
