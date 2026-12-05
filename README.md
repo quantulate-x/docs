@@ -1,6 +1,6 @@
-# Quantulate-X Documentation
+# Quosep Documentation
 
-This repository is the documentation source of truth for the Quantulate-X Quantum Development Platform.
+This repository is the documentation source of truth for the Quosep Quantum Development Platform.
 
 ## Documentation
 
