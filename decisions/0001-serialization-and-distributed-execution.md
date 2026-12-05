@@ -6,7 +6,7 @@
 
 ## Context
 
-Quantulate-X has a Rust QCI implementation for the canonical circuit IR. The platform needs a stable language-neutral interchange contract and a future path from single-machine execution to multi-machine execution. A JSON compatibility layer is not required and is intentionally excluded from QCI.
+Quosep has a Rust QCI implementation for the canonical circuit IR. The platform needs a stable language-neutral interchange contract and a future path from single-machine execution to multi-machine execution. A JSON compatibility layer is not required and is intentionally excluded from QCI.
 
 The QCI semantic model must remain independent of any particular serialization format or network transport. A transport choice must not change circuit meaning, ordering, validation, or execution results.
 
