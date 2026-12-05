@@ -193,7 +193,8 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Implement local cancellation and recover queued/interrupted jobs after scheduler restart.
 - [x] Add seven tests covering concurrency limits, queue backpressure, worker crashes, retries, cancellation, persistence, and scheduler recovery.
 - [x] Document the explicit single-node and local-storage limitations.
-- [x] Define the initial versioned Cap'n Proto job request/reply envelope and pin its QCI 1.0 schema dependency; schema compilation is verified in QOrchestrator CI.\n- [ ] Generate Rust/BEAM bindings and add cross-language conformance fixtures.
+- [x] Define the initial versioned Cap'n Proto job request/reply envelope and pin its QCI 1.0 schema dependency; schema compilation is verified in QOrchestrator CI.
+- [ ] Generate Rust/BEAM bindings and add cross-language conformance fixtures.
 - [ ] Implement the Rust executor adapter to QPlanner → QSim, optionally delegating local batches to Parallel.
 - [ ] Add stable execution IDs, downstream idempotency, and explicit completion/cancellation arbitration across the process boundary.
 - [ ] Define shared durable job ownership, leases/fencing, node membership, failure detection, and multi-node recovery before claiming distributed availability.
