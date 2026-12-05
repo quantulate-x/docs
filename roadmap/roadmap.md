@@ -39,10 +39,10 @@
 
 ## Phase 3 — qproof foundation
 
-- [x] Formalize a deliberately small gate semantics.
-- [x] Prove a small set of exact identities and inverses.
-- [x] Define exact equality versus equality up to global phase.
-- [x] Version rewrite-rule identifiers and preconditions.
+- [ ] Formalize a deliberately small gate semantics.
+- [ ] Prove a small set of exact identities and inverses.
+- [ ] Define exact equality versus equality up to global phase.
+- [ ] Version rewrite-rule identifiers and preconditions.
 - [x] Document the trusted computing base and unverified implementation layers.
 
 **Exit criteria:** Met for the v1 single-qubit rule set: each exported exact-identity rule has a kernel-checked theorem reference and unconditional precondition. Multi-qubit/contextual soundness and automated axiom-policy enforcement remain future work.
