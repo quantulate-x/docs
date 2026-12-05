@@ -1,6 +1,6 @@
 # QReport — LaTeX Report Generation
 
-> **Status:** Initial Rust library plus optional typed platform adapters; formatting, Clippy with warnings denied, and adapter tests pass in [QReport CI run 47486168311](https://github.com/quantulate-x/qreport/actions/runs/47486168311).
+> **Status:** Initial Rust library plus optional typed platform adapters; formatting, Clippy with warnings denied, and adapter tests pass in [QReport CI run 47486168311](https://github.com/quosep/qreport/actions/runs/47486168311).
 
 ## 1. Responsibility
 
