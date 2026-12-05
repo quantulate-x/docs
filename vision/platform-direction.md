@@ -15,6 +15,7 @@ It is not defined as a universal quantum computer emulator, and it does not prom
 - mathematically checked transformation rules;
 - candidate optimization and cost-based planning;
 - multiple simulation algorithms with explicit capability limits;
+- bounded parallel execution of independent circuit jobs;
 - optional GPU acceleration and future multi-machine execution over a network.
 
 The platform should help developers work with large quantum circuits even when a complete simulation is impossible. Circuit representation, static analysis, optimization, test-case reduction, and selected observables can remain useful independently of full-state simulation.
@@ -57,7 +58,8 @@ Arrows show dependency or data consumption, not mandatory network calls:
                            planning only
 
        q9x composes user-facing workflows.
-       qorchestrator consumes plans and manages jobs.
+       parallel executes independent jobs locally after backend selection.
+       qorchestrator consumes plans and manages multi-machine jobs.
        qreport consumes result and diagnostic artifacts.
 ```
 
@@ -174,9 +176,22 @@ GPU work begins only after:
 
 A GPU kernel should receive suitable contiguous numerical buffers, not high-level schema objects. Memory ownership and lifetimes at the host/device boundary must be explicit.
 
-### 5.8 `qorchestrator` — optional job orchestration
+### 5.8 `parallel` — bounded local parallel execution
 
-A future layer for independent jobs, parameter sweeps, distributed sampling, and remote workers across multiple networked machines. It consumes execution plans from QPlanner where applicable but owns job lifecycle, scheduling, worker coordination, retries, cancellation, and distributed resource accounting. It MUST NOT duplicate backend selection. It is not part of the first milestone. Elixir/BEAM may be considered only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
+The `parallel` component executes independent QCI circuit and QSim request pairs concurrently within one process. It uses a bounded reusable Rayon worker pool for the current synchronous, CPU-oriented QSim execution contract.
+
+Responsibilities:
+- dispatch independent jobs with a caller-configured maximum worker count;
+- preserve caller-assigned job IDs and input-order result association;
+- forward each QSim request unchanged, including its stochastic seed;
+- isolate per-job execution errors and unwinding panics;
+- provide cooperative cancellation before dispatch.
+
+The caller or QPlanner selects the backend before submission. Parallel does not select backends, mutate circuits, parallelize gates within one circuit, or provide distributed scheduling. Its QSim adapter requires a concrete thread-safe backend; the generic executor accepts a caller-provided concurrency-safe closure. Cancellation does not preempt a synchronous execution already in progress. No speedup is guaranteed; memory bandwidth and concurrent state-vector memory use can make a larger worker count slower or infeasible. See the [parallel implementation](https://github.com/quantulate-x/parallel).
+
+### 5.9 `qorchestrator` — optional job orchestration
+
+A future layer for multi-machine job lifecycle, distributed parameter sweeps, distributed sampling, and remote workers. Local in-process batch parallelism belongs to `parallel`. It consumes execution plans from QPlanner where applicable but owns job lifecycle, scheduling, worker coordination, retries, cancellation, and distributed resource accounting. It MUST NOT duplicate backend selection. It is not part of the first milestone. Elixir/BEAM may be considered only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
 
 RDMA is the selected primary data-plane transport for future inter-node bulk data movement. It is a transport choice, not a compute or serialization format: Rust-to-Rust payloads use rkyv, and cross-language payloads use Cap'n Proto. A TCP/IP transport SHOULD remain as a portability and development fallback where RDMA is unavailable. Both paths must expose identical logical execution semantics. Multi-machine execution and RDMA support remain planned, not implemented.
 
@@ -243,6 +258,7 @@ The intended component split is:
 | `qopt` | E-graph/candidate optimization and cost models |
 | `qsim` | Execution framework, backend implementations, capability declarations, and request preflight |
 | `qplanner` | Circuit profiling, explicit/automatic backend selection, and explainable execution plans |
+| `parallel` | Bounded in-process parallel execution of independent QSim jobs |
 | `qcuda` | Optional CUDA backend implementing the QSim execution contract |
 | `qorchestrator` | Job lifecycle, scheduling, workers, and distributed execution |
 | `cli` | Repository for the `q9x` user-facing CLI; composes platform components without duplicating domain engines |
@@ -265,8 +281,9 @@ The required order is dependency-driven:
 5. Build `qopt` candidate search and cost models; connect proof checking before claiming verified rewrites.
 6. Grow `qsim` with independently tested backends and a stable execution/capability contract.
 7. Build `qplanner` as a separate deterministic capability-based planner over QCI and QSim.
-8. Add `qcuda` only after CPU baselines and GPU prototypes demonstrate benefit.
-9. Add `qorchestrator` only when single-machine execution and independent jobs create a demonstrated need; consume QPlanner plans rather than duplicating selection.
+8. Add `parallel` for bounded in-process execution of independent jobs after the QSim contract is stable.
+9. Add `qcuda` only after CPU baselines and GPU prototypes demonstrate benefit.
+10. Add `qorchestrator` only when multi-machine execution creates a demonstrated need; consume QPlanner plans rather than duplicating selection.
 
 The first public milestone is a useful, testable quantum circuit shrinker built on a stable IR.
 
@@ -291,5 +308,6 @@ If a proposal cannot answer these questions, it remains an experiment rather tha
 - [QShrink](../specifications/qshrink.md) defines the failure-oracle contract, reduction operators, and minimization guarantee.
 - [QSim](../specifications/qsim.md) defines execution backends, capability declarations, request contracts, resource safety, benchmarking, and diagnostics.
 - [QPlanner](../specifications/qplanner.md) defines circuit profiling, backend selection, plan explanations, and selection policy.
+- [Parallel](https://github.com/quantulate-x/parallel) implements bounded local batch execution without duplicating backend selection.
 
 These subsystem specifications refine this document; if a conflict is found, the platform direction and its hard constraints take precedence until an explicit design decision updates them.
