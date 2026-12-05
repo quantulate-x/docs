@@ -1,0 +1,109 @@
+# QOrchestrator — Job Orchestration Specification
+
+> **Status:** v0.1 single-node implementation baseline. Multi-node coordination, Cap'n Proto transport, and RDMA are planned, not implemented.
+
+## 1. Purpose and boundaries
+
+QOrchestrator owns the lifecycle and coordination of independent quantum execution jobs.
+
+- QCI owns circuit meaning and validation.
+- QPlanner owns backend selection and plan explanations.
+- QSim owns backend execution and result semantics.
+- Parallel owns bounded in-process Rust execution of independent jobs.
+- QOrchestrator owns job admission, lifecycle, scheduling, retry policy, cancellation requests, worker supervision, and orchestration-level resource limits.
+- q9x remains the user-facing CLI composition layer.
+
+QOrchestrator MUST NOT reimplement circuit semantics, select backends independently, or replace Parallel's local CPU batch executor. It may invoke these components through a versioned adapter boundary.
+
+## 2. Job record
+
+The v0.1 job record contains:
+
+- stable caller-supplied non-empty job ID;
+- opaque payload term;
+- lifecycle status;
+- current attempt and maximum attempts;
+- insertion and update timestamps;
+- optional result or last error.
+
+The v0.1 DETS store persists local Erlang terms. It is not a cross-language format, and it must not be treated as one. Payload/result terms should remain bounded in size; large circuit and state buffers belong in a separately managed artifact/data plane.
+
+The same job ID MUST NOT be admitted twice in one store. A future distributed implementation must preserve this uniqueness property across nodes using a shared durable coordinator, not merely a local GenServer check.
+
+## 3. Lifecycle
+
+The v0.1 states are:
+
+- `queued`: admitted and waiting for a scheduler slot;
+- `running`: dispatched to an executor task;
+- `retry_wait`: failed attempt persisted and waiting for retry;
+- `completed`: executor returned `{:ok, result}`;
+- `failed`: attempts exhausted;
+- `cancelled`: cancellation accepted by the local scheduler.
+
+Terminal states are completed, failed, and cancelled. A terminal job cannot be cancelled again.
+
+A scheduler restart recovers persisted queued jobs and converts interrupted running/retry-wait jobs back to queued. The attempt counter is retained. The current implementation does not persist retry timer deadlines; a retry-wait job recovered after restart becomes immediately eligible.
+
+## 4. Scheduling and supervision
+
+The scheduler MUST enforce a positive configured maximum number of active tasks. It MUST NOT dispatch another task while the active count is at the limit.
+
+The runtime supervisor uses a one-for-all relationship between the Task.Supervisor and Scheduler. A scheduler failure therefore restarts the task supervisor as well, terminating in-flight local tasks before the scheduler reconstructs jobs from the store.
+
+This is a single-node recovery mechanism. It is not distributed consensus, leader election, or protection against host/storage loss.
+
+## 5. Executor contract
+
+An executor adapter implements:
+
+```elixir
+@callback run(payload :: term(), attempt :: pos_integer()) ::
+            {:ok, term()} | {:error, term()}
+```
+
+An adapter is called concurrently up to the configured scheduler limit. It must be safe for concurrent use. It should use the stable job ID as a downstream idempotency key where supported; the current callback receives the attempt number and payload, while the enclosing job ID is available to a future versioned adapter context.
+
+The default executor is deliberately unconfigured. No QPlanner/QSim integration is claimed until a language-neutral payload and process boundary exist.
+
+## 6. Retry and delivery semantics
+
+The scheduler retries returned errors and abnormal worker exits up to `max_attempts`, using exponential delay based on `retry_base_ms`.
+
+Execution is **at least once in the presence of retry/recovery**, not exactly once. A downstream side effect may complete before the worker or scheduler fails to persist the result. Executor adapters MUST therefore be idempotent or explicitly document duplicate-effect behavior.
+
+## 7. Cancellation
+
+Cancellation removes queued work or terminates the local task process and persists a cancelled state. It cannot undo a side effect already accepted by QSim, a remote worker, or another external service. A future distributed contract must define cancellation acknowledgement, in-flight completion arbitration, and terminal-state consistency.
+
+## 8. Persistence and durability limits
+
+DETS is used as a local durable term store with synchronized writes. It is single-node and single-writer for this application. It does not replicate, provide cross-node transactions, or guarantee survival of host/storage loss. Multiple QOrchestrator instances MUST NOT open the same DETS file.
+
+Before multi-node execution, the platform must define shared durable job ownership, leases/fencing tokens, duplicate suppression, node membership/failure detection, and recovery semantics. These concerns must not be approximated by local process supervision.
+
+## 9. Cross-language and distributed evolution
+
+The accepted platform serialization ADR remains authoritative:
+
+- Cap'n Proto is required for Elixir/Rust interchange.
+- rkyv remains the Rust-to-Rust process-boundary archive format under a negotiated profile.
+- JSON is not introduced as a QCI compatibility format.
+- RDMA is a future data plane, not the job-control protocol.
+
+The next integration step is a versioned Cap'n Proto job envelope and conformance tests, followed by a Rust adapter that calls QPlanner/QSim/Parallel. Multi-node execution follows only after shared durable ownership and retry semantics are specified.
+
+## 10. v0.1 implementation status
+
+Implemented in `quantulate-x/qorchestrator`:
+
+- OTP application and one-for-all runtime supervision;
+- DETS-backed job records;
+- bounded scheduler and supervised asynchronous tasks;
+- isolated worker crashes;
+- bounded exponential retry;
+- cancellation;
+- restart recovery of queued/interrupted jobs;
+- unit tests for concurrency limits, crash isolation, retries, cancellation, persistence, and scheduler recovery.
+
+Not implemented: Rust FFI/ports, Cap'n Proto schema or transport, QPlanner/QSim adapter, multi-node execution, distributed persistence, node failure detection, RDMA, global quotas, and exactly-once effects.
