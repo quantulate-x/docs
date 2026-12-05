@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-04
-- **Scope:** QCI, QSim, QPlanner, QCUDA, QOrchestrator, and q9x CLI boundary
+- **Scope:** QCI, QSim, QPlanner, QCUDA, QOrchestrator, and quosep CLI boundary
 
 ## Context
 
@@ -19,7 +19,7 @@ Keeping selection policy inside QSim would mix execution with planning, make the
 5. **QOrchestrator owns job lifecycle.** It may consume QPlanner plans and invoke QSim, but it owns scheduling, workers, retries, cancellation, distributed transport, and resource accounting—not backend-selection policy.
 6. **The initial planner is capability-based.** It uses deterministic, documented rules and does not claim runtime or memory optimality. Resource-aware ranking is deferred until comparable backend resource descriptors and benchmark calibration exist. Approximate execution remains an explicit caller choice.
 
-The `q9x` CLI may compose these components. QReport consumes result and diagnostic artifacts and formats reports; neither is a planning or execution engine.
+The `quosep` CLI may compose these components. QReport consumes result and diagnostic artifacts and formats reports; neither is a planning or execution engine.
 
 ## Consequences
 
