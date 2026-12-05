@@ -119,6 +119,7 @@
 - [x] Publish one consumer-facing Rust rule catalog from QProof and migrate QOpt to its stable IDs, ordered patterns, replacements, and theorem references; QProof CI verifies Lean build/axiom audit, Rust catalog tests, and QCI-to-Lean conformance fixtures in [run 47480991905](https://github.com/quantulate-x/qproof/actions/runs/47480991905), and QOpt CI passes in [run 47480470951](https://github.com/quantulate-x/qopt/actions/runs/47480470951).
 - [x] Add an opt-in QProof-backed, semantics-preserving rewrite reduction family to QShrink; every candidate still requires the existing failure oracle to reproduce FAIL; QShrink format, Clippy with warnings denied, and all-target tests pass in [run 47481212100](https://github.com/quantulate-x/qshrink/actions/runs/47481016147).
 - [x] Add initial QCI Rust-to-Lean conformance fixtures for supported gate names/operator mapping, operation-array order, and positive/negative control representation.
+- [x] Check stable RuleId and rule-version alignment between the Rust catalog export and Lean catalog in [QProof CI run 47481308590](https://github.com/quantulate-x/qproof/actions/runs/47481308590).
 - [ ] Extend conformance fixtures to exhaustive target/control index bounds and broader QCI semantics.
 - [ ] Extend QProof semantics to multi-qubit gates, beginning with CZ and SWAP, before claiming those operations as proof-covered.
 - [ ] Formalize measurement and reset semantics before adding proof-aware shrinking or execution claims involving those operations.
