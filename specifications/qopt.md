@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and restricted one-qubit QCI circuit-context theorems passed real Lean compilation and axiom-audit CI (228 declarations audited in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458)). QOpt's context-proof integration, including controlled/parameterized and unsupported-operation negative-scope tests, passes formatting, Clippy with warnings denied, and all 7 tests in [run 47474888514](https://github.com/quantulate-x/qopt/actions/runs/47474666753).  
+> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width single-qubit circuit-context theorems passed real Lean compilation and axiom-audit CI (289 declarations audited in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215)). QOpt's n-qubit context-proof integration is being verified by its current CI run.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quantulate-x/qopt
 
@@ -22,16 +22,16 @@ QOpt MUST distinguish three states:
 2. **Local identity verified:** QProof contains a checked theorem for the local operator identity.
 3. **Circuit-context verified:** a checked theorem establishes that applying the local identity in the declared QCI circuit context preserves the circuit's declared equivalence relation.
 
-The pinned QProof revision establishes exact single-qubit identities and proves that the v1 rewrites preserve arbitrary surrounding gate sequences in the QCI 1.0 single-qubit subset. QOpt may report circuit-context proof as Verified only when the **entire input circuit** satisfies all of these conditions:
-- exactly one qubit and zero classical bits;
+The pinned QProof revision formalizes arbitrary-width computational-basis states and proves that each v1 rewrite preserves arbitrary surrounding sequences of embedded single-qubit gates at any register position. QOpt may report circuit-context proof as Verified only when the **entire input circuit** satisfies all of these conditions:
+- any positive number of qubits and zero classical bits;
 - no required or optional feature declarations;
-- every operation is a gate on exactly target qubit 0;
+- every operation is a gate with exactly one target qubit (the target may differ between operations);
 - every gate is one of I, X, Y, Z, H, S, or Sdg;
 - no controls and no parameters on any gate.
 
-For that exact scope, the built-in catalog provides a rule-specific context theorem reference. If the circuit falls outside the scope, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
+This includes interleaved gates on different qubits before and after a rewritten adjacent pair. For that exact scope, the built-in catalog provides a rule-specific arbitrary-width context theorem reference. If the circuit falls outside the scope, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
 
-This does not establish arbitrary n-qubit QCI circuit-context lifting. Multi-qubit circuits, controlled gates, parameterized gates, T/Tdg, rotations, CZ/SWAP, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified context subset. QOpt remains proposal-only: it returns candidates and proof references but does not commit them into a replacement circuit, even when both proof statuses are Verified.
+This does not establish arbitrary multi-qubit gate or controlled-gate semantics. Controlled gates, parameterized gates, T/Tdg, rotations, CZ/SWAP, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified context subset. QOpt remains proposal-only: it returns candidates and proof references but does not commit them into a replacement circuit, even when both proof statuses are Verified.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -48,7 +48,7 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 The initial Rust implementation is in `quantulate-x/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
-The proof catalog is pinned to QProof source commit `a61456532779a15c22ccc9b281ab2d238d9ed663`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, optional circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 2 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both theorem references, preconditions, equivalence kind, and source indices.
+The proof catalog is pinned to QProof source commit `4ba76c541d496013ee300d9bf8eec05db351dbc7`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, optional circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 2 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both theorem references, preconditions, equivalence kind, and source indices.
 
 Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
 
