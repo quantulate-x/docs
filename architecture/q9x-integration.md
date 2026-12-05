@@ -1,11 +1,11 @@
-# q9x — Initial Platform Integration Workflow
+# quosep — Initial Platform Integration Workflow
 
 > **Status:** Initial vertical slice implemented; additional platform adapters remain planned.
-> **Scope:** This document specifies the first in-process workflow exposed by the `q9x` command.
+> **Scope:** This document specifies the first in-process workflow exposed by the `quosep` command.
 
 ## 1. Purpose
 
-`q9x` is the user-facing composition layer for Quantulate-X. It connects existing component APIs without reimplementing circuit semantics, planning policy, simulation algorithms, or report rendering.
+`quosep` is the user-facing composition layer for Quosep. It connects existing component APIs without reimplementing circuit semantics, planning policy, simulation algorithms, or report rendering.
 
 The first integration target is deliberately narrow:
 
@@ -32,19 +32,19 @@ All stages run in one process and exchange typed Rust values. This workflow does
 
 ## 2. Repository and executable naming
 
-- GitHub repository: `quantulate-x/cli`
-- Executable and product command: `q9x`
-- Rust package: `quantulate-x-cli`
-- Binary target: `q9x`
+- GitHub repository: `quosep/cli`
+- Executable and product command: `quosep`
+- Rust package: `quosep-cli`
+- Binary target: `quosep`
 
-The repository slug is an implementation location, not the command name. Documentation and user-facing examples must call the executable `q9x`.
+The repository slug is an implementation location, not the command name. Documentation and user-facing examples must call the executable `quosep`.
 
 ## 3. Initial commands
 
 ### Validate a built-in circuit
 
 ```sh
-q9x validate --example bell
+quosep validate --example bell
 ```
 
 This constructs the selected built-in example and calls QCI validation. It does not execute a simulator.
@@ -52,7 +52,7 @@ This constructs the selected built-in example and calls QCI validation. It does 
 ### Execute and generate a report
 
 ```sh
-q9x run --example bell --mode shots --shots 1000 --seed 42 --report bell.tex
+quosep run --example bell --mode shots --shots 1000 --seed 42 --report bell.tex
 ```
 
 Supported initial execution modes:
@@ -63,7 +63,7 @@ Supported initial execution modes:
 
 The CLI asks QPlanner to select a backend with `BackendSelection::Auto`, preserves the exact `ExecutionRequest`, and dispatches the returned backend ID through QSim's `BackendRegistry`. It does not silently fall back after execution failure.
 
-q9x passes the canonical QCI circuit, QPlanner plan, and QSim output to QReport's optional `platform-adapters` feature. QReport owns conversion into its structured report model, including circuit diagrams, planner metadata, execution results, QOpt/QProof proposal metadata, and QShrink traces. The default QReport configuration enables `quantikz` and `physics`. The generated file is LaTeX source; q9x does not invoke a TeX engine or claim that a PDF has been compiled.
+quosep passes the canonical QCI circuit, QPlanner plan, and QSim output to QReport's optional `platform-adapters` feature. QReport owns conversion into its structured report model, including circuit diagrams, planner metadata, execution results, QOpt/QProof proposal metadata, and QShrink traces. The default QReport configuration enables `quantikz` and `physics`. The generated file is LaTeX source; quosep does not invoke a TeX engine or claim that a PDF has been compiled.
 
 ## 4. Why arbitrary circuit files are not accepted yet
 
@@ -74,10 +74,10 @@ The first CLI must therefore not invent an undocumented JSON format or treat a d
 ### Proof-aware optimization proposals
 
 ```sh
-q9x optimize propose --example redundant-x --report proposals.tex
+quosep optimize propose --example redundant-x --report proposals.tex
 ```
 
-This fixture contains two adjacent X gates on the same target. q9x invokes QOpt with its built-in pinned QProof v1 catalog, then reports the candidate's stable rule ID, source indices, local proof status, circuit-context proof status, theorem reference, and deterministic fingerprint. QReport renders the proposal as LaTeX.
+This fixture contains two adjacent X gates on the same target. quosep invokes QOpt with its built-in pinned QProof v1 catalog, then reports the candidate's stable rule ID, source indices, local proof status, circuit-context proof status, theorem reference, and deterministic fingerprint. QReport renders the proposal as LaTeX.
 
 The command is proposal-only. It does not apply the rewrite, mutate the input QCI circuit, execute a simulator, or claim that the whole optimizer implementation is formally verified. `Verified` describes the candidate's compatibility with the pinned QProof catalog and its declared theorem context; it is not a blanket proof of the CLI, Rust implementation, or downstream simulator.
 
@@ -95,10 +95,10 @@ The CLI registers `CudaBackend` in the caller-owned QSim registry only when that
 ### Failure-oracle shrinking
 
 ```sh
-q9x shrink --example measured-one --seed 42 --report shrink.tex
+quosep shrink --example measured-one --seed 42 --report shrink.tex
 ```
 
-This fixture contains an X gate on q0, unrelated H work on q1, and a measurement of q0. q9x implements the caller-owned QShrink oracle by running QSim's seeded trajectory for each candidate. The predicate is that the first classical measurement bit is true: the oracle returns FAIL while it remains true, PASS when it no longer holds, and INCONCLUSIVE if QSim cannot evaluate the candidate. QShrink removes the unrelated H operation and unused q1, producing a one-minimal circuit relative to its enabled operators and this predicate.
+This fixture contains an X gate on q0, unrelated H work on q1, and a measurement of q0. quosep implements the caller-owned QShrink oracle by running QSim's seeded trajectory for each candidate. The predicate is that the first classical measurement bit is true: the oracle returns FAIL while it remains true, PASS when it no longer holds, and INCONCLUSIVE if QSim cannot evaluate the candidate. QShrink removes the unrelated H operation and unused q1, producing a one-minimal circuit relative to its enabled operators and this predicate.
 
 This is a demonstration of the actual QShrink/QSim oracle boundary, not a report of a discovered simulator defect. The CLI does not hard-code an always-failing oracle, and it does not claim global minimality. The generated QReport includes original/reduced quantikz diagrams, oracle configuration, completion status, call counts, and the reduction trace.
 
@@ -115,7 +115,7 @@ Arbitrary circuit input is blocked on a separately reviewed, versioned interchan
 | Candidate discovery and proof-gated proposal metadata | QOpt, using QProof's shared catalog |
 | Circuit reduction and minimization status | QShrink, using a caller-owned failure oracle |
 | Mathematical theorem authority | QProof (Lean 4) |
-| CLI arguments, workflow sequencing, and user-facing errors | q9x |
+| CLI arguments, workflow sequencing, and user-facing errors | quosep |
 
 Q9x must remain a thin composition layer. It must not add its own gate model, planner, simulator, optimizer, proof checker, or LaTeX renderer.
 
@@ -140,4 +140,4 @@ Q9x must remain a thin composition layer. It must not add its own gate model, pl
 5. Stabilize the Rust workflow before designing the Python SDK.
 6. Add QOrchestrator only after local job workflows justify it.
 
-The first vertical slice is complete only when its component integration tests and CI pass. This is not the completion of the full Quantulate-X platform.
+The first vertical slice is complete only when its component integration tests and CI pass. This is not the completion of the full Quosep platform.
