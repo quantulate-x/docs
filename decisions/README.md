@@ -10,6 +10,7 @@ Use this directory for decisions that change or clarify cross-component contract
 - [ADR 0004: QProof Exact Gate Semantics Baseline](0004-qproof-formal-semantics.md) — establish exact single-qubit matrix semantics, equality relations, versioned rewrite rules, and the Lean trusted computing base.
 - [ADR 0005: Proof-Gated, Proposal-Only QOpt Baseline](0005-qopt-proof-gating.md) — keep local identities distinct from circuit-context proofs and defer mutation, e-graphs, and runtime prediction.
 - [ADR 0006: Arbitrary-Width Single-Qubit Circuit-Context Proofs](0006-arbitrary-width-single-qubit-context-proofs.md) — extend the verified QCI v1 rewrite context to arbitrary-width registers while retaining explicit exclusions for controlled and multi-qubit gates.
+- [ADR 0007: QProof as a Shared Formal Verification Foundation](0007-qproof-shared-verification-foundation.md) — make formal semantics reusable across QCI, QOpt, QShrink, simulation, planning, and orchestration, with explicit evidence scope.
 
 ## When to write an ADR
 
