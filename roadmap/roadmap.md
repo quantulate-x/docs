@@ -196,6 +196,7 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Define the initial versioned Cap'n Proto job request/reply envelope and pin its QCI 1.0 schema dependency; schema compilation is verified in QOrchestrator CI.
 - [x] Generate Rust Cap'n Proto bindings from the pinned QCI + QOrchestrator schemas and compile them in CI; verify the vendored QCI schema matches its pinned upstream revision.
 - [x] Add Rust Cap'n Proto round-trip tests for `queryResult` requests and all result payload variants: state vector, trajectory, stabilizer, ordered detailed shots, aggregated counts, and external artifact descriptors.
+- [x] Evaluate the available Erlang Cap'n Proto binding and record the decision not to adopt it as a production dependency without an OTP/schema compatibility audit (ADR 0008).
 - [ ] Select and implement the supervised Elixir↔Rust transport; generate/validate BEAM-facing bindings and add cross-language conformance fixtures.
 - [ ] Implement the Rust executor adapter to QPlanner → QSim, optionally delegating local batches to Parallel.
 - [ ] Add stable execution IDs, downstream idempotency, and explicit completion/cancellation arbitration across the process boundary.
