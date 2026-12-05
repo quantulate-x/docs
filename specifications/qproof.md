@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Initial formalization scope accepted; Lean implementation and CI verification in progress.  
+> **Document status:** Initial single-qubit formalization implemented; Lean CI build verified at commit `29af61e89a171c1be0600d9cb33de2527ebc1fbf` ([run 47321294990](https://github.com/quantulate-x/qproof/actions/runs/47321294990)).  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -88,7 +88,7 @@ These require additional semantic definitions and proof obligations. The existen
 
 The trusted computing base includes the Lean kernel, the pinned Lean toolchain, and imported Mathlib declarations used by the development. Tactics are proof-term generators; the resulting declarations are checked by the Lean kernel.
 
-The project MUST NOT use sorry, admit, new axioms, or unchecked native evaluation as proof substitutes. CI MUST build all proof modules. The project SHOULD audit important theorem declarations with Lean's axiom-reporting facilities and record any axioms inherited from dependencies.
+The project MUST NOT use sorry, admit, new axioms, or unchecked native evaluation as proof substitutes. CI MUST build all proof modules. `QProof/AxiomAudit.lean` invokes Lean's `#print axioms` for the public v1 theorem set. CI builds this module, making the audit output available in build logs; reviewers MUST inspect changes to that output when dependencies, tactics, or the toolchain change.
 
 A passing build demonstrates that the declarations type-check under the pinned toolchain and dependencies. It does not establish that the chosen mathematical model captures every aspect of physical quantum systems; that correspondence remains an explicit modeling obligation.
 
