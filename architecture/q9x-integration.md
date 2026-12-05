@@ -81,6 +81,17 @@ This fixture contains two adjacent X gates on the same target. q9x invokes QOpt 
 
 The command is proposal-only. It does not apply the rewrite, mutate the input QCI circuit, execute a simulator, or claim that the whole optimizer implementation is formally verified. `Verified` describes the candidate's compatibility with the pinned QProof catalog and its declared theorem context; it is not a blanket proof of the CLI, Rust implementation, or downstream simulator.
 
+### Explicit QCUDA backend selection
+
+The default CLI build remains CPU-only. The optional `cuda` feature exposes QCUDA and permits explicit selection:
+
+```sh
+cargo run --release --features cuda -- run --example bell --mode statevector --backend nvidia.cuda.statevector --report cuda.tex
+```
+
+The CLI registers `CudaBackend` in the caller-owned QSim registry only when that backend is explicitly requested. QPlanner receives the same registry and an explicit `BackendId`; the resulting plan is dispatched unchanged through QSim. No implicit GPU selection or CPU fallback occurs. QCUDA supports state-vector mode only. A compatible NVIDIA driver and NVRTC runtime are required at execution time. CI compiles the all-feature path, but real-device differential validation and performance measurement remain pending.
+
+
 ### Failure-oracle shrinking
 
 ```sh
@@ -116,7 +127,7 @@ Q9x must remain a thin composition layer. It must not add its own gate model, pl
 4. QSim does not depend on QPlanner.
 5. QReport consumes structured artifacts and does not execute or reinterpret a circuit.
 6. LaTeX compilation is caller-controlled and outside the initial CLI workflow.
-7. The initial workflow is CPU-only; QCUDA remains opt-in and must be registered explicitly when integrated.
+7. The default workflow is CPU-only. QCUDA remains opt-in, is registered only on explicit backend selection, and requires real-device validation before performance claims.
 8. No network/distributed execution or QOrchestrator dependency is introduced.
 9. The CLI reports the actual backend and execution mode; it must not claim proof verification or optimization unless those stages have actually run.
 
