@@ -54,6 +54,25 @@ Causal-cone analysis may identify operations and qubits that cannot influence a 
 
 It is sound only when the requested output contract, measurement dependencies, classical control, reset semantics, and selected observables are represented completely enough to justify the dependency analysis. If the analysis cannot establish this, it must not remove the candidate region on causal-cone grounds.
 
+
+### 3.2 Proof-aware semantic rewrite reduction (planned)
+
+QProof is a shared formal verification foundation, not a QOpt-only service. QShrink may consume the same versioned exact-equivalence rewrite rules as QOpt as an optional reduction family.
+
+This family is distinct from deletion:
+
+- A proof-backed rewrite replaces a local gate sequence with another sequence whose exact operator is proven equal under explicit QProof preconditions.
+- The initial eligible subset is QProof's verified arbitrary-width single-qubit language: I/X/Y/Z/H/S/Sdg, optionally with target-disjoint positive/negative controls.
+- A controlled pair must have the same target and identical ordered control predicates. The replacement must preserve those predicates.
+- The rewrite candidate must pass QCI structural validation, satisfy the theorem preconditions, and still return FAIL from the caller's failure oracle before it is accepted.
+- The trace must distinguish proof-backed rewrites from ordinary operation/range deletion and record the QProof revision, stable rule ID/version, theorem reference, and proof applicability result.
+
+The proof and failure oracle answer different questions. QProof establishes semantic equivalence in the formal model. The failure oracle establishes that the particular target failure is still reproduced. A theorem match alone MUST NOT accept a candidate, and an oracle FAIL alone MUST NOT be described as a semantic-equivalence proof.
+
+Ordinary operation deletion and unused-qubit removal generally change circuit semantics; they remain governed by the failure oracle and MUST NOT inherit a proof status from an unrelated local rewrite theorem. A proof-backed rewrite is not a promise that a bug will survive: it is only a candidate transformation, and the oracle remains authoritative for failure preservation.
+
+The initial QShrink MVP does not implement this family. It requires a separate API and trace contract, plus cross-repository conformance checks between QCI's Rust representation and QProof's Lean model. Measurement, reset, barriers, T/Tdg, rotations, CZ/SWAP, dynamic classical control, and feature declarations remain outside the current proof-backed rewrite subset.
+
 ## 4. Algorithm and minimization guarantee
 
 The implementation may use delta debugging (including hierarchical chunk reduction), greedy passes, or other algorithms. The algorithm and ordering must be recorded so a run can be reproduced.
