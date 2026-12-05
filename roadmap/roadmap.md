@@ -111,6 +111,19 @@
 
 **Exit criteria:** GPU/distributed additions have repeatable benchmark wins, explicit failure semantics, and no mandatory dependency imposed on CPU-only users. Distributed execution is not considered complete until RDMA and fallback paths pass cross-node correctness, failure, and resource-lifetime tests.
 
+## Phase 8 — Shared QProof integrations
+
+- [x] Establish QProof as a platform-wide formal verification foundation rather than a QOpt-only proof source (ADR 0007).
+- [x] Define the separation between theorem applicability and QShrink's caller-owned failure oracle.
+- [ ] Add an optional QProof-backed, semantics-preserving rewrite reduction family to QShrink; preserve the existing oracle requirement for failure reproduction.
+- [ ] Establish automated QCI Rust-to-Lean conformance fixtures for gate ordering, target/control indexing, and supported rewrite preconditions.
+- [ ] Extend QProof semantics to multi-qubit gates, beginning with CZ and SWAP, before claiming those operations as proof-covered.
+- [ ] Formalize measurement and reset semantics before adding proof-aware shrinking or execution claims involving those operations.
+- [ ] Define QSim reference-semantics and backend-refinement obligations; keep differential tests as separate implementation evidence.
+- [ ] Evaluate QPlanner policy invariants and QOrchestrator lifecycle invariants for formalization after their contracts stabilize.
+
+**Exit criteria:** Each consumer has a narrowly stated property, versioned theorem evidence, explicit preconditions, and a tested mapping from its implementation data to the formal model. No component reports Verified solely because a theorem exists. QShrink accepts a proof-backed reduction only when both theorem applicability and the caller's failure oracle return the required outcomes.
+
 ## Benchmark reporting
 
 Every scale claim must identify the circuit family, generator/seed, logical width, operation count, structure metrics, backend, exact/approximate mode, precision, host/device budgets, observed peak memory, runtime, and completion status.
