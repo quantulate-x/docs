@@ -1,0 +1,111 @@
+# q9x — Initial Platform Integration Workflow
+
+> **Status:** Initial vertical slice implemented; additional platform adapters remain planned.
+> **Scope:** This document specifies the first in-process workflow exposed by the `q9x` command.
+
+## 1. Purpose
+
+`q9x` is the user-facing composition layer for Quantulate-X. It connects existing component APIs without reimplementing circuit semantics, planning policy, simulation algorithms, or report rendering.
+
+The first integration target is deliberately narrow:
+
+```text
+QCI circuit
+   |
+   v
+QCI structural validation
+   |
+   v
+QPlanner deterministic execution plan
+   |
+   v
+QSim backend registry dispatch
+   |
+   v
+QReport structured report
+   |
+   v
+LaTeX source (.tex)
+```
+
+All stages run in one process and exchange typed Rust values. This workflow does not introduce serialization, network calls, workers, or a mandatory CUDA runtime.
+
+## 2. Repository and executable naming
+
+- GitHub repository: `quantulate-x/cli`
+- Executable and product command: `q9x`
+- Rust package: `quantulate-x-cli`
+- Binary target: `q9x`
+
+The repository slug is an implementation location, not the command name. Documentation and user-facing examples must call the executable `q9x`.
+
+## 3. Initial commands
+
+### Validate a built-in circuit
+
+```sh
+q9x validate --example bell
+```
+
+This constructs the selected built-in example and calls QCI validation. It does not execute a simulator.
+
+### Execute and generate a report
+
+```sh
+q9x run --example bell --mode shots --shots 1000 --seed 42 --report bell.tex
+```
+
+Supported initial execution modes:
+
+- `statevector`: unitary Bell circuit through QSim's dense CPU reference backend.
+- `trajectory`: one seeded trajectory including the example's measurements.
+- `shots`: aggregated multi-shot classical-register counts through the CPU stabilizer backend.
+
+The CLI asks QPlanner to select a backend with `BackendSelection::Auto`, preserves the exact `ExecutionRequest`, and dispatches the returned backend ID through QSim's `BackendRegistry`. It does not silently fall back after execution failure.
+
+QReport receives a structured report containing circuit metadata, the selected backend and planner reason, the seed, a quantikz circuit diagram, and the execution result. The default QReport configuration enables `quantikz` and `physics`. The generated file is LaTeX source; q9x does not invoke a TeX engine or claim that a PDF has been compiled.
+
+## 4. Why arbitrary circuit files are not accepted yet
+
+QCI currently exposes a typed Rust IR and validation API. It does not yet define a stable general-purpose text parser or file interchange format. JSON/Serde compatibility is explicitly outside the current QCI policy.
+
+The first CLI must therefore not invent an undocumented JSON format or treat a debug representation as a stable file format. The built-in Bell example is a temporary, reproducible integration fixture.
+
+Arbitrary circuit input is blocked on a separately reviewed, versioned interchange contract. Candidate approaches include a documented textual source language or the platform's selected Cap'n Proto cross-language boundary. The choice must be made through the platform specification/RFC process; this document does not preselect it.
+
+## 5. Component ownership
+
+| Concern | Owner |
+|---|---|
+| Circuit data model and structural validation | QCI |
+| Circuit profile and backend selection | QPlanner |
+| Backend capability checks and execution | QSim |
+| LaTeX document model and rendering | QReport |
+| CLI arguments, workflow sequencing, and user-facing errors | q9x |
+
+Q9x must remain a thin composition layer. It must not add its own gate model, planner, simulator, optimizer, proof checker, or LaTeX renderer.
+
+## 6. Integration constraints
+
+1. QCI remains the only canonical circuit representation.
+2. QPlanner is called before QSim execution.
+3. The selected plan's backend ID and request are passed unchanged to QSim.
+4. QSim does not depend on QPlanner.
+5. QReport consumes structured artifacts and does not execute or reinterpret a circuit.
+6. LaTeX compilation is caller-controlled and outside the initial CLI workflow.
+7. The initial workflow is CPU-only; QCUDA remains opt-in and must be registered explicitly when integrated.
+8. No network/distributed execution or QOrchestrator dependency is introduced.
+9. The CLI reports the actual backend and execution mode; it must not claim proof verification or optimization unless those stages have actually run.
+
+## 7. Next integration stages
+
+1. Add stable, versioned artifact adapters so QReport can consume QSim, QPlanner, QOpt, QProof, QShrink, and benchmark artifacts without depending on private internals.
+2. Connect QOpt proposal generation and QProof evidence while preserving the current proposal-only and proof-scope guarantees.
+3. Connect QShrink only through an explicit caller-owned failure oracle and reproducible run configuration.
+4. Add explicit external QCUDA backend registration and hardware-gated integration tests.
+5. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
+6. Add reusable examples and cross-repository end-to-end tests.
+7. Stabilize the Rust workflow before designing the Python SDK.
+8. Add QOrchestrator only after local job workflows justify it.
+
+The first vertical slice is complete only when its component integration tests and CI pass. This is not the completion of the full Quantulate-X platform.
