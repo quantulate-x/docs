@@ -194,12 +194,13 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Add seven tests covering concurrency limits, queue backpressure, worker crashes, retries, cancellation, persistence, and scheduler recovery.
 - [x] Document the explicit single-node and local-storage limitations.
 - [x] Define the initial versioned Cap'n Proto job request/reply envelope and pin its QCI 1.0 schema dependency; schema compilation is verified in QOrchestrator CI.
-- [ ] Generate Rust/BEAM bindings and add cross-language conformance fixtures.
+- [x] Generate Rust Cap'n Proto bindings from the pinned QCI + QOrchestrator schemas and compile them in CI; verify the vendored QCI schema matches its pinned upstream revision.
+- [ ] Generate/validate BEAM bindings and add cross-language conformance fixtures.
 - [ ] Implement the Rust executor adapter to QPlanner → QSim, optionally delegating local batches to Parallel.
 - [ ] Add stable execution IDs, downstream idempotency, and explicit completion/cancellation arbitration across the process boundary.
 - [ ] Define shared durable job ownership, leases/fencing, node membership, failure detection, and multi-node recovery before claiming distributed availability.
 - [ ] Prototype RDMA bulk-data transport only after the control-plane protocol and buffer lifetime rules are stable.
 
-**Implementation verified:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. Schema compilation, formatting, and all 7 tests pass in [QOrchestrator CI run 47492882029](https://github.com/quantulate-x/qorchestrator/actions/runs/47492882029). Cross-language execution and multi-node availability remain unimplemented.
+**Implementation verified:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. The canonical QCI schema is vendored at the pinned commit and checked against upstream in CI. Rust Cap'n Proto bindings are generated and compiled from the QCI and job schemas; BEAM bindings, cross-language fixtures, and runtime transport remain pending. Schema compilation, Rust code generation, formatting, and all 7 Elixir tests are CI-gated. Cross-language execution and multi-node availability remain unimplemented.
 
 **Exit criteria:** The local scheduler reliably bounds concurrency and recovers interrupted local work under tested process failures. Cross-language integration is complete only when Cap'n Proto conformance tests and QPlanner/QSim adapter tests pass. Distributed execution is complete only when multi-node ownership, duplicate suppression, failure, cancellation, and storage recovery tests pass.
