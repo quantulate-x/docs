@@ -2,7 +2,7 @@
 
 > **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration CI-verified  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quantulate-x/qshrink/actions/runs/47481016147); broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quantulate-x/qshrink/actions/runs/47481212100); broader reduction families remain deferred.
 
 ## 1. Purpose
 
@@ -77,11 +77,11 @@ The implementation exposes `proof_rewrite_candidates` and an opt-in `ReductionOp
 
 The implementation may use delta debugging (including hierarchical chunk reduction), greedy passes, or other algorithms. The algorithm and ordering must be recorded so a run can be reproduced.
 
-The initial completion guarantee is:
+The completion guarantee is:
 
 **1-minimal relative to the enabled atomic reduction operators and the supplied oracle.**
 
-For the MVP, the atomic neighborhood consists of (a) deleting any one operation and (b) removing any one currently unreferenced qubit. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final single-operation verification pass. Before reporting 1-minimality, QShrink MUST check every enabled atomic candidate from the final circuit, including proof-backed rewrite candidates when that operator is enabled. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
+The atomic neighborhood consists of (a) deleting any one operation, (b) removing any one currently unreferenced qubit, and (c) when `proof_rewrites` is enabled and the circuit is in the supported QProof context, applying any one applicable proof-backed adjacent-pair rewrite. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final atomic verification pass. Before reporting 1-minimality, QShrink MUST check every enabled atomic candidate from the final circuit, including proof-backed rewrite candidates when that operator is enabled. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
 - globally minimum gate count or qubit count;
 - minimum under reduction operators that were disabled or not implemented;
 - minimum under a different oracle, retry policy, or execution environment;
