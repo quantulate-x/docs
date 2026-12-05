@@ -12,7 +12,7 @@ The proposed component boundaries are:
 
 - `qci`: canonical, versioned circuit semantics;
 - `qshrink`: failure-preserving circuit reduction;
-- `qproof`: Lean 4 formal semantics and selected rewrite proofs;
+- `qproof`: platform-wide Lean 4 formal semantics, reusable invariants, and versioned proof evidence;
 - `qopt`: candidate optimization, e-graphs, and cost models;
 - `qsim`: execution backends, execution contracts, and capability declarations;
 - `qplanner`: circuit analysis and deterministic execution-plan selection;
@@ -63,11 +63,19 @@ The shrinker receives a caller-owned failure predicate. It does not assume every
 
 A shrink result must include the original and reduced circuit identities, oracle outcome, attempted reductions, budget/termination state, and the exact minimization guarantee. A completed 1-minimal result is minimal only relative to the configured reduction operators and oracle.
 
-### 3.3 Optimization and proof
+### 3.3 Shared formal verification foundation
+
+QProof is a platform-wide foundation, not an implementation dependency owned by QOpt. QCI, QOpt, QShrink, QSim/QCUDA, QPlanner, and QOrchestrator may consume formal definitions or theorem evidence when their contracts have a suitable mathematical model. Consumers must preserve QCI version, proof revision, theorem/rule identity, preconditions, and the exact property being claimed. No Rust component needs a Lean runtime dependency merely to use reviewed evidence.
+
+For QShrink, a future proof-aware reduction family may use QProof's exact-equivalence rewrite rules to generate semantics-preserving candidates. The candidate must still pass QCI validation and the caller's failure oracle. A theorem establishes semantic equivalence under the formal model; the oracle independently establishes reproduction of the target failure. Existing deletion-based reductions remain oracle-defined and must not be mislabeled as proof-preserving.
+
+For QSim and QCUDA, QProof can define reference semantics and refinement obligations. It does not prove that a concrete backend conforms without a separate mapping and conformance argument. Differential tests remain necessary implementation evidence, not substitutes for the formal proof.
+
+### 3.4 Optimization and proof
 
 Candidate search and proof checking are separate. An e-graph can represent equalities only under the rewrite rules supplied to it. Lean 4 checks selected mathematical claims under explicitly formalized semantics. The optimizer must retain rule identifiers, preconditions, equivalence relations, and proof status.
 
-### 3.4 Simulation
+### 3.5 Simulation
 
 QSim is a portfolio of execution backends. It owns backend implementations, execution modes, result contracts, capability declarations, and request preflight. State vector, stabilizer, tensor-network/MPS, and experimental compressed representations have different favorable regions and different worst cases.
 
