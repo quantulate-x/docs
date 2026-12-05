@@ -55,7 +55,7 @@ QProof defines `SingleQubitContextEq`: two 2×2 operators remain equal when the 
 
 The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z, H, S, Sdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem proves that an exact local product replacement preserves every prefix/suffix sequence in this one-qubit gate language. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
 
-The implementation and rule-specific context theorems passed Lean compilation and the axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt pins the corresponding source revision `a61456532779a15c22ccc9b281ab2d238d9ed663`.
+The initial implementation and one-qubit rule-specific context theorems passed Lean compilation and axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt initially consumed source revision `a61456532779a15c22ccc9b281ab2d238d9ed663`; it now pins the arbitrary-width extension `4ba76c541d496013ee300d9bf8eec05db351dbc7].
 
 The arbitrary-width foundation defines computational-basis states as `Fin n → Bool`, embeds a local 2×2 operator at any `Fin n` position, and proves exact-matrix congruence, the embedded identity action, and the embedded-operator composition law. It also proves concatenated sequence execution and a generic context-lifting theorem. Using these results, QProof now proves all six v1 rewrites in arbitrary-width contexts consisting of uncontrolled single-qubit gates, with arbitrary preceding/following operations on any register positions. The S/Sdg rule covers both operation orders. These declarations passed Lean build and axiom audit in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215).
 
@@ -87,13 +87,13 @@ Initial rule identifiers are:
 The first implementation does not claim proofs for:
 
 - T/Tdg or arbitrary-angle rotations;
-- multi-qubit gates, controlled operations, or tensor-product circuit composition;
+- multi-qubit gate operators such as CZ/SWAP, controlled operations, or a general tensor-product matrix API;
 - measurement, reset, noise, or dynamic classical control;
 - equivalence of arbitrary QCI circuits;
 - optimizer completeness or optimality;
 - correctness of QSim, QCUDA, or hardware implementations.
 
-These require additional semantic definitions and proof obligations. The existence of a theorem for a single-qubit gate does not establish a theorem for every circuit context.
+These require additional semantic definitions and proof obligations. The arbitrary-width context theorems apply only to sequences of embedded single-qubit gates; they do not establish semantics for multi-qubit gate operators or controlled operations.
 
 ## 6. Trusted computing base and proof policy
 
