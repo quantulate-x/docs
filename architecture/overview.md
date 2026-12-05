@@ -2,7 +2,7 @@
 
 > **Status:** Architecture baseline v0.2  
 > **Authority:** The product scope and component boundaries are defined in [Platform Direction](../vision/platform-direction.md). This document describes the architecture of the current Quantulate-X workspace within that platform.  
-> **Implementation status:** Partial. The QCI straight-line core, QSim CPU execution/backends, QPlanner MVP, and QShrink MVP are implemented with passing Rust CI. QCUDA has an initial optional backend implementation, but real-device differential validation and performance measurement remain pending. Other capabilities in this document are architectural targets, not claims of implementation.
+> **Implementation status:** Partial. The QCI straight-line core, QSim CPU execution/backends, QPlanner MVP, and QShrink MVP are implemented with passing Rust CI. QCUDA has an initial optional backend implementation, but real-device differential validation and performance measurement remain pending. QProof has an initial Lean source/rule catalog, but its first real build exposed issues and corrected compilation is pending; QOpt has an architecture contract but no implementation. Other capabilities in this document are architectural targets, not claims of implementation.
 
 ## 1. Role of this repository
 
