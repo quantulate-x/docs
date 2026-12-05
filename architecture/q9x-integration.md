@@ -81,6 +81,16 @@ This fixture contains two adjacent X gates on the same target. q9x invokes QOpt 
 
 The command is proposal-only. It does not apply the rewrite, mutate the input QCI circuit, execute a simulator, or claim that the whole optimizer implementation is formally verified. `Verified` describes the candidate's compatibility with the pinned QProof catalog and its declared theorem context; it is not a blanket proof of the CLI, Rust implementation, or downstream simulator.
 
+### Failure-oracle shrinking
+
+```sh
+q9x shrink --example measured-one --seed 42 --report shrink.tex
+```
+
+This fixture contains an X gate on q0, unrelated H work on q1, and a measurement of q0. q9x implements the caller-owned QShrink oracle by running QSim's seeded trajectory for each candidate. The predicate is that the first classical measurement bit is true: the oracle returns FAIL while it remains true, PASS when it no longer holds, and INCONCLUSIVE if QSim cannot evaluate the candidate. QShrink removes the unrelated H operation and unused q1, producing a one-minimal circuit relative to its enabled operators and this predicate.
+
+This is a demonstration of the actual QShrink/QSim oracle boundary, not a report of a discovered simulator defect. The CLI does not hard-code an always-failing oracle, and it does not claim global minimality. The generated QReport includes original/reduced quantikz diagrams, oracle configuration, completion status, call counts, and the reduction trace.
+
 Arbitrary circuit input is blocked on a separately reviewed, versioned interchange contract. Candidate approaches include a documented textual source language or the platform's selected Cap'n Proto cross-language boundary. The choice must be made through the platform specification/RFC process; this document does not preselect it.
 
 ## 5. Component ownership
@@ -92,6 +102,7 @@ Arbitrary circuit input is blocked on a separately reviewed, versioned interchan
 | Backend capability checks and execution | QSim |
 | LaTeX document model and rendering | QReport |
 | Candidate discovery and proof-gated proposal metadata | QOpt, using QProof's shared catalog |
+| Circuit reduction and minimization status | QShrink, using a caller-owned failure oracle |
 | Mathematical theorem authority | QProof (Lean 4) |
 | CLI arguments, workflow sequencing, and user-facing errors | q9x |
 
@@ -112,11 +123,10 @@ Q9x must remain a thin composition layer. It must not add its own gate model, pl
 ## 7. Next integration stages
 
 1. Add stable, versioned artifact adapters so QReport can consume QSim, QPlanner, QOpt, QProof, QShrink, and benchmark artifacts without depending on private internals.
-2. Connect QShrink only through an explicit caller-owned failure oracle and reproducible run configuration.
-3. Add explicit external QCUDA backend registration and hardware-gated integration tests.
-4. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
-5. Add reusable examples and cross-repository end-to-end tests.
-6. Stabilize the Rust workflow before designing the Python SDK.
-7. Add QOrchestrator only after local job workflows justify it.
+2. Add explicit external QCUDA backend registration and hardware-gated integration tests.
+3. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
+4. Add reusable examples and cross-repository end-to-end tests.
+5. Stabilize the Rust workflow before designing the Python SDK.
+6. Add QOrchestrator only after local job workflows justify it.
 
 The first vertical slice is complete only when its component integration tests and CI pass. This is not the completion of the full Quantulate-X platform.
