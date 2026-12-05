@@ -45,9 +45,9 @@
 - [x] Version rewrite-rule identifiers and preconditions.
 - [x] Document the trusted computing base and unverified implementation layers.
 
-**Verification status:** The first genuine Lean build passed in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974), compiling the actual library and axiom-audit module (6,378 Lake jobs). The reviewed theorem set depends only on `propext`, `Classical.choice`, and `Quot.sound`. A follow-up adds both directions of the S/Sdg inverse rule and enables explicit CI enforcement of the sorry/axiom policy; that stricter run is [run 47460087510](https://github.com/quantulate-x/qproof/actions/runs/47460087510) and remains pending.
+**Verification status:** The corrected QProof source passed real Lean compilation and the explicit axiom-audit policy in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). Lake compiled 6,378 jobs. The axiom-audit tool inspected 161 declarations under the `QProof` module prefix and passed with only `propext`, `Classical.choice`, and `Quot.sound` on the allowlist. The S/Sdg inverse theorem covers both operation orders, and the single-qubit algebraic context-preservation theorem is compiled.
 
-**Exit criteria:** Met for the initial single-qubit rule set once the stricter CI policy run passes. Multi-qubit/contextual soundness and cross-repository QCI conformance remain future work.
+**Exit criteria:** Met for the initial single-qubit rule set. Embedding single-qubit operators into n-qubit QCI circuits, controlled-gate semantics, cross-repository QCI conformance, and stronger independent proof checking remain future work.
 
 ## Phase 4 — qopt foundation
 
