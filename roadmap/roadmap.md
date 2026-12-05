@@ -188,10 +188,10 @@ A successful result on one family must not be generalized to arbitrary circuits.
 
 - [x] Establish the Elixir/OTP application and one-for-all runtime supervision for Scheduler and Task.Supervisor.
 - [x] Persist local job lifecycle records with DETS and synchronize writes.
-- [x] Enforce a configured bound on active executor tasks.
+- [x] Enforce configured bounds on active executor tasks and the pending admission queue, with persisted backlog refill.
 - [x] Isolate worker failures and implement bounded exponential retry.
 - [x] Implement local cancellation and recover queued/interrupted jobs after scheduler restart.
-- [x] Add tests for concurrency limits, worker crashes, retries, cancellation, persistence, and scheduler recovery.
+- [x] Add seven tests covering concurrency limits, queue backpressure, worker crashes, retries, cancellation, persistence, and scheduler recovery.
 - [x] Document the explicit single-node and local-storage limitations.
 - [ ] Define the versioned Cap'n Proto job envelope and cross-language conformance fixtures.
 - [ ] Implement the Rust executor adapter to QPlanner → QSim, optionally delegating local batches to Parallel.
@@ -199,6 +199,6 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Define shared durable job ownership, leases/fencing, node membership, failure detection, and multi-node recovery before claiming distributed availability.
 - [ ] Prototype RDMA bulk-data transport only after the control-plane protocol and buffer lifetime rules are stable.
 
-**Implementation status:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. CI verification is tracked in that repository. Cross-language execution and multi-node availability remain unimplemented.
+**Implementation verified:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. Formatting and all 7 tests pass in [QOrchestrator CI run 47492554119](https://github.com/quantulate-x/qorchestrator/actions/runs/47492554119). Cross-language execution and multi-node availability remain unimplemented.
 
 **Exit criteria:** The local scheduler reliably bounds concurrency and recovers interrupted local work under tested process failures. Cross-language integration is complete only when Cap'n Proto conformance tests and QPlanner/QSim adapter tests pass. Distributed execution is complete only when multi-node ownership, duplicate suppression, failure, cancellation, and storage recovery tests pass.
