@@ -47,6 +47,7 @@
 - [x] Verify arbitrary-width computational-basis statevectors, local single-qubit operator embedding, embedded identity action, and generic sequence-context lifting.
 - [x] Prove embedded-operator composition and instantiate n-qubit circuit-context preservation for all v1 rewrite rules.
 - [x] Formalize QCI positive/negative control predicates, target-disjoint controlled single-qubit composition, and controlled v1 rewrite contexts for all six v1 rules.
+- [x] Export the canonical versioned rewrite catalog through a runtime-free Rust crate, with CI checking theorem-reference names against the Lean source and a separate Lean build/axiom audit.
 
 **Verification status:** The initial single-qubit context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). The arbitrary-width statevector and embedded-operator foundation passed in [run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476066137). Embedded-operator composition and the rule-specific n-qubit context theorems for all six v1 rules passed build and the 289-declaration axiom audit in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215). The subsequent controlled-gate extension, including positive/negative predicates, target-disjoint composition, and six rule-specific controlled-context theorems, passed Lean build and axiom audit in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
 
@@ -115,6 +116,7 @@
 
 - [x] Establish QProof as a platform-wide formal verification foundation rather than a QOpt-only proof source (ADR 0007).
 - [x] Define the separation between theorem applicability and QShrink's caller-owned failure oracle.
+- [x] Publish one consumer-facing Rust rule catalog from QProof and migrate QOpt to its stable IDs, ordered patterns, replacements, and theorem references; QProof CI verifies the Lean build/axiom audit and Rust catalog tests, and QOpt CI passes.
 - [x] Add an opt-in QProof-backed, semantics-preserving rewrite reduction family to QShrink; every candidate still requires the existing failure oracle to reproduce FAIL. Rust CI verification is pending.
 - [ ] Establish automated QCI Rust-to-Lean conformance fixtures for gate ordering, target/control indexing, and supported rewrite preconditions.
 - [ ] Extend QProof semantics to multi-qubit gates, beginning with CZ and SWAP, before claiming those operations as proof-covered.
