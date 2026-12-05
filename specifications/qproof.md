@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Initial single-qubit formalization source and rule metadata are present. Earlier CI success was a false positive because Lake had no default target and reported `Nothing to build`. A default library target is now configured; actual Lean compilation is pending in [run 47458437767](https://github.com/quantulate-x/qproof/actions/runs/47458437767).  
+> **Document status:** Initial single-qubit formalization source and rule metadata are present. Earlier CI success was a false positive because Lake had no default target and reported `Nothing to build`. The default library target is now configured; the first real build exposed noncomputable derivation and proof issues. A corrected build is pending in [run 47459233690](https://github.com/quantulate-x/qproof/actions/runs/47459233690). No successful real compilation is claimed yet.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
