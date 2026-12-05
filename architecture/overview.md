@@ -42,9 +42,12 @@ frontends / generators
   shared formal evidence
 
 future proof consumers:
-  qci conformance, qplanner, qorchestrator
+  qci conformance, qplanner
 
-caller (optionally using qplanner) -> parallel -> qsim for local batches;
+qorchestrator (Elixir/OTP)
+  -> executor adapter -> qplanner -> qsim
+  -> parallel for bounded local batches
+
 q9x composes user-facing workflows;
 qreport consumes result artifacts.
 ```
