@@ -24,19 +24,21 @@ The component repositories now exist as separate GitHub repositories. Empty repo
 ## 2. Dependency direction
 
 ```text
-       frontends / generators
-                |
-                v
-               qci
-          /     |       \
-         v      v        v
-     qshrink  qopt      qsim <---- qcuda
-         ^      ^         ^        optional
-         |      |         |
-         +------+---------+
-                |
               qproof
        shared formal evidence
+          |      |       |
+          v      v       v
+       qshrink  qopt   qsim/qcuda
+          ^      ^       ^
+          |      |       |
+          +------+-------+
+                 |
+                qci
+          /      |       \
+         v       v        v
+      qshrink   qopt     qsim
+                          ^
+                        qcuda
 
   future consumers: qci conformance,
                     qplanner, qorchestrator
