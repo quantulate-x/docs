@@ -49,11 +49,15 @@ Exact equality implies equality up to global phase, but the converse is false. T
 The initial rewrite rules use exact operator equality unless a rule explicitly declares a weaker equivalence relation. A future rule may use global-phase equivalence only when its circuit context and preconditions make that substitution sound. A global phase MUST NOT be discarded when a circuit may later be controlled or composed in a phase-sensitive context.
 
 
-## 3.1 Single-qubit operator-context preservation
+## 3.1 Single-qubit operator and QCI circuit-context preservation
 
-The implementation additionally defines `SingleQubitContextEq`: two 2×2 operators remain equal when the same arbitrary 2×2 prefix and suffix operators are composed around them. Exact operator equality implies this relation, and the generic implication is kernel-checked.
+QProof defines `SingleQubitContextEq`: two 2×2 operators remain equal when the same arbitrary 2×2 prefix and suffix operators are composed around them.
 
-This is deliberately only an algebraic single-qubit matrix-context theorem. It does **not** embed a 2×2 gate into an n-qubit Hilbert space, model QCI target ordering or controls, or prove whole-circuit equivalence. QOpt MUST continue to report circuit-context proof status as unavailable until those multi-qubit lifting obligations are formalized.
+The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z, H, S, Sdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem proves that an exact local product replacement preserves every prefix/suffix sequence in this one-qubit gate language. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
+
+The source for this extension is present, but its latest CI build is pending in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). Do not consume the new context theorem references as verified until that build and the axiom audit pass.
+
+This remains a **one-qubit** QCI circuit-context result. It does not embed gates into an n-qubit Hilbert space, model controls, parameterized gates, CZ/SWAP, measurement, reset, or dynamic control. QOpt MUST report circuit-context proof as unavailable for circuits outside the formalized subset.
 
 ## 4. Versioned rewrite rules
 
