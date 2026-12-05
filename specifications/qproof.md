@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Initial single-qubit formalization and the QCI 1.0 single-qubit circuit-context extension are verified. [Lean CI run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458) compiled 6,378 Lake jobs and passed the explicit axiom-audit policy. The audit inspected 228 declarations under the `QProof` module prefix and allowed only `propext`, `Classical.choice`, and `Quot.sound`.  
+> **Document status:** Initial single-qubit formalization, QCI 1.0 single-qubit context proofs, and the arbitrary-width statevector embedding foundation are verified. [Lean CI run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476066137) compiled 6,378 Lake jobs and passed the explicit axiom-audit policy. The audit inspected 280 declarations under the `QProof` module prefix and allowed only `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -57,7 +57,7 @@ The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z,
 
 The implementation and rule-specific context theorems passed Lean compilation and the axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt pins the corresponding source revision `a61456532779a15c22ccc9b281ab2d238d9ed663`.
 
-This remains a **one-qubit** QCI circuit-context result. A follow-up implementation now introduces an arbitrary-width computational-basis state representation (`Fin n → Bool`), a local 2×2 operator embedding at an arbitrary qubit position, and lemmas for exact-matrix congruence and the embedded identity action. These new declarations are pending Lean CI verification. They are foundational only: they do not yet prove composition of embedded operators or n-qubit circuit-context rewrite preservation. QOpt MUST continue reporting circuit-context proof as unavailable for circuits outside the currently verified one-qubit subset.
+This remains the only **rule-specific** QCI circuit-context result currently available to QOpt. The arbitrary-width foundation now defines computational-basis states as `Fin n → Bool`, embeds a local 2×2 operator at any `Fin n` position, and proves exact-matrix congruence and the embedded identity action. It also proves concatenated sequence execution and a generic theorem lifting an already state-preserving adjacent-pair action through arbitrary preceding/following embedded sequences. These declarations passed Lean build and axiom audit in [run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476066137). The generic context theorem is conditional: the local pair-preservation premise is not yet discharged by a proved embedded-operator composition law. Therefore QOpt MUST continue reporting circuit-context proof as unavailable for circuits outside the currently verified one-qubit subset.
 
 ## 4. Versioned rewrite rules
 
