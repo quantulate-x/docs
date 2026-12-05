@@ -58,11 +58,11 @@ This is a single-node recovery mechanism. It is not distributed consensus, leade
 An executor adapter implements:
 
 ```elixir
-@callback run(payload :: term(), attempt :: pos_integer()) ::
+@callback run(job_id :: String.t(), payload :: term(), attempt :: pos_integer()) ::
             {:ok, term()} | {:error, term()}
 ```
 
-An adapter is called concurrently up to the configured scheduler limit. It must be safe for concurrent use. It should use the stable job ID as a downstream idempotency key where supported; the current callback receives the attempt number and payload, while the enclosing job ID is available to a future versioned adapter context.
+An adapter is called concurrently up to the configured scheduler limit. It must be safe for concurrent use. It should use the stable job ID as a downstream idempotency key where supported; the current callback receives the attempt number and payload, and receives the stable job ID directly.
 
 The default executor is deliberately unconfigured. No QPlanner/QSim integration is claimed until a language-neutral payload and process boundary exist.
 
