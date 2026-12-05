@@ -203,7 +203,8 @@ RDMA remains the selected primary data-plane transport for future inter-node bul
 
 Initial default choices:
 - **Rust:** core IR implementation, shrinking engine, optimizer infrastructure where appropriate, CPU simulation, resource accounting, and systems interfaces.
-- **Lean 4:** formal semantics and proof checking for selected transformations.\n- **Elixir/OTP:** job orchestration, process supervision, and concurrent control-plane workloads; it does not replace Rust numerical execution.
+- **Lean 4:** formal semantics and proof checking for selected transformations.
+- **Elixir/OTP:** job orchestration, process supervision, and concurrent control-plane workloads; it does not replace Rust numerical execution.
 - **CUDA/C++:** only for an optional GPU backend when benchmarks justify it.
 
 Serialization decisions:
