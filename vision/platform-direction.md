@@ -189,17 +189,21 @@ Responsibilities:
 
 The caller or QPlanner selects the backend before submission. Parallel does not select backends, mutate circuits, parallelize gates within one circuit, or provide distributed scheduling. Its QSim adapter requires a concrete thread-safe backend; the generic executor accepts a caller-provided concurrency-safe closure. Cancellation does not preempt a synchronous execution already in progress. No speedup is guaranteed; memory bandwidth and concurrent state-vector memory use can make a larger worker count slower or infeasible. See the [parallel implementation](https://github.com/quantulate-x/parallel).
 
-### 5.9 `qorchestrator` — optional job orchestration
+### 5.9 `qorchestrator` — job orchestration
 
-A future layer for multi-machine job lifecycle, distributed parameter sweeps, distributed sampling, and remote workers. Local in-process batch parallelism belongs to `parallel`. It consumes execution plans from QPlanner where applicable but owns job lifecycle, scheduling, worker coordination, retries, cancellation, and distributed resource accounting. It MUST NOT duplicate backend selection. It is not part of the first milestone. Elixir/BEAM may be considered only if supervision and concurrency needs justify its operational cost. Large numerical arrays should not be repeatedly copied through orchestration messages.
+QOrchestrator is the Elixir/OTP control plane for job admission, lifecycle, scheduling, worker supervision, retries, cancellation, and orchestration-level resource accounting. It consumes plans from QPlanner and delegates execution to QSim; it may use `parallel` for bounded local CPU batches. It MUST NOT duplicate backend selection or simulation.
 
-RDMA is the selected primary data-plane transport for future inter-node bulk data movement. It is a transport choice, not a compute or serialization format: Rust-to-Rust payloads use rkyv, and cross-language payloads use Cap'n Proto. A TCP/IP transport SHOULD remain as a portability and development fallback where RDMA is unavailable. Both paths must expose identical logical execution semantics. Multi-machine execution and RDMA support remain planned, not implemented.
+The v0.1 implementation is a single-node OTP application with local DETS job records, bounded task concurrency, supervised worker tasks, retries, cancellation, and scheduler-restart recovery. This is not multi-node high availability: DETS does not replicate data, and local supervision does not provide distributed consensus or node failover.
+
+The next integration step is a versioned Cap'n Proto job envelope and Rust adapter. Multi-node execution must separately define shared durable ownership, leases/fencing, duplicate suppression, node membership, failure detection, cancellation arbitration, and resource accounting. Large numerical arrays should not be copied through orchestration messages; bulk data belongs in the data plane.
+
+RDMA remains the selected primary data-plane transport for future inter-node bulk data movement. Rust-to-Rust payloads use rkyv, cross-language payloads use Cap'n Proto, and TCP/IP remains the portability fallback. Multi-machine execution and RDMA support remain planned, not implemented.
 
 ## 6. Language and dependency policy
 
 Initial default choices:
 - **Rust:** core IR implementation, shrinking engine, optimizer infrastructure where appropriate, CPU simulation, resource accounting, and systems interfaces.
-- **Lean 4:** formal semantics and proof checking for selected transformations.
+- **Lean 4:** formal semantics and proof checking for selected transformations.\n- **Elixir/OTP:** job orchestration, process supervision, and concurrent control-plane workloads; it does not replace Rust numerical execution.
 - **CUDA/C++:** only for an optional GPU backend when benchmarks justify it.
 
 Serialization decisions:
