@@ -1,6 +1,6 @@
 # QReport — LaTeX Report Generation
 
-> **Status:** Initial Rust library implementation; integration with QSim/QShrink/QPlanner result artifacts remains future work.
+> **Status:** Initial Rust library implementation; formatting, Clippy with warnings denied, and tests pass in [QReport CI run 47483756883](https://github.com/quantulate-x/qreport/actions/runs/47483756883). Integration with QSim/QShrink/QPlanner result artifacts remains future work.
 
 ## 1. Responsibility
 
