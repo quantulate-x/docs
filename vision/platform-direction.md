@@ -245,14 +245,14 @@ The intended component split is:
 | `qplanner` | Circuit profiling, explicit/automatic backend selection, and explainable execution plans |
 | `qcuda` | Optional CUDA backend implementing the QSim execution contract |
 | `qorchestrator` | Job lifecycle, scheduling, workers, and distributed execution |
-| `qx` | Repository for the `q9x` user-facing CLI; composes platform components without duplicating domain engines |
+| `cli` | Repository for the `q9x` user-facing CLI; composes platform components without duplicating domain engines |
 | `qreport` | Report assembly and LaTeX-based typesetting from result/diagnostic artifacts |
 | `benchmarks` | Reproducible cross-component performance harnesses and result methodology |
 | `docs` | Platform-wide normative specifications, architecture, decisions, and roadmap |
 | `quantulate-x.github.io` | Public project website and static project information |
 | `.github` | Organization-wide GitHub profile and shared community/repository defaults |
 
-This table records all repositories visible in the current `quantulate-x` organization inventory and their intended responsibilities. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented. The `q9x` CLI and QReport roles are based on their repository descriptions and are intentionally kept narrow until their own specifications exist.
+This table records the intended repository responsibilities. The CLI repository slug is `cli`; its executable name is `q9x`. Empty repositories are treated as planned components, not as implemented software. A repository's existence or name does not imply that its planned capability is implemented. See the [q9x integration workflow](../architecture/q9x-integration.md) for the initial vertical slice.
 
 ## 10. Development order
 
