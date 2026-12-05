@@ -62,7 +62,7 @@ An executor adapter implements:
             {:ok, term()} | {:error, term()}
 ```
 
-An adapter is called concurrently up to the configured scheduler limit. It must be safe for concurrent use. It should use the stable job ID as a downstream idempotency key where supported; the current callback receives the attempt number and payload, and receives the stable job ID directly.
+An adapter is called concurrently up to the configured scheduler limit. It must be safe for concurrent use. The callback receives the stable job ID, payload, and attempt number; it should use the job ID as a downstream idempotency key where supported.
 
 The default executor is deliberately unconfigured. No QPlanner/QSim integration is claimed until a language-neutral payload and process boundary exist.
 
