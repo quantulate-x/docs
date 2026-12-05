@@ -1,8 +1,8 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844). QOpt's shared-catalog integration, including positive/negative controls, canonical pattern matching, and mismatched-control rejection, passes formatting, Clippy with warnings denied, and all 9 tests in [run 47481652854](https://github.com/quantulate-x/qopt/actions/runs/47480470951).  
+> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). QOpt's shared-catalog integration, including positive/negative controls, canonical pattern matching, and mismatched-control rejection, passes formatting, Clippy with warnings denied, and all 9 tests in [run 47481652854](https://github.com/quosep/qopt/actions/runs/47480470951).  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
-> **Implementation:** https://github.com/quantulate-x/qopt
+> **Implementation:** https://github.com/quosep/qopt
 
 ## 1. Responsibility and boundaries
 
@@ -10,7 +10,7 @@ QOpt analyzes a QCI circuit and proposes semantics-preserving transformations un
 
 Dependency direction:
 - QOpt consumes QCI's public circuit model and validation contract.
-- QOpt consumes the shared `quantulate-x-qproof-catalog` Rust crate, which exports QProof's stable rule IDs, versions, ordered gate patterns, replacement symbols, theorem references, preconditions, and equivalence strength. QOpt MUST NOT maintain a separate copy of the rule table.
+- QOpt consumes the shared `quosep-qproof-catalog` Rust crate, which exports QProof's stable rule IDs, versions, ordered gate patterns, replacement symbols, theorem references, preconditions, and equivalence strength. QOpt MUST NOT maintain a separate copy of the rule table.
 - QOpt does not depend on QSim or QPlanner for its core rewrite engine.
 - A future cost adapter may consume versioned benchmark evidence without changing circuit semantics.
 
@@ -46,7 +46,7 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 ## 2.1 Implemented candidate-generation contract
 
-The initial Rust implementation is in `quantulate-x/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
+The initial Rust implementation is in `quosep/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
 The shared QProof catalog crate is pinned to QProof source commit `7b513c301898746619b79efb2e2cab9d83ce680c`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 3 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both circuit-context theorem references, preconditions, equivalence kind, and source indices.
 
