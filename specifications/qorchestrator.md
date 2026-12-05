@@ -104,9 +104,12 @@ Implemented in `quantulate-x/qorchestrator`:
 - bounded exponential retry;
 - cancellation;
 - restart recovery of queued/interrupted jobs, including a tested one-for-all supervisor restart after forcibly terminating the Scheduler;
-- eight tests for concurrency limits, queue backpressure, worker crash isolation, retries, cancellation, persistence, scheduler recovery, and supervisor-level recovery after Scheduler failure.
+- core scheduler tests for concurrency limits, queue backpressure, worker crash isolation, retries, cancellation, persistence, scheduler recovery, and supervisor-level recovery after Scheduler failure;
+- an injectable BEAM Port owner using packet-4 framing, serialized writes, UInt64 requestId correlation, per-request deadlines, late-reply discard, and pending-call failure when the sidecar exits;
+- a dedicated one-for-one transport supervisor that restarts the Port owner independently;
+- echo-process tests for concurrent callers, timeout handling, and Port-owner restart. These tests use a test-only codec, not Cap'n Proto.
 
-Not implemented: production-supported BEAM Cap'n Proto bindings, supervised Rust Port/transport, complete cross-language conformance across all message variants, external-result codec/provider, QPlanner/QSim adapter, multi-node execution, distributed persistence, node failure detection, RDMA, global quotas, and exactly-once effects.
+Not implemented: production-supported BEAM Cap'n Proto codec, Rust sidecar executable/request loop, complete cross-language conformance across every union arm, external-result codec/provider, QPlanner/QSim adapter, multi-node execution, distributed persistence, node failure detection, RDMA, global quotas, and exactly-once effects.
 
 ## 12. Cross-process protocol correlation
 
@@ -114,4 +117,4 @@ The Cap'n Proto `JobRequest` and `JobReply` messages include a transport-level `
 
 The request ID is scoped to one sidecar connection and MUST NOT be used as a durable job identifier or idempotency key. The Port owner is responsible for allocating IDs without reusing an ID while it may still have a pending request. Timed-out requests are removed from the pending map; late replies are discarded and recorded as diagnostics.
 
-The sidecar transport design is proposed in [ADR 0009](../decisions/0009-qorchestrator-sidecar-transport.md). No production Port owner or Rust sidecar is implemented yet. The current schema field addition is not evidence of a functioning multiplexed transport.
+The transport mechanics are implemented in `QOrchestrator.Transport.Port` and `QOrchestrator.Transport.Supervisor`, but the Port owner currently accepts an injected codec only. The pinned `ecapnp` prototype remains CI-only and is not qualified for production parsing. No Rust sidecar executable or production Cap'n Proto codec is available yet. The transport design remains proposed in [ADR 0009](../decisions/0009-qorchestrator-sidecar-transport.md); passing echo-process tests is not evidence of a working QCI/QSim runtime bridge.
