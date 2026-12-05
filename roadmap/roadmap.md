@@ -170,13 +170,14 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Add unit and command-level end-to-end tests for QCI validation, planner/backend selection, statevector execution, aggregated stabilizer shots, and LaTeX report generation.
 - [x] Document why arbitrary circuit files remain deferred until a versioned non-JSON interchange contract is specified.
 - [ ] Add stable versioned artifact adapters for QSim, QPlanner, QOpt, QProof, QShrink, and benchmarks.
-- [ ] Connect QOpt/QProof proposal evidence and QShrink's caller-owned failure-oracle workflow.
+- [x] Connect QOpt proposal generation to the pinned QProof v1 catalog; report stable rule IDs, theorem references, local/context proof statuses, source indices, and fingerprints without applying proposals.
+- [ ] Connect QShrink's caller-owned failure-oracle workflow.
 - [ ] Add explicit external QCUDA registration and hardware-gated integration validation.
 - [ ] Specify the circuit input/interchange format and support arbitrary user circuits.
 - [ ] Add reusable cross-repository examples and end-to-end workflows.
 - [ ] Stabilize the Rust integration before starting the Python SDK.
 - [ ] Add QOrchestrator only after local job workflows establish a concrete need.
 
-**Initial vertical slice verified:** The `quantulate-x/cli` Rust CI passes formatting, Clippy with warnings denied, and all-target tests in [run 47484744746](https://github.com/quantulate-x/cli/actions/runs/47484744746), commit `0a4f104ce0eb93774dfecd8e92cf6557351c8bdc`. The implementation covers the built-in Bell fixture only; it does not yet accept arbitrary circuit files, compile TeX to PDF, execute QCUDA, or orchestrate distributed jobs.
+**Initial vertical slice verified:** The `quantulate-x/cli` Rust CI passes formatting, Clippy with warnings denied, unit tests, and command-level end-to-end tests in [run 47485024384](https://github.com/quantulate-x/cli/actions/runs/47485024384), commit `f46a7aa5696d4583bcb164d5662c9d6f43670b40`. The implementation includes Bell-circuit validation/execution/reporting and a QOpt/QProof-backed proposal-only command. It does not yet accept arbitrary circuit files, compile TeX to PDF, execute QCUDA, or orchestrate distributed jobs.
 
-**Exit criteria:** Partial. The first CPU in-process vertical slice is implemented and CI-verified. The full platform integration remains incomplete until stable artifact adapters, user circuit interchange, and reusable cross-component workflows are implemented.
+**Exit criteria:** Partial. CPU execution/reporting and proof-aware proposal generation are implemented and CI-verified. The full platform integration remains incomplete until stable artifact adapters, QShrink failure-oracle integration, external QCUDA selection, user circuit interchange, and reusable cross-component workflows are implemented.
