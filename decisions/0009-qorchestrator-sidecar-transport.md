@@ -35,7 +35,7 @@ Multiplexing requests over one long-lived Port requires a correlation key indepe
 
 ## Implementation status (2026-12-05)
 
-The initial transport-owner mechanics have been implemented in `quantulate-x/qorchestrator`:
+The initial transport-owner mechanics have been implemented in `quosep/qorchestrator`:
 
 - `QOrchestrator.Transport.Port` owns one OS Port, uses packet-4 framing with a 64 MiB inbound cap, serializes writes, correlates requests by requestId, enforces per-request deadlines, discards late/unknown replies, and fails pending callers when the sidecar exits.
 - `QOrchestrator.Transport.Supervisor` restarts the Port owner independently.
@@ -55,5 +55,5 @@ This is not yet a production Cap'n Proto transport. The pinned `ecapnp` implemen
 ## References
 
 - [ADR 0008: BEAM Cap'n Proto Binding Evaluation](0008-beam-capnp-binding-evaluation.md)
-- [QOrchestrator job schema](https://github.com/quantulate-x/qorchestrator/blob/main/schemas/job.capnp)
+- [QOrchestrator job schema](https://github.com/quosep/qorchestrator/blob/main/schemas/job.capnp)
 - [QOrchestrator specification](../specifications/qorchestrator.md)
