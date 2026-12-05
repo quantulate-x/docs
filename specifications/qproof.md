@@ -57,7 +57,7 @@ The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z,
 
 The implementation and rule-specific context theorems passed Lean compilation and the axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt pins the corresponding source revision `a61456532779a15c22ccc9b281ab2d238d9ed663`.
 
-This remains a **one-qubit** QCI circuit-context result. It does not embed gates into an n-qubit Hilbert space, model controls, parameterized gates, CZ/SWAP, measurement, reset, or dynamic control. QOpt MUST report circuit-context proof as unavailable for circuits outside the formalized subset.
+This remains a **one-qubit** QCI circuit-context result. A follow-up implementation now introduces an arbitrary-width computational-basis state representation (`Fin n → Bool`), a local 2×2 operator embedding at an arbitrary qubit position, and lemmas for exact-matrix congruence and the embedded identity action. These new declarations are pending Lean CI verification. They are foundational only: they do not yet prove composition of embedded operators or n-qubit circuit-context rewrite preservation. QOpt MUST continue reporting circuit-context proof as unavailable for circuits outside the currently verified one-qubit subset.
 
 ## 4. Versioned rewrite rules
 
