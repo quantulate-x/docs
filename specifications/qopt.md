@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width single-qubit circuit-context theorems passed real Lean compilation and axiom-audit CI (289 declarations audited in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215)). QOpt's arbitrary-width context-proof integration, including a two-qubit circuit with interleaved single-qubit operations and negative tests for controlled and multi-qubit gates, passes formatting, Clippy with warnings denied, and all 7 tests in [run 47476975039](https://github.com/quantulate-x/qopt/actions/runs/47476975039).  
+> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844). QOpt's controlled-context integration, including positive/negative controls, matching-control candidate generation, and mismatched-control rejection, passes formatting, Clippy with warnings denied, and all 8 tests in [run 47479088151](https://github.com/quantulate-x/qopt/actions/runs/47479088151).  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quantulate-x/qopt
 
@@ -27,11 +27,11 @@ The pinned QProof revision formalizes arbitrary-width computational-basis states
 - no required or optional feature declarations;
 - every operation is a gate with exactly one target qubit (the target may differ between operations);
 - every gate is one of I, X, Y, Z, H, S, or Sdg;
-- no controls and no parameters on any gate.
+- gates have no parameters; controls may be empty or contain positive/negative predicates, and QCI validation ensures each control is disjoint from its target.
 
-This includes interleaved gates on different qubits before and after a rewritten adjacent pair. For that exact scope, the built-in catalog provides a rule-specific arbitrary-width context theorem reference. If the circuit falls outside the scope, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
+This includes interleaved gates on different qubits before and after a rewritten adjacent pair. When the circuit contains any controls, QOpt selects the controlled-context theorem; otherwise it selects the uncontrolled embedded-context theorem. A controlled candidate is recognized only when its adjacent pair has the same target and identical ordered control predicates, including positive and negative controls. The replacement retains those controls. QProof's controlled theorem covers arbitrary supported controlled or uncontrolled operations in the surrounding context. If the circuit falls outside the scope, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
 
-This does not establish arbitrary multi-qubit gate or controlled-gate semantics. Controlled gates, parameterized gates, T/Tdg, rotations, CZ/SWAP, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified context subset. QOpt remains proposal-only: it returns candidates and proof references but does not commit them into a replacement circuit, even when both proof statuses are Verified.
+This does not establish arbitrary multi-qubit gate semantics. Parameterized gates, T/Tdg, rotations, CZ/SWAP, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified context subset. Controlled single-qubit gates are covered only under the identical-control pair precondition above. QOpt remains proposal-only: it returns candidates and proof references but does not commit them into a replacement circuit, even when both proof statuses are Verified.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -48,7 +48,7 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 The initial Rust implementation is in `quantulate-x/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
-The proof catalog is pinned to QProof source commit `4ba76c541d496013ee300d9bf8eec05db351dbc7`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, optional circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 2 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both theorem references, preconditions, equivalence kind, and source indices.
+The proof catalog is pinned to QProof source commit `ce1af289b4bfa9ef4537e59691fa8df428a5715f`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Fingerprint format version 3 is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, both circuit-context theorem references, preconditions, equivalence kind, and source indices.
 
 Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
 
@@ -70,7 +70,7 @@ QOpt v1 applicability is intentionally narrow:
 - both operations are adjacent in the QCI operation list;
 - both are one-target gate operations;
 - target qubit IDs are equal;
-- neither operation has controls;
+- both operations have identical ordered control predicates (which may be empty, positive, or negative);
 - neither operation has parameters;
 - both source operations pass QCI validation;
 - the exact rule ID/version is present in the supplied proof catalog.
@@ -127,7 +127,7 @@ The initial implementation does not provide:
 - arbitrary n-qubit whole-circuit equivalence proofs (the restricted one-qubit QCI context subset is verified);
 - arbitrary commutation or gate reordering;
 - global-phase rewrites;
-- controlled-gate rewrites;
+- rewrites where the adjacent gates have different control predicates;
 - measurement/reset/dynamic-control rewrites;
 - e-graphs or equality saturation;
 - backend runtime prediction;
