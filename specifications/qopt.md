@@ -41,7 +41,7 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 The initial Rust implementation is in `quantulate-x/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
-The proof catalog is pinned to an immutable QProof commit. Each candidate carries the catalog revision, stable rule ID/version, theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. The fingerprint is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, and source indices (fingerprint version 1).
+The proof catalog is pinned to an immutable QProof commit. Each candidate carries the catalog revision, stable rule ID/version, theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. The fingerprint is SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, theorem reference, preconditions, equivalence kind, and source indices (fingerprint version 1).
 
 Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match.
 
