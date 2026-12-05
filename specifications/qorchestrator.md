@@ -91,7 +91,7 @@ The accepted platform serialization ADR remains authoritative:
 - JSON is not introduced as a QCI compatibility format.
 - RDMA is a future data plane, not the job-control protocol.
 
-The versioned Cap'n Proto job request/reply schema exists at `quantulate-x/qorchestrator/schemas/job.capnp`; it imports the canonical QCI 1.0 schema pinned by `schemas/qci.commit`. The `rust/` crate generates and compiles Rust bindings from both schemas in CI, and CI verifies the vendored QCI schema against the pinned upstream revision. The protocol now includes `queryResult` and semantic result variants matching QSim: state vector, trajectory, stabilizer result, ordered detailed shots, and aggregated counts. Complex amplitudes use real/imaginary Float64 pairs; shot counts and operation indices use UInt64. A large-result descriptor carries an opaque artifact ID, byte length, SHA-256 digest, and codec ID, but protocol v1 defines neither a codec nor an artifact storage/transfer provider. BEAM bindings, cross-language conformance fixtures, and runtime transport remain pending. Next, add schema-level round-trip/conformance tests and then the Rust QPlanner/QSim/Parallel adapter plus BEAM-side transport. Multi-node execution follows only after shared durable ownership and retry semantics are specified.
+The versioned Cap'n Proto job request/reply schema exists at `quantulate-x/qorchestrator/schemas/job.capnp`; it imports the canonical QCI 1.0 schema pinned by `schemas/qci.commit`. The `rust/` crate generates and compiles Rust bindings from both schemas in CI, and CI verifies the vendored QCI schema against the pinned upstream revision. The protocol now includes `queryResult` and semantic result variants matching QSim: state vector, trajectory, stabilizer result, ordered detailed shots, and aggregated counts. Complex amplitudes use real/imaginary Float64 pairs; shot counts and operation indices use UInt64. A large-result descriptor carries an opaque artifact ID, byte length, SHA-256 digest, and codec ID, but protocol v1 defines neither a codec nor an artifact storage/transfer provider. Rust-side Cap'n Proto round-trip tests now cover `queryResult` requests and state-vector result payloads with complex amplitudes. BEAM-facing bindings, cross-language conformance fixtures, and runtime transport remain pending. The next integration step is to select a fault-isolated Elixir↔Rust transport, then implement the QPlanner/QSim/Parallel adapter and cross-language fixtures. Multi-node execution follows only after shared durable ownership and retry semantics are specified.
 
 ## 10. v0.1 implementation status
 
@@ -103,7 +103,7 @@ Implemented in `quantulate-x/qorchestrator`:
 - isolated worker crashes;
 - bounded exponential retry;
 - cancellation;
-- restart recovery of queued/interrupted jobs;
-- unit tests for concurrency limits, crash isolation, retries, cancellation, persistence, and scheduler recovery.
+- restart recovery of queued/interrupted jobs, including a tested one-for-all supervisor restart after forcibly terminating the Scheduler;
+- eight tests for concurrency limits, queue backpressure, worker crash isolation, retries, cancellation, persistence, scheduler recovery, and supervisor-level recovery after Scheduler failure.
 
 Not implemented: BEAM Cap'n Proto bindings, Rust FFI/ports, runtime Cap'n Proto transport, external-result codec/provider, QPlanner/QSim adapter, multi-node execution, distributed persistence, node failure detection, RDMA, global quotas, and exactly-once effects.
