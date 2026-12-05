@@ -91,7 +91,7 @@ The accepted platform serialization ADR remains authoritative:
 - JSON is not introduced as a QCI compatibility format.
 - RDMA is a future data plane, not the job-control protocol.
 
-The next integration step is a versioned Cap'n Proto job envelope and conformance tests, followed by a Rust adapter that calls QPlanner/QSim/Parallel. Multi-node execution follows only after shared durable ownership and retry semantics are specified.
+The initial versioned Cap'n Proto job request/reply envelope now exists at `quantulate-x/qorchestrator/schemas/job.capnp`; it imports the canonical QCI 1.0 schema pinned by `schemas/qci.commit`. CI schema compilation is the current verification boundary. Generated Rust/BEAM bindings, cross-language conformance fixtures, and the runtime transport remain pending. The next integration step is those bindings and fixtures, followed by a Rust adapter that calls QPlanner/QSim/Parallel. Multi-node execution follows only after shared durable ownership and retry semantics are specified.
 
 ## 10. v0.1 implementation status
 
