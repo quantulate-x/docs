@@ -157,3 +157,26 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Add optional PDF compilation integration with an explicit, reproducible TeX toolchain.
 
 **Implementation verified:** The initial source generator passes formatting, Clippy with warnings denied, and all tests in [QReport CI run 47483756883](https://github.com/quantulate-x/qreport/actions/runs/47483756883), commit `d2895ab7245f8bbbf97088c62966cd0757d52c10`. This verifies Rust-side source generation and validation only; TeX-engine compilation and platform-artifact adapters are not yet verified.\n\n**Exit criteria:** A caller can produce a reproducible LaTeX report from versioned platform artifacts, with provenance preserved and no false claims about proof or execution guarantees. Initial source generation is implemented; artifact adapters and real TeX compilation validation remain pending.
+
+
+## Phase 10 — q9x vertical integration
+
+- [x] Establish the `cli` repository as the implementation home for the `q9x` executable; keep repository slug and executable name distinct.
+- [x] Implement the first in-process QCI → QPlanner → QSim → QReport workflow.
+- [x] Add `q9x validate --example bell` for QCI structural validation.
+- [x] Add `q9x run --example bell` for StateVector, Trajectory, and aggregated Shots modes.
+- [x] Preserve QPlanner's selected backend ID and execution request when dispatching through QSim.
+- [x] Generate a QReport LaTeX artifact with circuit diagram, planner metadata, and execution result; use QReport's default quantikz + physics configuration.
+- [x] Add integration tests for QCI validation, planner/backend selection, statevector execution, aggregated stabilizer shots, and LaTeX report generation.
+- [x] Document why arbitrary circuit files remain deferred until a versioned non-JSON interchange contract is specified.
+- [ ] Add stable versioned artifact adapters for QSim, QPlanner, QOpt, QProof, QShrink, and benchmarks.
+- [ ] Connect QOpt/QProof proposal evidence and QShrink's caller-owned failure-oracle workflow.
+- [ ] Add explicit external QCUDA registration and hardware-gated integration validation.
+- [ ] Specify the circuit input/interchange format and support arbitrary user circuits.
+- [ ] Add reusable cross-repository examples and end-to-end workflows.
+- [ ] Stabilize the Rust integration before starting the Python SDK.
+- [ ] Add QOrchestrator only after local job workflows establish a concrete need.
+
+**Initial vertical slice verified:** The `quantulate-x/cli` Rust CI passes formatting, Clippy with warnings denied, and all-target tests in [run 47484651522](https://github.com/quantulate-x/cli/actions/runs/47484651522), commit `9333a6a30a3317ea61de3cffd49e7c3329f9b5e9`. The implementation covers the built-in Bell fixture only; it does not yet accept arbitrary circuit files, compile TeX to PDF, execute QCUDA, or orchestrate distributed jobs.
+
+**Exit criteria:** Partial. The first CPU in-process vertical slice is implemented and CI-verified. The full platform integration remains incomplete until stable artifact adapters, user circuit interchange, and reusable cross-component workflows are implemented.
