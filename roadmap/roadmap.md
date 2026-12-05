@@ -200,6 +200,6 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Define shared durable job ownership, leases/fencing, node membership, failure detection, and multi-node recovery before claiming distributed availability.
 - [ ] Prototype RDMA bulk-data transport only after the control-plane protocol and buffer lifetime rules are stable.
 
-**Implementation verified:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. Formatting and all 7 tests pass in [QOrchestrator CI run 47492554119](https://github.com/quantulate-x/qorchestrator/actions/runs/47492554119). Cross-language execution and multi-node availability remain unimplemented.
+**Implementation verified:** The v0.1 single-node OTP core is implemented in `quantulate-x/qorchestrator`. Schema compilation, formatting, and all 7 tests pass in [QOrchestrator CI run 47492882029](https://github.com/quantulate-x/qorchestrator/actions/runs/47492882029). Cross-language execution and multi-node availability remain unimplemented.
 
 **Exit criteria:** The local scheduler reliably bounds concurrency and recovers interrupted local work under tested process failures. Cross-language integration is complete only when Cap'n Proto conformance tests and QPlanner/QSim adapter tests pass. Distributed execution is complete only when multi-node ownership, duplicate suppression, failure, cancellation, and storage recovery tests pass.
