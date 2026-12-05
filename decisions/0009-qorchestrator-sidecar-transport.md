@@ -33,6 +33,17 @@ Multiplexing requests over one long-lived Port requires a correlation key indepe
 - A restart never causes automatic replay of a non-idempotent operation.
 - The implementation passes supported OTP-version CI and a sustained concurrent request test before it is used by the production scheduler.
 
+## Implementation status (2026-12-05)
+
+The initial transport-owner mechanics have been implemented in `quantulate-x/qorchestrator`:
+
+- `QOrchestrator.Transport.Port` owns one OS Port, uses packet-4 framing with a 64 MiB inbound cap, serializes writes, correlates requests by requestId, enforces per-request deadlines, discards late/unknown replies, and fails pending callers when the sidecar exits.
+- `QOrchestrator.Transport.Supervisor` restarts the Port owner independently.
+- The Port owner accepts a codec module through an explicit behaviour. Tests use a test-only echo codec and process to cover concurrent callers, deadlines, and owner restart.
+- CI verifies Rust/BEAM requestId fixtures and the transport-owner mechanics independently.
+
+This is not yet a production Cap'n Proto transport. The pinned `ecapnp` implementation remains a CI-only interoperability probe; its parser limits and malformed-input behavior are not qualified. No production codec or Rust sidecar executable/request loop is included. The proposed decision and its production gates remain in force.
+
 ## Consequences
 
 - The VM remains isolated from Rust process crashes and native parser faults.
