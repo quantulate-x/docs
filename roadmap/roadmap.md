@@ -143,3 +143,17 @@ Keep separate results for:
 A successful result on one family must not be generalized to arbitrary circuits.
 
 - [x] Add aggregated multi-shot classical-register counts and empirical probability lookup (sequential execution; deeper allocation optimization remains).
+
+
+## Phase 9 — QReport LaTeX reporting
+
+- [x] Establish QReport as the LaTeX report assembly/typesetting component, separate from execution and analysis.
+- [x] Add a Rust report model for title/metadata, sections, paragraphs, lists, tables, display math, and quantikz wire-grid diagrams.
+- [x] Escape ordinary text and make caller-authored LaTeX an explicit trusted-source type.
+- [x] Enable quantikz and physics by default; allow braket as a mutually exclusive alternative because the notation packages overlap.
+- [x] Keep TeX compilation outside the library boundary; document explicit caller-controlled latexmk invocation.
+- [ ] Add versioned adapters for QSim execution outputs, QPlanner plans, QOpt candidates, QProof evidence, QShrink traces, benchmark records, and QOrchestrator jobs.
+- [ ] Add richer QCI-to-quantikz generation and golden .tex fixtures.
+- [ ] Add optional PDF compilation integration with an explicit, reproducible TeX toolchain.
+
+**Exit criteria:** A caller can produce a reproducible LaTeX report from versioned platform artifacts, with provenance preserved and no false claims about proof or execution guarantees. Initial source generation is implemented; artifact adapters and real TeX compilation validation remain pending.
