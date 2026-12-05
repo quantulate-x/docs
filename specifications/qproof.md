@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Initial single-qubit formalization and arbitrary-width QCI 1.0 v1 context proofs are verified. [Lean CI run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215) compiled 6,378 Lake jobs and passed the explicit axiom-audit policy. The audit inspected 289 declarations under the `QProof` module prefix and allowed only `propext`, `Classical.choice`, and `Quot.sound`.  
+> **Document status:** Arbitrary-width QCI 1.0 v1 context proofs for uncontrolled and controlled single-qubit gates are verified. [Lean CI run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844) compiled 6,378 Lake jobs and passed the explicit axiom-audit policy, including the six new controlled-context theorems. The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -55,9 +55,14 @@ QProof defines `SingleQubitContextEq`: two 2×2 operators remain equal when the 
 
 The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z, H, S, Sdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem proves that an exact local product replacement preserves every prefix/suffix sequence in this one-qubit gate language. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
 
-The initial implementation and one-qubit rule-specific context theorems passed Lean compilation and axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt initially consumed source revision `a61456532779a15c22ccc9b281ab2d238d9ed663`; it now pins the arbitrary-width extension `4ba76c541d496013ee300d9bf8eec05db351dbc7].
+The initial implementation and one-qubit rule-specific context theorems passed Lean compilation and axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). QOpt now pins the controlled-context extension at source revision `ce1af289b4bfa9ef4537e59691fa8df428a5715f`.
 
 The arbitrary-width foundation defines computational-basis states as `Fin n → Bool`, embeds a local 2×2 operator at any `Fin n` position, and proves exact-matrix congruence, the embedded identity action, and the embedded-operator composition law. A validated QCI zero-based target ID is modeled by the corresponding `Fin n` position; automated cross-repository conformance between the Rust QCI representation and this Lean model remains future work. It also proves concatenated sequence execution and a generic context-lifting theorem. Using these results, QProof now proves all six v1 rewrites in arbitrary-width contexts consisting of uncontrolled single-qubit gates, with arbitrary preceding/following operations on any register positions. The S/Sdg rule covers both operation orders. These declarations passed Lean build and axiom audit in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215).
+
+
+The next layer formalizes QCI positive and negative controls as Boolean predicates over computational-basis bits. A controlled local operator acts only when every predicate matches; otherwise it acts as identity. The composition theorem proves that two controlled operators with the same target and identical controls compose according to the ordinary 2×2 matrix product, provided all controls are disjoint from the target. This includes negative controls.
+
+Rule-specific arbitrary-width controlled-context theorems are now provided for all six v1 rewrite rules. The pair being rewritten must share the same target and identical ordered control predicates. Arbitrary supported controlled or uncontrolled operations may appear before and after the pair. The S/Sdg rule covers both orders. These six theorem declarations are included in `QProof/AxiomAudit.lean` and passed Lean build plus the explicit axiom policy in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844).
 
 ## 4. Versioned rewrite rules
 
@@ -87,13 +92,13 @@ Initial rule identifiers are:
 The first implementation does not claim proofs for:
 
 - T/Tdg or arbitrary-angle rotations;
-- multi-qubit gate operators such as CZ/SWAP, controlled operations, or a general tensor-product matrix API;
+- multi-qubit gate operators such as CZ/SWAP, or a general tensor-product matrix API;
 - measurement, reset, noise, or dynamic classical control;
 - equivalence of arbitrary QCI circuits;
 - optimizer completeness or optimality;
 - correctness of QSim, QCUDA, or hardware implementations.
 
-These require additional semantic definitions and proof obligations. The arbitrary-width context theorems apply only to sequences of embedded single-qubit gates; they do not establish semantics for multi-qubit gate operators or controlled operations.
+These require additional semantic definitions and proof obligations. The verified arbitrary-width context theorems cover parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg, either uncontrolled or controlled by target-disjoint positive/negative predicates. They do not establish semantics for multi-qubit gate operators.
 
 ## 6. Trusted computing base and proof policy
 
