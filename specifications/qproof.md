@@ -86,6 +86,14 @@ The model uses `Fin n` positions and requires distinct targets for SWAP. It prov
 The QCI Rust catalog test now checks that `Gate::Cz` and `Gate::Swap` have two targets, preserve target order in valid circuits, and map to the corresponding Lean constructors. This is a source-level mapping fixture, not yet a complete proof that the Rust implementation refines the Lean model. Controlled two-qubit variants, a general tensor-product operator API, and context-lifted two-qubit rewrite rules remain out of scope. The Lean build and axiom audit for this extension are pending in [CI run #83](https://github.com/quosep/qproof/actions/runs/47598281705).
 
 
+
+## 3.3 T and Tdg phase semantics
+
+The QCI 1.0 single-qubit subset now includes `T` and `Tdg` with their exact diagonal operators. The `|1⟩` component receives the phases `exp(iπ/4)` and `exp(-iπ/4)`, respectively. QProof proves both multiplication orders are the identity, rather than treating Tdg as an informal label for an assumed inverse.
+
+The new `phase.t.adjoint-inverse` rule has stable version 1 metadata and two ordered patterns: T followed by Tdg, and Tdg followed by T. Both are proven in arbitrary-width embedded contexts and in controlled contexts with identical target and control predicates, including positive and negative controls. The Rust catalog maps QCI `Gate::T` and `Gate::Tdg` to these Lean constructors and exports the new rule. Verification is running in [CI run #88](https://github.com/quosep/qproof/actions/runs/47598692092); do not treat the new theorem set as verified until Lean build and axiom audit complete.
+
+
 ## 4. Versioned rewrite rules
 
 The Lean-side catalog is mirrored by the runtime-free Rust crate `quosep-qproof-catalog` in the same repository. The Rust export contains the stable IDs, versions, equivalence kinds, ordered input patterns, replacement symbols, theorem references, and human-readable preconditions. It is the shared consumer-facing source for QOpt and QShrink; consumers MUST NOT maintain independent copies of the rule table. The Rust crate does not link Lean or Mathlib. Its CI checks that exported theorem references name declarations in `QProof/Rules.lean`, while the separate Lean CI job kernel-checks the declarations and runs the axiom audit.
@@ -117,7 +125,7 @@ Initial rule identifiers are:
 
 The first implementation does not claim proofs for:
 
-- T/Tdg or arbitrary-angle rotations;
+- arbitrary-angle rotations;
 - a general tensor-product matrix API, controlled two-qubit gates, or arbitrary multi-qubit operator composition;
 - measurement, reset, noise, or dynamic classical control;
 - equivalence of arbitrary QCI circuits;
