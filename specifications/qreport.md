@@ -56,7 +56,20 @@ QReport also exposes `optimization_application_report` for QOpt's `SelectedOptim
 
 These additions remain in-process typed Rust APIs. They do not yet define a stable serialized interchange schema.
 
-## 6. Integration boundaries and future work
+## 6. Output formats and reproducibility metadata
+
+The structured report model supports four output paths:
+
+- LaTeX source via `render`, including quantikz circuit diagrams;
+- JSON via `render_json`, wrapped in the explicit `quosep.qreport` schema identifier and schema version 1;
+- standalone HTML via `render_html`, with escaped text, no scripts or remote assets, and trusted LaTeX displayed as source;
+- normalized long-form CSV via `render_csv`, with one record per value so heterogeneous report tables remain rectangular.
+
+JSON is currently an output format, not a deserialization contract. In particular, serialized `TrustedLatex` is source text and must not be treated as safe input to a TeX compiler. HTML output escapes it and does not execute it.
+
+`ReportProvenance` is optional caller-supplied metadata for Quosep/QReport versions, source revision, component revisions, platform, architecture, compiler, input fingerprint, random seed, and execution configuration. Typed adapters populate pinned component revisions and seeds available at their call sites. They do not guess host platform/compiler information or synthesize an input fingerprint when those values were not provided.
+
+## 7. Integration boundaries and future work
 
 The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, and `shrink_report`; the adapters preserve backend identity, planner selection reason, execution mode, QProof rule/theorem metadata, QShrink completion status, oracle trace, and caller-provided oracle description where available.
 
