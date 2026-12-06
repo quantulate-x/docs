@@ -37,6 +37,10 @@ Use GitHub-flavored Markdown math delimiters for all mathematical content:
 
 - Inline math MUST be enclosed by a single dollar sign on each side.
 - Display math MUST be enclosed by double dollar signs on separate lines.
+
+## License
+
+CC BY 4.0
 - Do not leave equations as bare prose or parenthesized pseudo-math.
 - Define symbols near their first use, use consistent subscripts and operators, and distinguish mathematical variables from literal identifiers using code formatting.
 - Keep units attached to quantities and state assumptions needed to interpret an equation.
