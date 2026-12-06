@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules and controlled-SWAP cancellation are Lean-verified. The controlled-SWAP Lean build and axiom audit passed in [run #110](https://github.com/quosep/qproof/actions/runs/47614117562); the catalog source revision with explicit `ExactOperator` metadata passed Rust formatting and tests in [run #111](https://github.com/quosep/qproof/actions/runs/47614158381). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
+> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules and controlled-SWAP cancellation are Lean-verified. The generic arbitrary-state-context declarations, Lean build, axiom audit, and Rust catalog tests passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47614882879). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
