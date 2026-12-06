@@ -87,13 +87,28 @@ The first strategy is a deterministic left-to-right scan of adjacent operation p
 
 QOpt also provides a bounded equality-saturation adapter at `quosep_qopt::egraph::qci::optimize_qci_circuit`. It constructs an E-graph from the QCI circuit, repeatedly generates candidates from the pinned QProof catalog, admits only candidates whose local and circuit-context proof statuses are both Verified, and extracts a representative using a caller-selected structural cost model. E-node, e-class, and iteration limits are explicit; exhausting a limit is reported and MUST NOT be described as saturation or global optimality. The current adapter supports gate-count and two-qubit-gate-count costs. It refuses rewrites that would collapse operations carrying QCI operation IDs. The caller's original circuit is never mutated.
 
-## 5. Provenance
+## 5. Explicit candidate selection and application
+
+The caller MUST be able to apply one or more explicitly selected candidates without applying unselected candidates.
+
+- Selection uses the full candidate fingerprint (32 bytes, rendered as 64 lowercase hexadecimal characters in CLI output), not a transient list index.
+- Before application, QOpt MUST regenerate candidates for the exact input circuit using the pinned trusted QProof catalog and resolve every requested fingerprint against that fresh result.
+- A fingerprint that does not resolve, appears more than once, or belongs to a candidate whose local or circuit-context proof status is not `Verified` MUST be rejected.
+- The selected source operation ranges MUST be pairwise disjoint. Any overlap MUST reject the complete selection; QOpt MUST NOT silently drop one candidate or choose an arbitrary winner.
+- Application MUST preserve the input circuit and return a distinct output circuit.
+- A selected rewrite that would discard a source operation ID MUST be rejected unless a future explicit ID-preservation policy defines how those identifiers map to replacement operations.
+- An empty selection MUST return an unchanged circuit.
+- The result MUST report the exact applied candidate fingerprints, rule IDs, source operation indices, and output-operation provenance.
+
+The CLI exposes repeated `--candidate <fingerprint>` arguments on `quosep optimize apply`. When at least one is supplied, only those candidates are applied. When none is supplied, the CLI retains the automatic bounded equality-saturation behavior. `quosep optimize propose` MUST print fingerprints in a copyable 64-character hexadecimal representation.
+
+## 6. Provenance
 
 QOpt MUST retain the ordered source op_id values for every candidate. It MUST NOT invent or rewrite source operation IDs during proposal generation.
 
 The implemented QCI E-graph adapter emits an explicit provenance map for every extracted output operation: original input operation indices, and (when introduced by a rewrite) the stable rule ID and candidate fingerprint. It also returns an ordered list of accepted rewrite records with source indices and replacement counts. Operations carrying IDs are not rewritten, so their identifiers are never silently discarded. QCI operation IDs remain identifiers, not semantic operands.
 
-## 6. Cost model and uncertainty
+## 7. Cost model and uncertainty
 
 The current cost models are structural only:
 - gate-count cost;
@@ -111,7 +126,7 @@ Any future runtime estimate MUST identify:
 
 QOpt MUST NOT claim that fewer gates are necessarily faster on every backend. Backend selection remains QPlanner's responsibility; QSim remains the source of backend capability truth.
 
-## 7. Interfaces and errors
+## 8. Interfaces and errors
 
 The public API should expose:
 - OptimizationRequest with strategy and proof-catalog selection;
@@ -121,7 +136,7 @@ The public API should expose:
 
 A missing or stale proof-catalog entry is a rejection, not a warning that permits application. Unknown future QCI operations/features must be preserved and must prevent unsafe pattern matching where their semantics could matter.
 
-## 8. Non-goals
+## 9. Non-goals
 
 The initial implementation does not provide:
 - arbitrary n-qubit whole-circuit equivalence proofs (the restricted one-qubit QCI context subset is verified);
