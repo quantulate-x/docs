@@ -96,7 +96,7 @@ QCI represents a controlled-SWAP as a `Gate::Swap` operation with two targets an
 
 The operation-sequence theorem lifts this local identity to any position in a sequence whose surrounding operations are also controlled-SWAP operations. Those surrounding operations may use different targets and controls. This is deliberately narrower than a mixed-gate QCI circuit-context theorem; it does not yet prove cancellation in an arbitrary circuit containing arbitrary gate kinds.
 
-The versioned Rust catalog exports `controlled-swap.involution` v1 without taking a runtime dependency on QCI. QOpt implements the QCI matcher and checks the same ordered target pair, identical ordered control list (including each control's Boolean polarity), distinct targets, and control/target disjointness. The enclosing QCI circuit must be validated separately for target/control bounds and all other IR invariants. Operation IDs are metadata and are not covered by the quantum-state theorem; consumers must preserve their provenance or reject the rewrite. QOpt currently rejects application when source operation IDs would be discarded.
+The versioned Rust catalog exports `controlled-swap.involution` v1 with `ExactOperator` equivalence and without taking a runtime dependency on QCI. QOpt implements the QCI matcher and checks the same ordered target pair, identical ordered control list (including each control's Boolean polarity), distinct targets, and control/target disjointness. The enclosing QCI circuit must be validated separately for target/control bounds and all other IR invariants. Operation IDs are metadata and are not covered by the quantum-state theorem; consumers must preserve their provenance or reject the rewrite. QOpt currently rejects application when source operation IDs would be discarded.
 
 The Lean declarations, arbitrary-width sequence-context theorem, axiom audit, and Rust catalog formatting/tests passed together in [QProof CI run #104](https://github.com/quosep/qproof/actions/runs/47613526402). Consumer integration into QOpt and QShrink is a separate follow-up; the current QOpt/QShrink catalog pins do not yet include this new rule.
 
@@ -132,9 +132,10 @@ Initial rule identifiers are:
 | pauli.y.involution | 1 | \(YY=I\) |
 | pauli.z.involution | 1 | \(ZZ=I\) |
 | phase.s.adjoint-inverse | 1 | \(SS^\dagger=I\) and \(S^\dagger S=I\) |
+| phase.t.adjoint-inverse | 1 | \(TT^\dagger=I\) and \(T^\dagger T=I\) |
 | phase.s.square-z | 1 | \(SS=Z\) |
 | hadamard.involution | 1 | \(HH=I\) |
-| controlled-swap.involution | 1 | Two identical controlled-SWAP operations cancel under target/control disjointness; the sequence-context theorem currently covers surrounding controlled-SWAP operations only. |
+| controlled-swap.involution | 1 | Exact operator equality: two identical controlled-SWAP operations cancel under target/control disjointness; the sequence-context theorem currently covers surrounding controlled-SWAP operations only. |
 
 ## 5. Explicit non-goals for this baseline
 
