@@ -22,10 +22,15 @@
 - [x] Support cancellation, call/time budgets, and best-known-result return.
 - [x] Report completion state and the exact minimization guarantee.
 - [x] Add tests where the failure is preserved, removed, or oracle execution is inconclusive.
+- [x] Add opt-in output-directed backward causal-cone analysis for the supported QCI 1.0 straight-line core, including gate/control, measurement, reset, and barrier dependencies.
+- [x] Gate causal-cone candidate acceptance on the caller-owned FailureOracle; reject PASS candidates and stop conservatively on unresolved INCONCLUSIVE outcomes.
+- [x] Add causal-cone composition helpers for shared operations, intersection, and union.
 
 **MVP implementation verified:** QShrink's Rust CI passes formatting, Clippy with warnings denied, and all-target tests (14 test functions, including a property-based generator covering all four QCI core operation variants). CI run [#21](https://github.com/quosep/qshrink/actions/runs/47317909909), commit `cfbb505fe362cbff2c88bd93210c4e28fdfbf12b`.
 
 **Exit criteria:** on deterministic fixtures, the shrinker returns a valid failing circuit and, when it reports completion, a 1-minimal result relative to its enabled reduction operators. It never labels an interrupted run as fully minimized.
+
+**Causal-cone implementation status:** The opt-in analysis and candidate pre-reduction are implemented in QShrink. The analyzer is limited to the modeled QCI 1.0 straight-line core and falls back to the full circuit with an incomplete-analysis marker when feature declarations are present. Its completeness flag is not a formal equivalence proof; the candidate is accepted only after the caller's FailureOracle returns FAIL. The cone pre-pass is not part of the atomic neighborhood used for the final 1-minimality claim.
 
 ## Phase 2 — Testing integration
 
