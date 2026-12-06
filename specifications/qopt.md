@@ -33,7 +33,7 @@ This includes interleaved gates on different qubits before and after a rewritten
 
 Controlled-SWAP cancellation is a separate rule: the adjacent pair must have the same ordered two-target list and identical ordered positive/negative control list, with targets distinct and controls disjoint from both targets. QOpt reports circuit-context proof as Verified only when the entire circuit consists of parameter-free QCI SWAP operations with no classical bits or feature declarations. The current Lean context theorem covers sequences of controlled-SWAP operations only; it does not prove the rewrite in a mixed-gate circuit. A matching pair in a mixed-gate circuit remains a Candidate with context proof Unavailable.
 
-This does not establish arbitrary multi-qubit gate semantics. Parameterized rotations, CZ, mixed-gate controlled two-qubit contexts, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified contexts. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered only in SWAP-only operation sequences. Candidate generation remains proposal-only. Separately, the QCI E-graph adapter may materialize a new extracted circuit, but it admits a rewrite only when both local and whole-circuit proof statuses are Verified. The adapter never mutates the caller's input circuit.
+This does not establish arbitrary multi-qubit gate semantics. Parameterized rotations, CZ, mixed-gate controlled two-qubit contexts, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified contexts. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered under arbitrary unitary-only QCI circuit contexts. Candidate generation remains proposal-only. Separately, the QCI E-graph adapter may materialize a new extracted circuit, but it admits a rewrite only when both local and whole-circuit proof statuses are Verified. The adapter never mutates the caller's input circuit.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -80,7 +80,7 @@ QOpt v1 applicability is intentionally narrow:
 - both source operations pass QCI validation;
 - the exact rule ID/version is present in the supplied proof catalog.
 
-The context-proof eligibility check is a separate whole-circuit scan. For single-qubit rules it checks the supported one-qubit gate language above. For controlled-SWAP it requires every circuit operation to be a parameter-free SWAP. It does not widen local candidate matching and does not infer support from only the two rewritten operations.
+The context-proof eligibility check is a separate whole-circuit scan. For single-qubit rules it checks the supported one-qubit gate language above. For controlled-SWAP and single-qubit pair rules, it requires a valid unitary-only QCI circuit; arbitrary gate kinds may surround the pair. It does not widen local candidate matching and does not infer support from only the two rewritten operations.
 
 QOpt MUST NOT commute operations, reorder targets, cross barriers, cross measurement/reset, or infer control-flow equivalence in v1. The controlled-SWAP matcher conservatively requires identical ordered targets even though the mathematical SWAP permutation is symmetric. It MUST NOT match a pattern based only on gate names while ignoring targets, controls, parameters, or operation ordering.
 
