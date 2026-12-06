@@ -1,15 +1,21 @@
 # quosep — Initial Platform Integration Workflow
 
-> **Status:** Initial vertical slice implemented; additional platform adapters remain planned.
+> **Status:** OpenQASM 3 file import/export is integrated into the CLI for the QCI 1.0-compatible straight-line subset; broader frontend support and cross-repository conformance remain planned.
 > **Scope:** This document specifies the first in-process workflow exposed by the `quosep` command.
 
 ## 1. Purpose
 
 `quosep` is the user-facing composition layer for Quosep. It connects existing component APIs without reimplementing circuit semantics, planning policy, simulation algorithms, or report rendering.
 
-The first integration target is deliberately narrow:
+The primary user-facing circuit workflow now starts with a supported OpenQASM 3 source file:
 
 ```text
+OpenQASM 3 source (.qasm)
+   |
+   v
+openqasm3-layer import
+   |
+   v
 QCI circuit
    |
    v
@@ -41,19 +47,21 @@ The repository slug is an implementation location, not the command name. Documen
 
 ## 3. Initial commands
 
-### Validate a built-in circuit
+### Validate an external OpenQASM 3 circuit
 
 ```sh
-quosep validate --example bell
+quosep validate --input circuit.qasm
 ```
 
-This constructs the selected built-in example and calls QCI validation. It does not execute a simulator.
+The CLI reads UTF-8 source, imports it through `quosep-openqasm3-layer`, and calls QCI structural validation. It does not execute a simulator. The built-in fixture remains available with `quosep validate --example bell`.
 
-### Execute and generate a report
+### Execute an external circuit and generate a report
 
 ```sh
-quosep run --example bell --mode shots --shots 1000 --seed 42 --report bell.tex
+quosep run --input circuit.qasm --mode shots --shots 1000 --seed 42 --report circuit.tex
 ```
+
+The imported QCI circuit is passed unchanged through QCI validation, QPlanner, QSim, and QReport. The built-in fixture remains available with `quosep run --example bell ...`.
 
 Supported initial execution modes:
 
@@ -65,11 +73,21 @@ The CLI asks QPlanner to select a backend with `BackendSelection::Auto`, preserv
 
 quosep passes the canonical QCI circuit, QPlanner plan, and QSim output to QReport's optional `platform-adapters` feature. QReport owns conversion into its structured report model, including circuit diagrams, planner metadata, execution results, QOpt/QProof proposal metadata, and QShrink traces. The default QReport configuration enables `quantikz` and `physics`. The generated file is LaTeX source; quosep does not invoke a TeX engine or claim that a PDF has been compiled.
 
-## 4. Why arbitrary circuit files are not accepted yet
+## 4. OpenQASM 3 interchange boundary
 
-QCI currently exposes a typed Rust IR and validation API. It does not yet define a stable general-purpose text parser or file interchange format. JSON/Serde compatibility is explicitly outside the current QCI policy.
+The CLI uses the separate `quosep/openqasm3-layer` adapter. QCI remains the canonical internal representation and has no dependency on the parser or CLI. The adapter currently supports only its documented QCI 1.0-compatible straight-line subset; it is not a full OpenQASM 3 parser or compiler.
 
-The first CLI must therefore not invent an undocumented JSON format or treat a debug representation as a stable file format. The built-in Bell example is a temporary, reproducible integration fixture.
+Supported constructs include the version declaration, `stdgates.inc`, scalar/fixed-size quantum and classical registers, the QCI gate set, positive/negative controls, constant numeric angle expressions, measurement with explicit classical destinations, reset, and barriers. Dynamic control flow, user-defined gates, symbolic/runtime parameters, timing/pulse instructions, and constructs not representable in QCI 1.0 are rejected. See the adapter README for the authoritative supported/unsupported list.
+
+### Export a QCI circuit
+
+```sh
+quosep export --example bell --format openqasm3 --output bell.qasm
+```
+
+The exporter emits canonical OpenQASM 3.0 for QCI circuits that fit the adapter's supported subset. Operation IDs and QCI feature metadata are not representable; feature metadata causes export to fail rather than being discarded.
+
+JSON/Serde compatibility remains outside the QCI policy. OpenQASM is an explicit frontend/interchange adapter, not a second canonical IR.
 
 ### Proof-aware optimization proposals
 
@@ -102,7 +120,7 @@ This fixture contains an X gate on q0, unrelated H work on q1, and a measurement
 
 This is a demonstration of the actual QShrink/QSim oracle boundary, not a report of a discovered simulator defect. The CLI does not hard-code an always-failing oracle, and it does not claim global minimality. The generated QReport includes original/reduced quantikz diagrams, oracle configuration, completion status, call counts, and the reduction trace.
 
-Arbitrary circuit input is blocked on a separately reviewed, versioned interchange contract. Candidate approaches include a documented textual source language or the platform's selected Cap'n Proto cross-language boundary. The choice must be made through the platform specification/RFC process; this document does not preselect it.
+Arbitrary circuit input is intentionally bounded by the adapter's lossless QCI 1.0 subset. Expanding language support requires corresponding QCI semantics, explicit rejection/compatibility rules, and round-trip/conformance fixtures; it must not silently broaden parser claims.
 
 ## 5. Component ownership
 
@@ -135,9 +153,10 @@ Quosep must remain a thin composition layer. It must not add its own gate model,
 
 1. Define stable, versioned artifact schemas for cross-process and cross-language use; current QReport adapters are typed in-process APIs pinned to component revisions.
 2. Validate QCUDA on real NVIDIA hardware and measure it against the CPU reference.
-3. Specify and implement the versioned circuit input/interchange format before accepting arbitrary user circuit files.
-4. Add reusable examples and cross-repository end-to-end tests.
-5. Stabilize the Rust workflow before designing the Python SDK.
-6. Add QOrchestrator only after local job workflows justify it.
+3. Extend cross-repository QCI conformance fixtures across the adapter, QSim, QPlanner, QOpt, and QShrink.
+4. Broaden OpenQASM support only when the QCI semantic model can represent the additional constructs without loss.
+5. Add reusable examples and cross-repository end-to-end tests.
+6. Stabilize the Rust workflow before designing the Python SDK.
+7. Add QOrchestrator only after local job workflows justify it.
 
 The first vertical slice is complete only when its component integration tests and CI pass. This is not the completion of the full Quosep platform.
