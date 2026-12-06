@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof v1 single-qubit identities (including T/Tdg) and the controlled-SWAP involution/context theorem passed Lean build and axiom-audit CI in [run #101](https://github.com/quosep/qproof/actions/runs/47612745023). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
+> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof v1 single-qubit identities (including T/Tdg) and controlled-SWAP involution/context theorem passed Lean build and axiom-audit CI in [QProof run #104](https://github.com/quosep/qproof/actions/runs/47613526402). The QOpt candidate generator and E-graph integration passed format, Clippy, and tests in [QOpt CI](https://github.com/quosep/qopt/actions/runs/47613732976). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quosep/qopt
 
@@ -22,7 +22,7 @@ QOpt MUST distinguish three states:
 2. **Local identity verified:** QProof contains a checked theorem for the local operator identity.
 3. **Circuit-context verified:** a checked theorem establishes that applying the local identity in the declared QCI circuit context preserves the circuit's declared equivalence relation.
 
-The pinned QProof revision formalizes arbitrary-width computational-basis states. Single-qubit rewrite rules preserve arbitrary surrounding sequences of supported single-qubit gates at any register position. Controlled-SWAP cancellation has a separate sequence-context theorem, with a deliberately narrower context domain. QOpt may report circuit-context proof as Verified only when the **entire input circuit** satisfies all of these conditions:
+The pinned QProof revision formalizes arbitrary-width computational-basis states. Single-qubit rewrite rules preserve arbitrary surrounding sequences of supported single-qubit gates at any register position. Controlled-SWAP cancellation has a separate sequence-context theorem, with a deliberately narrower context domain. For single-qubit rewrites, QOpt may report circuit-context proof as Verified only when the **entire input circuit** satisfies all of these conditions:
 - any positive number of qubits and zero classical bits;
 - no required or optional feature declarations;
 - every operation is a gate with exactly one target qubit (the target may differ between operations);
