@@ -46,7 +46,17 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 
 QReport does not enable shell escape, execute external commands, install TeX packages, or claim that a generated document compiles against every TeX distribution. The selected distribution must provide the requested packages.
 
-## 5. Integration boundaries and future work
+## 5. Circuit analysis and optimization reports
+
+With the opt-in `platform-adapters` feature, QReport exposes `analyze_circuit` and `circuit_report` for read-only analysis of validated QCI circuits. The structural metrics include qubit/classical-bit counts, operation and gate counts, two-qubit gate count, measurement/reset/barrier counts, per-gate distribution, per-qubit operation distribution, circuit depth, and one deterministic critical path.
+
+Circuit depth uses an ASAP dependency schedule. Every gate, measurement, and reset follows the prior operations on all quantum operands it touches, including controls. A barrier synchronizes its selected wires to their maximum current depth without adding a gate layer. The reported critical path is one deterministic longest dependency path, not a claim of unique criticality.
+
+QReport also exposes `optimization_application_report` for QOpt's `SelectedOptimizationResult`. It records the selected rewrite rule IDs and candidate fingerprints, source operation indices, replacement operation counts, before/after structural deltas, and output-operation provenance. It consumes the result; it does not select candidates, apply rewrites, or re-run QProof. Proposal reports and applied-optimization reports remain distinct.
+
+These additions remain in-process typed Rust APIs. They do not yet define a stable serialized interchange schema.
+
+## 6. Integration boundaries and future work
 
 The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, and `shrink_report`; the adapters preserve backend identity, planner selection reason, execution mode, QProof rule/theorem metadata, QShrink completion status, oracle trace, and caller-provided oracle description where available.
 
@@ -54,7 +64,7 @@ These adapters consume pinned Rust component APIs directly. They are not yet a v
 
 Future work includes:
 
-- stable report schema/versioning and artifact provenance;
+- stable report schema/versioning and artifact provenance;\n- richer circuit analysis, including dependency-aware scheduling and structural comparison (initial circuit metrics and selected-rewrite provenance are now available);
 - versioned artifact schemas and adapters for Benchmarks, QCUDA diagnostics, and QOrchestrator jobs;
 - richer quantikz generation from canonical QCI operations;
 - optional PDF compilation integration with explicit toolchain configuration;
