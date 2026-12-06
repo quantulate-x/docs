@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proposal-only Rust candidate generator implemented. Its pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). QOpt's shared-catalog integration, including positive/negative controls, canonical pattern matching, and mismatched-control rejection, passes formatting, Clippy with warnings denied, and all 9 tests in [run 47481652854](https://github.com/quosep/qopt/actions/runs/47480470951).  
+> **Status:** Proof-gated candidate generation and bounded QCI equality saturation are implemented. The pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). Shared-catalog matching and the equality-saturation foundation are covered by QOpt CI; the adapter also records rewrite and per-operation source provenance. The CLI exposes materialization through `quosep optimize apply`.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quosep/qopt
 
@@ -31,7 +31,7 @@ The pinned QProof revision formalizes arbitrary-width computational-basis states
 
 This includes interleaved gates on different qubits before and after a rewritten adjacent pair. When the circuit contains any controls, QOpt selects the controlled-context theorem; otherwise it selects the uncontrolled embedded-context theorem. A controlled candidate is recognized only when its adjacent pair has the same target and identical ordered control predicates, including positive and negative controls. The replacement retains those controls. QProof's controlled theorem covers arbitrary supported controlled or uncontrolled operations in the surrounding context. If the circuit falls outside the scope, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
 
-This does not establish arbitrary multi-qubit gate semantics. Parameterized gates, T/Tdg, rotations, CZ/SWAP, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified context subset. Controlled single-qubit gates are covered only under the identical-control pair precondition above. QOpt remains proposal-only: it returns candidates and proof references but does not commit them into a replacement circuit, even when both proof statuses are Verified.
+This does not establish arbitrary multi-qubit gate semantics. Parameterized gates, T/Tdg, rotations, CZ/SWAP, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified context subset. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Candidate generation remains proposal-only. Separately, the QCI E-graph adapter may materialize a new extracted circuit, but it admits a rewrite only when both local and whole-circuit proof statuses are Verified. The adapter never mutates the caller's input circuit.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -85,22 +85,21 @@ The replacement is a local candidate sequence, not yet a whole-circuit rewrite. 
 
 The first strategy is a deterministic left-to-right scan of adjacent operation pairs. It emits every applicable candidate in source order and does not mutate the input circuit. Candidate generation is pure and repeatable for the same circuit and proof-catalog revision.
 
-No e-graph or equality-saturation engine is required for the MVP. Such machinery may be considered only after local candidate generation, proof gating, provenance, and cost accounting are stable and benchmarks show a concrete benefit.
+QOpt also provides a bounded equality-saturation adapter at `quosep_qopt::egraph::qci::optimize_qci_circuit`. It constructs an E-graph from the QCI circuit, repeatedly generates candidates from the pinned QProof catalog, admits only candidates whose local and circuit-context proof statuses are both Verified, and extracts a representative using a caller-selected structural cost model. E-node, e-class, and iteration limits are explicit; exhausting a limit is reported and MUST NOT be described as saturation or global optimality. The current adapter supports gate-count and two-qubit-gate-count costs. It refuses rewrites that would collapse operations carrying QCI operation IDs. The caller's original circuit is never mutated.
 
 ## 5. Provenance
 
 QOpt MUST retain the ordered source op_id values for every candidate. It MUST NOT invent or rewrite source operation IDs during proposal generation.
 
-If a future application phase materializes a new circuit, it must emit an explicit provenance map from each output operation to the source operation IDs and rule application that produced it. QCI operation IDs remain identifiers, not semantic operands.
+The implemented QCI E-graph adapter emits an explicit provenance map for every extracted output operation: original input operation indices, and (when introduced by a rewrite) the stable rule ID and candidate fingerprint. It also returns an ordered list of accepted rewrite records with source indices and replacement counts. Operations carrying IDs are not rewritten, so their identifiers are never silently discarded. QCI operation IDs remain identifiers, not semantic operands.
 
 ## 6. Cost model and uncertainty
 
-The MVP reports structural deltas only:
-- operation count before/after the proposed local replacement;
-- gate count before/after;
-- per-gate histogram delta.
+The current cost models are structural only:
+- gate-count cost;
+- two-qubit-gate-count cost.
 
-These are structural measurements, not runtime predictions or speedup claims.
+The adapter reports extracted cost, accepted rewrite count, saturation stop reason, iteration count, graph sizes, and provenance. These are structural measurements, not runtime predictions or speedup claims.
 
 Any future runtime estimate MUST identify:
 - cost-model ID and version;
@@ -116,7 +115,8 @@ QOpt MUST NOT claim that fewer gates are necessarily faster on every backend. Ba
 
 The public API should expose:
 - OptimizationRequest with strategy and proof-catalog selection;
-- OptimizationResult with candidates, source provenance, structural deltas, and diagnostics;
+- candidate-generation results with rule identity, theorem references, source indices/IDs, replacement sequence, proof statuses, and fingerprints;
+- QCI E-graph results with the extracted circuit, extraction cost, saturation report, accepted rewrite records, and per-output-operation provenance;
 - structured rejection reasons for unsupported patterns, absent rules, rule-version mismatch, missing theorem references, and unavailable circuit-context proofs.
 
 A missing or stale proof-catalog entry is a rejection, not a warning that permits application. Unknown future QCI operations/features must be preserved and must prevent unsafe pattern matching where their semantics could matter.
@@ -129,7 +129,7 @@ The initial implementation does not provide:
 - global-phase rewrites;
 - rewrites where the adjacent gates have different control predicates;
 - measurement/reset/dynamic-control rewrites;
-- e-graphs or equality saturation;
+- arbitrary proof rules not present in the pinned catalog;
 - backend runtime prediction;
 - automatic backend selection or execution.
 
