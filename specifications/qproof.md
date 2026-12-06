@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules and controlled-SWAP cancellation are Lean-verified. The generic arbitrary-state-context declarations, Lean build, axiom audit, and Rust catalog tests passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47614882879). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
+> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules, controlled-SWAP cancellation, and Rx/Ry/Rz inverse pairs are Lean-verified. The rotation semantics, generic context theorems, Lean build, axiom audit, and Rust catalog tests passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -25,7 +25,7 @@ QProof does not execute circuits, optimize or shrink circuits, parse QCI archive
 
 The first implementation formalizes exact single-qubit operators as 2×2 matrices over the complex numbers. Matrix multiplication is the operator-composition operation.
 
-The initial gate matrices MUST match the QCI 1.0 convention:
+The gate matrices MUST match the QCI 1.0 convention. The fixed gate matrices include:
 
 | Gate | Matrix |
 |---|---|
@@ -37,7 +37,7 @@ The initial gate matrices MUST match the QCI 1.0 convention:
 | S | \(\begin{bmatrix}1&0\\0&i\end{bmatrix}\) |
 | Sdg | \(\begin{bmatrix}1&0\\0&-i\end{bmatrix}\) |
 
-The initial proof set is deliberately small:
+The fixed-gate proof set includes:
 
 - \(X^2=I\), \(Y^2=I\), and \(Z^2=I\);
 - \(S S^\dagger=I\) and \(S^\dagger S=I\);
@@ -62,9 +62,9 @@ The initial rewrite rules use exact operator equality unless a rule explicitly d
 
 QProof defines `SingleQubitContextEq`: two 2×2 operators remain equal when the same arbitrary 2×2 prefix and suffix operators are composed around them.
 
-The next layer defines the implemented QCI single-qubit gate subset `I, X, Y, Z, H, S, Sdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem has since been generalized: an exact local product replacement is preserved under arbitrary preceding and following quantum-state transformations, not only a modeled one-qubit gate sequence. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
+The fixed-gate layer defines the QCI single-qubit subset `I, X, Y, Z, H, S, Sdg, T, Tdg`, maps each gate to its normative QCI 1.0 matrix, and composes a gate list in QCI array execution order. The generic pair-rewrite theorem has since been generalized: an exact local product replacement is preserved under arbitrary preceding and following quantum-state transformations, not only a modeled one-qubit gate sequence. Rule-specific context theorems are provided for all v1 rewrites, including both S/Sdg orders.
 
-The initial implementation and one-qubit rule-specific context theorems passed Lean compilation and axiom audit in [run 47461773458](https://github.com/quosep/qproof/actions/runs/47461773458). QOpt and QShrink consume the shared runtime-free Rust catalog from QProof source revision `7b513c301898746619b79efb2e2cab9d83ce680c`; that revision passes Lean build, axiom audit, Rust catalog tests, and QCI-to-Lean conformance fixtures in [run 47480991905](https://github.com/quosep/qproof/actions/runs/47480991905).
+The initial implementation and one-qubit rule-specific context theorems passed Lean compilation and axiom audit in [run 47461773458](https://github.com/quosep/qproof/actions/runs/47461773458). QOpt and QShrink consume the shared runtime-free Rust catalog from QProof source revision `a4570c9eb28a05af1a89f3a7717b02aa3bd8e185`; the current catalog, rotation declarations, Lean build, axiom audit, and Rust catalog tests passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212).
 
 The arbitrary-width foundation defines computational-basis states as `Fin n → Bool`, embeds a local 2×2 operator at any `Fin n` position, and proves exact-matrix congruence, the embedded identity action, and the embedded-operator composition law. A validated QCI zero-based target ID is modeled by the corresponding `Fin n` position; automated cross-repository conformance between the Rust QCI representation and this Lean model remains future work. It also proves concatenated sequence execution and a generic context-lifting theorem. Using these results, QProof proves all v1 rewrites in arbitrary-width contexts. The rule-specific theorems quantify over arbitrary prefix/suffix state transformations, so they do not assume a particular surrounding gate language. The S/Sdg rule covers both operation orders. The generalized declarations passed Lean build and axiom audit in [QProof CI](https://github.com/quosep/qproof/actions/runs/47614882879).
 
@@ -105,7 +105,24 @@ The Lean declarations, arbitrary-width arbitrary-context theorem, axiom audit, a
 
 The QCI 1.0 single-qubit subset now includes `T` and `Tdg` with their exact diagonal operators. The `|1⟩` component receives the phases `exp(iπ/4)` and `exp(-iπ/4)`, respectively. QProof proves both multiplication orders are the identity, rather than treating Tdg as an informal label for an assumed inverse.
 
-The new `phase.t.adjoint-inverse` rule has stable version 1 metadata and two ordered patterns: T followed by Tdg, and Tdg followed by T. Both are proven in arbitrary-width embedded contexts and in controlled contexts with identical target and control predicates, including positive and negative controls. The Rust catalog maps QCI `Gate::T` and `Gate::Tdg` to these Lean constructors and exports the new rule. The T/Tdg identities and their embedded/controlled context theorems are included in the current verified Lean build and axiom audit.
+The new `phase.t.adjoint-inverse` rule has stable version 1 metadata and two ordered patterns: T followed by Tdg, and Tdg followed by T. Both are proven in arbitrary-width embedded contexts and in controlled contexts with identical target and control predicates, including positive and negative controls. The Rust catalog maps QCI `Gate::T` and `Gate::Tdg` to these Lean constructors and exports the new rule. The T/Tdg identities and their embedded/controlled context theorems are included in the current verified Lean build and axiom audit in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212).
+
+
+## 3.4 Parameterized rotation semantics
+
+QProof formalizes the QCI 1.0 single-qubit rotation matrices for real angle θ (radians):
+
+| Gate | Matrix |
+|---|---|
+| Rx(θ) | `[[cos(θ/2), -i sin(θ/2)], [-i sin(θ/2), cos(θ/2)]]` |
+| Ry(θ) | `[[cos(θ/2), -sin(θ/2)], [sin(θ/2), cos(θ/2)]]` |
+| Rz(θ) | `diag(exp(-iθ/2), exp(iθ/2))` |
+
+For each axis, QProof proves both exact inverse orders: `Raxis(-θ) Raxis(θ) = I` and `Raxis(θ) Raxis(-θ) = I`. The rule-specific arbitrary-width and controlled-context theorems lift these local identities through arbitrary prefix/suffix state transformations. The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1.
+
+The Lean theorem is stated over a real angle. The QCI Rust consumer bridge requires both parameters to be finite `AngleF64Rad` values, the same axis, target, and identical ordered controls, with the second binary64 value exactly equal to the IEEE-754 negation of the first. It does not use approximate comparisons or tolerances. A finite binary64 value is interpreted as its exact binary-rational real value for this precondition; the Lean theorem does not model floating-point trigonometric evaluation itself. QSim remains an independent numerical validation layer.
+
+The rules cancel only exact opposite-angle pairs. They do not yet combine arbitrary angles, perform symbolic parameter arithmetic, or commute rotations across other gates. The declarations, arbitrary-context proofs, Lean build, and axiom audit passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212).
 
 
 ## 4. Versioned rewrite rules
