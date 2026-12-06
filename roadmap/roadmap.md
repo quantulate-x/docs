@@ -173,7 +173,7 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Preserve QPlanner's selected backend ID and execution request when dispatching through QSim.
 - [x] Generate a QReport LaTeX artifact with circuit diagram, planner metadata, and execution result; use QReport's default quantikz + physics configuration.
 - [x] Add unit and command-level end-to-end tests for QCI validation, planner/backend selection, statevector execution, aggregated stabilizer shots, and LaTeX report generation.
-- [x] Document why arbitrary circuit files remain deferred until a versioned non-JSON interchange contract is specified.
+- [x] Document the bounded OpenQASM 3 import/export boundary and its explicit unsupported constructs.
 - [x] Move typed in-process report adapters for QCI, QSim, QPlanner, QOpt/QProof, and QShrink into QReport's optional `platform-adapters` feature; quosep consumes those public adapters.
 - [ ] Define stable versioned artifact schemas for cross-process and cross-language interchange.
 - [x] Connect QOpt proposal generation to the pinned QProof v1 catalog; report stable rule IDs, theorem references, local/context proof statuses, source indices, and fingerprints without applying proposals.
@@ -185,9 +185,9 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [ ] Stabilize the Rust integration before starting the Python SDK.
 - [x] Establish QOrchestrator as the optional orchestration layer after local quosep workflows established a concrete job lifecycle need.
 
-**Initial vertical slice verified:** The `quosep/cli` Rust CI passes formatting, Clippy with warnings denied (including all-feature compilation), unit tests, and command-level end-to-end tests in [run 47486413291](https://github.com/quosep/cli/actions/runs/47486413291), commit `e379a11cdbe9e7cc278720dbdcc447049c2c3f28`. The implementation includes Bell-circuit validation/execution/reporting, QOpt/QProof-backed proposal generation, QShrink reduction with a QSim trajectory oracle, and opt-in explicit QCUDA registration. It does not yet accept arbitrary circuit files, compile TeX to PDF, verify QCUDA on real hardware, or orchestrate distributed jobs.
+**Initial vertical slice verified:** The `quosep/cli` Rust CI passes formatting, Clippy with warnings denied (including all-feature compilation), unit tests, and command-level end-to-end tests in [run 47486413291](https://github.com/quosep/cli/actions/runs/47486413291), commit `e379a11cdbe9e7cc278720dbdcc447049c2c3f28`. The implementation includes Bell-circuit validation/execution/reporting, QOpt/QProof-backed proposal generation, QShrink reduction with a QSim trajectory oracle, and opt-in explicit QCUDA registration. It accepts only the documented QCI 1.0-compatible OpenQASM 3 subset, not arbitrary OpenQASM programs; it does not compile TeX to PDF, verify QCUDA on real hardware, or orchestrate distributed jobs.
 
-**Exit criteria:** Partial. CPU execution/reporting, proof-aware proposal generation, a deterministic QShrink/QSim oracle workflow, optional explicit QCUDA registration, and typed QReport adapters are implemented and CI-verified. The full platform integration remains incomplete until versioned artifact schemas, real-device QCUDA validation, user circuit interchange, and reusable cross-component workflows are implemented.
+**Exit criteria:** Partial. CPU execution/reporting, proof-aware proposal generation, a deterministic QShrink/QSim oracle workflow, optional explicit QCUDA registration, and typed QReport adapters are implemented and CI-verified. The full platform integration remains incomplete until versioned artifact schemas, real-device QCUDA validation, broader user circuit interchange, and reusable cross-component workflows are implemented.
 
 
 ## Phase 11 — QOrchestrator single-node OTP core
