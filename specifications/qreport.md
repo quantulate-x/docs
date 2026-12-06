@@ -71,13 +71,15 @@ JSON is currently an output format, not a deserialization contract. In particula
 
 ## 7. Integration boundaries and future work
 
-The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, and `shrink_report`; the adapters preserve backend identity, planner selection reason, execution mode, QProof rule/theorem metadata, QShrink completion status, oracle trace, and caller-provided oracle description where available.
+The default QReport build remains independent of QCI and QSim. The opt-in `platform-adapters` feature adds typed in-process adapters for QCI, QSim, QPlanner, QOpt, and QShrink. It exposes `execution_report`, `optimization_report`, `proof_report`, and `shrink_report`; the adapters preserve backend identity, planner selection reason, execution mode, QProof rule/theorem metadata, QShrink completion status, oracle trace, and caller-provided oracle description where available.
+
+The execution adapter summarizes state-vector dimension and norm, trajectory measurement/register data, stabilizer diagnostics, and per-outcome shot counts instead of embedding a potentially very large Debug dump of the complete simulator state.
 
 These adapters consume pinned Rust component APIs directly. They are not yet a versioned serialized artifact schema, and they do not establish a stable cross-language or cross-version interchange contract.
 
 Future work includes:
 
-- stable report schema/versioning and artifact provenance;\n- richer circuit analysis, including dependency-aware scheduling and structural comparison (initial circuit metrics and selected-rewrite provenance are now available);
+- richer circuit analysis, including dependency-aware scheduling and structural comparison (initial circuit metrics and selected-rewrite provenance are now available);
 - versioned artifact schemas and adapters for Benchmarks, QCUDA diagnostics, and QOrchestrator jobs;
 - richer quantikz generation from canonical QCI operations;
 - optional PDF compilation integration with explicit toolchain configuration;
