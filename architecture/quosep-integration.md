@@ -40,7 +40,7 @@ All stages run in one process and exchange typed Rust values. This workflow does
 
 - GitHub repository: `quosep/cli`
 - Executable and product command: `quosep`
-- Rust package: `quosep-cli`
+- Rust package: `quosep`
 - Binary target: `quosep`
 
 The repository slug is an implementation location, not the command name. Documentation and user-facing examples must call the executable `quosep`.
