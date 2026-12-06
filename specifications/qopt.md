@@ -22,18 +22,14 @@ QOpt MUST distinguish three states:
 2. **Local identity verified:** QProof contains a checked theorem for the local operator identity.
 3. **Circuit-context verified:** a checked theorem establishes that applying the local identity in the declared QCI circuit context preserves the circuit's declared equivalence relation.
 
-The pinned QProof revision formalizes arbitrary-width computational-basis states. Single-qubit rewrite rules preserve arbitrary surrounding sequences of supported single-qubit gates at any register position. Controlled-SWAP cancellation has a separate sequence-context theorem, with a deliberately narrower context domain. For single-qubit rewrites, QOpt may report circuit-context proof as Verified only when the **entire input circuit** satisfies all of these conditions:
+The pinned QProof revision formalizes arbitrary-width computational-basis states and lifts exact local identities through arbitrary preceding/following quantum-state transformations. These context theorems do not need a gate-by-gate model of the surrounding operations: they establish congruence for any state-transforming prefix and suffix. QOpt's QCI bridge is deliberately conservative and reports circuit-context proof as Verified only when the **entire input circuit** is a validated unitary-only QCI circuit:
 - any positive number of qubits and zero classical bits;
 - no required or optional feature declarations;
-- every operation is a gate with exactly one target qubit (the target may differ between operations);
-- every gate is one of I, X, Y, Z, H, S, Sdg, T, or Tdg;
-- gates have no parameters; controls may be empty or contain positive/negative predicates, and QCI validation ensures each control is disjoint from its target.
+- every operation is a QCI gate operation (including mixed one-/multi-qubit and parameterized unitary gates).
 
-This includes interleaved gates on different qubits before and after a rewritten adjacent pair. When the circuit contains any controls, QOpt selects the controlled-context theorem; otherwise it selects the uncontrolled embedded-context theorem. A controlled single-qubit candidate is recognized only when its adjacent pair has the same target and identical ordered control predicates, including positive and negative controls. The replacement retains those controls. QProof's single-qubit controlled theorem covers arbitrary supported controlled or uncontrolled single-qubit operations in the surrounding context. If the circuit falls outside the scope, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
+QCI validation supplies target/control bounds and gate parameter validity. When a candidate contains controls, QOpt selects the controlled-context theorem; otherwise it selects the uncontrolled embedded-context theorem. A single-qubit candidate still requires adjacent parameter-free operations with the same target and identical ordered control predicates, including positive and negative controls. The replacement retains those controls. A controlled-SWAP candidate still requires the same ordered two-target list, identical ordered positive/negative controls, distinct targets, and controls disjoint from both targets. The arbitrary-context theorems now cover both rewrite families in mixed-gate unitary circuits. If the whole circuit contains measurement, reset, barriers, classical bits, or feature declarations, context proof is Unavailable. If a caller-supplied, untrusted catalog carries copied theorem-reference strings, context proof remains Unverified. Local identity status is reported separately.
 
-Controlled-SWAP cancellation is a separate rule: the adjacent pair must have the same ordered two-target list and identical ordered positive/negative control list, with targets distinct and controls disjoint from both targets. QOpt reports circuit-context proof as Verified only when the entire circuit consists of parameter-free QCI SWAP operations with no classical bits or feature declarations. The current Lean context theorem covers sequences of controlled-SWAP operations only; it does not prove the rewrite in a mixed-gate circuit. A matching pair in a mixed-gate circuit remains a Candidate with context proof Unavailable.
-
-This does not establish arbitrary multi-qubit gate semantics. Parameterized rotations, CZ, mixed-gate controlled two-qubit contexts, measurement, reset, barriers, classical bits, and feature declarations remain outside the verified contexts. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered under arbitrary unitary-only QCI circuit contexts. Candidate generation remains proposal-only. Separately, the QCI E-graph adapter may materialize a new extracted circuit, but it admits a rewrite only when both local and whole-circuit proof statuses are Verified. The adapter never mutates the caller's input circuit.
+This does not establish the individual semantics of every QCI gate: parameterized rotations, CZ, and other multi-qubit gates are not local rewrite patterns in the current catalog, but they may appear in the surrounding unitary context. Measurement, reset, barriers, classical bits, and feature declarations remain outside the verified QCI context bridge. Controlled single-qubit gates are covered only under the identical-control pair precondition above. Controlled-SWAP cancellation is covered under arbitrary unitary-only QCI circuit contexts. Candidate generation remains proposal-only. Separately, the QCI E-graph adapter may materialize a new extracted circuit, but it admits a rewrite only when both local and whole-circuit proof statuses are Verified. The adapter never mutates the caller's input circuit.
 
 Every candidate MUST include:
 - stable rule ID and rule version;
@@ -50,7 +46,7 @@ Only exact operator equality is accepted for the initial rule set. Global-phase 
 
 The initial Rust implementation is in `quosep/qopt`. It validates the complete QCI circuit before scanning. The scanner considers adjacent operation-list entries only, emits candidates in left-to-right order, and never mutates the input.
 
-The shared QProof catalog crate is pinned to QProof source commit `5cd86f3e3318fb7773fdac051e06f915060c7d61`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Single-qubit candidate fingerprints use format v3. Controlled-SWAP cancellation fingerprints use format v4. Both are SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, theorem references, preconditions, and source indices; the single-qubit v3 payload also includes equivalence kind.
+The shared QProof catalog crate is pinned to QProof source commit `3ec839aac53214cc8e818aa6cec03d0d3b8f782a`. Each candidate carries the catalog revision, stable rule ID/version, local theorem reference, selected uncontrolled or controlled circuit-context theorem reference, original source indices, optional source operation IDs, and a replacement sequence with no invented operation IDs. Single-qubit candidate fingerprints use format v3. Controlled-SWAP cancellation fingerprints use format v4. Both are SHA-256 over the full ordered QCI circuit representation plus catalog revision, rule ID/version, theorem references, preconditions, and source indices; the single-qubit v3 payload also includes equivalence kind.
 
 Missing rules, version mismatches, missing theorem references, and non-exact equivalence descriptors are rejected explicitly. The implementation does not accept a candidate based only on a gate-name match. Only the built-in catalog pinned to the audited QProof revision is trusted as local proof evidence; caller-supplied catalogs are marked Unverified even if they copy the same rule IDs and theorem-reference strings.
 
@@ -80,7 +76,7 @@ QOpt v1 applicability is intentionally narrow:
 - both source operations pass QCI validation;
 - the exact rule ID/version is present in the supplied proof catalog.
 
-The context-proof eligibility check is a separate whole-circuit scan. For single-qubit rules it checks the supported one-qubit gate language above. For controlled-SWAP and single-qubit pair rules, it requires a valid unitary-only QCI circuit; arbitrary gate kinds may surround the pair. It does not widen local candidate matching and does not infer support from only the two rewritten operations.
+The context-proof eligibility check is a separate whole-circuit scan. For both single-qubit and controlled-SWAP rules, it requires a valid unitary-only QCI circuit; arbitrary gate kinds, target counts, and valid gate parameters may occur in the surrounding context. It does not widen local candidate matching and does not infer support from only the two rewritten operations.
 
 QOpt MUST NOT commute operations, reorder targets, cross barriers, cross measurement/reset, or infer control-flow equivalence in v1. The controlled-SWAP matcher conservatively requires identical ordered targets even though the mathematical SWAP permutation is symmetric. It MUST NOT match a pattern based only on gate names while ignoring targets, controls, parameters, or operation ordering.
 
@@ -149,7 +145,7 @@ The initial implementation does not provide:
 - global-phase rewrites;
 - rewrites where the adjacent gates have different control predicates;
 - measurement/reset/dynamic-control rewrites;
-- controlled-SWAP cancellation inside mixed-gate circuits;
+
 - arbitrary proof rules not present in the pinned catalog;
 - backend runtime prediction;
 - automatic backend selection or execution.
