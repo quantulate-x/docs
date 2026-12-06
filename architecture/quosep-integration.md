@@ -117,7 +117,7 @@ Arbitrary circuit input is blocked on a separately reviewed, versioned interchan
 | Mathematical theorem authority | QProof (Lean 4) |
 | CLI arguments, workflow sequencing, and user-facing errors | quosep |
 
-Q9x must remain a thin composition layer. It must not add its own gate model, planner, simulator, optimizer, proof checker, or LaTeX renderer.
+Quosep must remain a thin composition layer. It must not add its own gate model, planner, simulator, optimizer, proof checker, or LaTeX renderer.
 
 ## 6. Integration constraints
 
