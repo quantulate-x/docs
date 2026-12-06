@@ -21,14 +21,14 @@ The proposed component boundaries are:
 - `parallel`: bounded in-process execution of independent QSim jobs;
 - `qorchestrator`: Elixir/OTP job lifecycle, bounded scheduling, worker supervision, retry, and cancellation; current v0.1 is single-node, with multi-machine execution deferred.
 
-The initial `quosep` vertical slice composes QCI, QPlanner, QSim, and QReport in-process. See [quosep Integration Workflow](quosep-integration.md). The executable is named `quosep`; its implementation repository is `quosep/cli`.
+The `quosep` CLI composes OpenQASM 3 import/export through `openqasm3-layer` with QCI, QPlanner, QSim, and QReport in-process. The supported file boundary is the QCI 1.0-compatible straight-line OpenQASM 3 subset, not the full language. See [quosep Integration Workflow](quosep-integration.md). The executable is named `quosep`; its implementation repository is `quosep/cli`.
 
 The component repositories now exist as separate GitHub repositories. Empty repositories represent planned boundaries only; they do not imply implemented APIs. Cross-repository dependencies must follow the direction below and the component specifications.
 
 ## 2. Dependency direction
 
 ```text
-OpenQASM 3 source
+OpenQASM 3 source / QCI export
           |
           v
   openqasm3-layer <----> qci
