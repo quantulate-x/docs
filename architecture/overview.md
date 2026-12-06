@@ -11,6 +11,7 @@ Quosep is the current development and integration workspace for the Quantum Deve
 The proposed component boundaries are:
 
 - `qci`: canonical, versioned circuit semantics;
+- `openqasm3-layer`: bidirectional OpenQASM 3 ↔ QCI adapter; the initial implementation accepts only the QCI 1.0-compatible straight-line subset and rejects unsupported language constructs;
 - `qshrink`: failure-preserving circuit reduction;
 - `qproof`: platform-wide Lean 4 formal semantics, reusable invariants, and versioned proof evidence;
 - `qopt`: candidate optimization, e-graphs, and cost models;
@@ -27,10 +28,13 @@ The component repositories now exist as separate GitHub repositories. Empty repo
 ## 2. Dependency direction
 
 ```text
-frontends / generators
+OpenQASM 3 source
           |
           v
-         qci
+  openqasm3-layer <----> qci
+                         ^
+                         |
+                 frontends / generators
       /   |   \
      v    v    v
  qshrink qopt qsim <---- qcuda
@@ -52,7 +56,7 @@ quosep composes user-facing workflows;
 qreport consumes result artifacts.
 ```
 
-All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
+The OpenQASM adapter depends on QCI; QCI does not depend on any frontend or parser. The initial adapter handles the implemented QCI 1.0 straight-line subset (register declarations, supported gates and controls, numeric angle expressions, measurement, reset, and barriers); unsupported OpenQASM constructs are rejected rather than discarded. Its parser is not a full OpenQASM 3 compiler frontend. All components consume the shared IR contract or a documented derived format. The IR must not depend on a backend's private representation. Proof metadata must not change circuit execution semantics. Orchestration must not become a mandatory dependency of local tools.
 
 ## 3. Core architectural contracts
 
