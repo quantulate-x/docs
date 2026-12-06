@@ -179,7 +179,8 @@ A successful result on one family must not be generalized to arbitrary circuits.
 - [x] Connect QOpt proposal generation to the pinned QProof v1 catalog; report stable rule IDs, theorem references, local/context proof statuses, source indices, and fingerprints without applying proposals.
 - [x] Connect QShrink to a caller-owned QSim trajectory oracle; preserve a deterministic measurement predicate and emit minimization status plus reduction trace.
 - [ ] Add explicit external QCUDA registration and hardware-gated integration validation.
-- [ ] Specify the circuit input/interchange format and support arbitrary user circuits.
+- [x] Define and integrate the bounded QCI 1.0-compatible OpenQASM 3 interchange adapter into the `quosep` CLI (`validate --input`, `run --input`, and `export --format openqasm3`).
+- [ ] Expand the accepted OpenQASM language subset as QCI semantics and conformance coverage grow.
 - [ ] Add reusable cross-repository examples and end-to-end workflows.
 - [ ] Stabilize the Rust integration before starting the Python SDK.
 - [x] Establish QOrchestrator as the optional orchestration layer after local quosep workflows established a concrete job lifecycle need.
