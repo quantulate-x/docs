@@ -1,6 +1,6 @@
 # QOpt — Proof-Aware Circuit Optimization Specification
 
-> **Status:** Proof-gated candidate generation and bounded QCI equality saturation are implemented. The pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). Shared-catalog matching and the equality-saturation foundation are covered by QOpt CI; the adapter also records rewrite and per-operation source provenance. The CLI exposes materialization through `quosep optimize apply`.  
+> **Status:** Proof-gated candidate generation, explicit fingerprint-selected application, and bounded QCI equality saturation are implemented. The pinned QProof v1 local identities and arbitrary-width uncontrolled/controlled single-qubit circuit-context theorems passed Lean build and axiom-audit CI in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). QOpt validates selected fingerprints against a fresh candidate-generation pass, rejects overlapping or metadata-destructive selections, and records rewrite and per-operation source provenance. The CLI exposes both explicit selection and automatic materialization through `quosep optimize apply`.  
 > **Authority:** QCI 1.0 defines circuit semantics. QProof owns formal identity proofs. QOpt owns optimization candidate generation and cost reasoning.  
 > **Implementation:** https://github.com/quosep/qopt
 
