@@ -1,6 +1,6 @@
 # QProof — Formal Quantum Gate Semantics and Rewrite Proofs
 
-> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules and controlled-SWAP cancellation are Lean-verified. The controlled-SWAP context extension, Rust catalog formatting/tests, Lean build, and axiom audit all passed together in [run #104](https://github.com/quosep/qproof/actions/runs/47613526402). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
+> **Document status:** Arbitrary-width context proofs for uncontrolled/controlled single-qubit rules and controlled-SWAP cancellation are Lean-verified. The controlled-SWAP Lean build and axiom audit passed in [run #110](https://github.com/quosep/qproof/actions/runs/47614117562); the catalog source revision with explicit `ExactOperator` metadata passed Rust formatting and tests in [run #111](https://github.com/quosep/qproof/actions/runs/47614158381). The accepted axiom set is `propext`, `Classical.choice`, and `Quot.sound`.  
 > **Semantic baseline:** QCI 1.0 gate matrix convention  
 > **Toolchain:** Lean 4.36.0  
 > **Math library:** Mathlib4 commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842  
@@ -98,7 +98,7 @@ The operation-sequence theorem lifts this local identity to any position in a se
 
 The versioned Rust catalog exports `controlled-swap.involution` v1 with `ExactOperator` equivalence and without taking a runtime dependency on QCI. QOpt implements the QCI matcher and checks the same ordered target pair, identical ordered control list (including each control's Boolean polarity), distinct targets, and control/target disjointness. The enclosing QCI circuit must be validated separately for target/control bounds and all other IR invariants. Operation IDs are metadata and are not covered by the quantum-state theorem; consumers must preserve their provenance or reject the rewrite. QOpt currently rejects application when source operation IDs would be discarded.
 
-The Lean declarations, arbitrary-width sequence-context theorem, axiom audit, and Rust catalog formatting/tests passed together in [QProof CI run #104](https://github.com/quosep/qproof/actions/runs/47613526402). Consumer integration into QOpt and QShrink is a separate follow-up; the current QOpt/QShrink catalog pins do not yet include this new rule.
+The Lean declarations, arbitrary-width sequence-context theorem, and axiom audit passed in [QProof CI run #110](https://github.com/quosep/qproof/actions/runs/47614117562). The catalog source revision with explicit `ExactOperator` metadata passed Rust formatting/tests in [run #111](https://github.com/quosep/qproof/actions/runs/47614158381). QOpt consumes this rule for proof-gated candidate generation and equality saturation when the entire circuit is SWAP-only; QShrink exposes it through its opt-in `proof_rewrites` operator and still requires the caller-owned failure oracle to return FAIL before accepting a reduction.
 
 
 ## 3.3 T and Tdg phase semantics
