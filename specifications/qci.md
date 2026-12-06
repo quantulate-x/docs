@@ -801,3 +801,28 @@ These features may be added through versioned extensions. They must not be repre
 | Unknown required semantics | Reject; never silently ignore |
 
 **Core rule:** Every frontend, optimizer, and backend must agree on the same operation meaning. A circuit that parses successfully but has ambiguous or unsupported semantics is not executable IR.
+
+## 22. OpenQASM 3 interchange boundary
+
+The standalone [`quosep/openqasm3-layer`](https://github.com/quosep/openqasm3-layer) component is the external OpenQASM 3 adapter. It depends on QCI; QCI itself MUST NOT depend on the OpenQASM parser or frontend.
+
+The initial adapter implements a deliberately bounded, QCI 1.0-compatible straight-line subset:
+
+- `OPENQASM 3.0` and `include "stdgates.inc"`;
+- scalar and fixed-size `qubit` / `bit` declarations;
+- the canonical QCI gate set, including `ctrl @` and `negctrl @` modifiers and the `cx` alias normalized to controlled-X;
+- finite, compile-time numeric angle expressions;
+- measurement assignment, reset, and barriers.
+
+The adapter MUST reject dynamic control flow, symbolic/runtime parameters, custom gate definitions, timing/pulse instructions, unsupported includes, and any other statement not represented by the current QCI Rust model. It MUST NOT silently drop or approximate such constructs. This subset is not a claim of complete OpenQASM 3 language support.
+
+QCI-to-OpenQASM export emits a canonical `q` quantum register and `c` classical register, preserving operation order, target order, controls, parameter values, measurements, resets, and barriers. QCI operation IDs are diagnostic metadata and are not represented in this OpenQASM subset. Non-empty QCI feature metadata is rejected by the initial exporter because the subset has no lossless representation for it.
+
+The adapter MUST keep the following semantic boundaries explicit:
+
+- QCI qubit and classical-bit indices map to zero-based OpenQASM register indices.
+- QCI rotation parameters are radians; OpenQASM numeric angle expressions are evaluated to finite binary64 radians before entering QCI.
+- QCI's all-zero quantum and classical initial state assumptions must be compatible with the imported program.
+- OpenQASM constructs outside the supported subset are errors, not ignored syntax.
+
+Round-trip tests MUST compare the resulting QCI structures and validate gate/control operand ordering. Parser acceptance alone is not evidence of semantic equivalence.
