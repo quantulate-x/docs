@@ -1,8 +1,8 @@
 # QShrink — Quantum Circuit Shrinking Specification
 
-> **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration CI-verified  
+> **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration, including controlled-SWAP cancellation, CI-verified in [QProof run #104](https://github.com/quosep/qproof/actions/runs/47613526402) and [QShrink CI](https://github.com/quosep/qshrink/actions/runs/47613958028).  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP, opt-in QProof-backed exact-equivalence rewrites, and opt-in output-directed causal-cone analysis/candidate reduction are implemented. Causal-cone candidates remain subject to QCI validation and the caller-owned FailureOracle; see [QShrink CI](https://github.com/quosep/qshrink/actions).nchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quosep/qshrink/actions/runs/47481212100); broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP, opt-in QProof-backed exact-equivalence rewrites, and opt-in output-directed causal-cone analysis/candidate reduction are implemented for the supported QCI 1.0 straight-line core. Causal-cone candidates remain subject to QCI validation and the caller-owned FailureOracle.
 
 ## 1. Purpose
 
