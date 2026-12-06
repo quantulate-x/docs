@@ -2,7 +2,7 @@
 
 > **Status:** MVP contract v0.4; opt-in QProof-backed reduction integration CI-verified  
 > **Authority:** Subordinate to [Platform Direction](../vision/platform-direction.md), [Platform Architecture](../architecture/overview.md), and [QCI](../specifications/qci.md).  
-> **Implementation status:** Synchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quosep/qshrink/actions/runs/47481212100); broader reduction families remain deferred.
+> **Implementation status:** Synchronous Rust MVP, opt-in QProof-backed exact-equivalence rewrites, and opt-in output-directed causal-cone analysis/candidate reduction are implemented. Causal-cone candidates remain subject to QCI validation and the caller-owned FailureOracle; see [QShrink CI](https://github.com/quosep/qshrink/actions).nchronous Rust MVP and opt-in QProof-backed exact-equivalence rewrites are implemented and CI-verified in [run 47481212100](https://github.com/quosep/qshrink/actions/runs/47481212100); broader reduction families remain deferred.
 
 ## 1. Purpose
 
@@ -44,16 +44,27 @@ The planned reduction families are:
 4. **Parameter simplification:** move numeric parameters toward a declared set of simpler values.
 5. **Operand simplification:** simplify controls only when the resulting candidate remains structurally valid.
 
-Operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. An optional QProof-backed semantic rewrite family is now implemented for the currently verified subset. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Subgraph/causal-cone reduction, parameter simplification, and broader operand rewrites are deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
+Operation deletion, contiguous-range search, and unused-qubit removal are in the initial MVP. An optional QProof-backed semantic rewrite family is implemented for the currently verified subset. Output-directed causal-cone analysis and an opt-in causal-cone candidate reduction pass are also implemented for the supported QCI 1.0 straight-line core; this is a conservative pre-pass, not a replacement for the ordinary shrink operators or the FailureOracle. The current QCI core has no structured `if` operation or condition-expression model, so block deletion and output/condition reduction are not MVP features. Parameter simplification and broader operand rewrites remain deferred. Every proposed candidate is checked with QCI validation before the oracle is called.
 
 Every candidate generator must be deterministic under a fixed request configuration and declare its preconditions. The shrinker validates every generated candidate before invoking the oracle.
 
-### 3.1 Causal-cone reduction
+### 3.1 Causal-cone analysis and candidate reduction
 
-Causal-cone analysis may identify operations and qubits that cannot influence a selected observable or output. It is an optional optimization, not an unconditional deletion rule.
+The implementation exposes `analyze_causal_cone` and `shrink_with_causal_cone`. The caller must explicitly select observable final quantum wires and/or classical result bits through `CausalConeOutputs`; the analyzer does not infer the program's output contract.
 
-It is sound only when the requested output contract, measurement dependencies, classical control, reset semantics, and selected observables are represented completely enough to justify the dependency analysis. If the analysis cannot establish this, it must not remove the candidate region on causal-cone grounds.
+For the currently supported QCI 1.0 straight-line core, the backward analysis:
 
+- follows gate target and control dependencies;
+- connects live classical outputs to their measurement operations and measured quantum wires;
+- treats reset as a dependency boundary because the post-reset state is independent of the incoming quantum state;
+- retains barriers that touch live wires, treating an empty barrier operand list as referring to every declared qubit;
+- returns the entire circuit with `complete = false` when required or optional feature metadata is present, because those feature semantics are outside the analyzer's model.
+
+The returned `CausalCone` contains sorted operation, qubit, and classical-bit indices. Its `complete` flag means only that this implementation encountered no declared unsupported feature within its modeled QCI subset; it is **not** a QProof theorem, a proof of equivalence, or a guarantee that the caller's failure predicate is preserved. `reduced_circuit` preserves register sizes and indices and merely constructs a candidate.
+
+`shrink_with_causal_cone` evaluates the original circuit first, proposes the cone-reduced candidate, and accepts it only when the same caller-owned FailureOracle returns `FAIL`. `PASS` rejects that pre-pass candidate and continues ordinary shrinking from the original circuit. An unresolved `INCONCLUSIVE` stops the run conservatively as incomplete. QCI structural validation still precedes oracle evaluation. The normal final atomic-minimality check remains responsible for the reported 1-minimality guarantee; causal-cone pre-reduction does not expand the atomic neighborhood used by that guarantee.
+
+The analysis is not currently modeled for feature-declared circuits or dynamic classical control. Callers must supply a correct output contract. FailureOracle re-evaluation is mandatory even when `complete` is true. Measurement/reset/barrier handling here is dependency analysis only and must not be confused with formal semantic verification.
 
 ### 3.2 Proof-aware semantic rewrite reduction
 
@@ -81,7 +92,7 @@ The completion guarantee is:
 
 **1-minimal relative to the enabled atomic reduction operators and the supplied oracle.**
 
-The atomic neighborhood consists of (a) deleting any one operation, (b) removing any one currently unreferenced qubit, and (c) when `proof_rewrites` is enabled and the circuit is in the supported QProof context, applying any one applicable proof-backed adjacent-pair rewrite. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final atomic verification pass. Before reporting 1-minimality, QShrink MUST check every enabled atomic candidate from the final circuit, including proof-backed rewrite candidates when that operator is enabled. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
+The atomic neighborhood consists of (a) deleting any one operation, (b) removing any one currently unreferenced qubit, and (c) when `proof_rewrites` is enabled and the circuit is in the supported QProof context, applying any one applicable proof-backed adjacent-pair rewrite. The optional causal-cone pass is a pre-reduction candidate generator, not an additional atomic neighbor; a completed result still requires the full final atomic verification pass described here. Contiguous-range deletion is only a search strategy that composes operation deletions; it does not weaken or replace the final atomic verification pass. Before reporting 1-minimality, QShrink MUST check every enabled atomic candidate from the final circuit, including proof-backed rewrite candidates when that operator is enabled. If any such candidate returns INCONCLUSIVE after the configured retry policy, the result MUST be incomplete, not 1-minimal. This does not imply:
 - globally minimum gate count or qubit count;
 - minimum under reduction operators that were disabled or not implemented;
 - minimum under a different oracle, retry policy, or execution environment;
