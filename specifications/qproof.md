@@ -73,6 +73,19 @@ The next layer formalizes QCI positive and negative controls as Boolean predicat
 
 Rule-specific arbitrary-width controlled-context theorems are now provided for all six v1 rewrite rules. The pair being rewritten must share the same target and identical ordered control predicates. Arbitrary supported controlled or uncontrolled operations may appear before and after the pair. The S/Sdg rule covers both orders. These six theorem declarations are included in `QProof/AxiomAudit.lean` and passed Lean build plus the explicit axiom policy in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844).
 
+
+## 3.2 QCI two-qubit reference semantics
+
+`QProof/MultiQubit.lean` adds an arbitrary-width computational-basis semantics for the two native QCI 1.0 two-qubit gates:
+
+- **CZ:** multiplies the amplitude by `-1` exactly when both target bits are one, matching the QCI `|11⟩` phase convention.
+- **SWAP:** exchanges the two target coordinates in the basis assignment, preserving the corresponding amplitudes.
+
+The model uses `Fin n` positions and requires distinct targets for SWAP. It proves the basis-coordinate swap is an involution and proves that both CZ and SWAP are self-inverse on arbitrary `QubitState n` states. The combined `QciTwoQubitGate` interface exposes this verified behavior without changing the existing single-qubit rewrite catalog.
+
+The QCI Rust catalog test now checks that `Gate::Cz` and `Gate::Swap` have two targets, preserve target order in valid circuits, and map to the corresponding Lean constructors. This is a source-level mapping fixture, not yet a complete proof that the Rust implementation refines the Lean model. Controlled two-qubit variants, a general tensor-product operator API, and context-lifted two-qubit rewrite rules remain out of scope. The Lean build and axiom audit for this extension are pending in [CI run #83](https://github.com/quosep/qproof/actions/runs/47598281705).
+
+
 ## 4. Versioned rewrite rules
 
 The Lean-side catalog is mirrored by the runtime-free Rust crate `quosep-qproof-catalog` in the same repository. The Rust export contains the stable IDs, versions, equivalence kinds, ordered input patterns, replacement symbols, theorem references, and human-readable preconditions. It is the shared consumer-facing source for QOpt and QShrink; consumers MUST NOT maintain independent copies of the rule table. The Rust crate does not link Lean or Mathlib. Its CI checks that exported theorem references name declarations in `QProof/Rules.lean`, while the separate Lean CI job kernel-checks the declarations and runs the axiom audit.
@@ -105,13 +118,13 @@ Initial rule identifiers are:
 The first implementation does not claim proofs for:
 
 - T/Tdg or arbitrary-angle rotations;
-- multi-qubit gate operators such as CZ/SWAP, or a general tensor-product matrix API;
+- a general tensor-product matrix API, controlled two-qubit gates, or arbitrary multi-qubit operator composition;
 - measurement, reset, noise, or dynamic classical control;
 - equivalence of arbitrary QCI circuits;
 - optimizer completeness or optimality;
 - correctness of QSim, QCUDA, or hardware implementations.
 
-These require additional semantic definitions and proof obligations. The verified arbitrary-width context theorems cover parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg, either uncontrolled or controlled by target-disjoint positive/negative predicates. They do not establish semantics for multi-qubit gate operators.
+These require additional semantic definitions and proof obligations. The verified arbitrary-width context theorems cover parameter-free single-qubit gates from I/X/Y/Z/H/S/Sdg, either uncontrolled or controlled by target-disjoint positive/negative predicates. They do not establish semantics for controlled two-qubit gates or a general multi-qubit operator algebra.
 
 ## 6. Trusted computing base and proof policy
 
