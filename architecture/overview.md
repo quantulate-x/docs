@@ -73,6 +73,8 @@ The shrinker receives a caller-owned failure predicate. It does not assume every
 
 A shrink result must include the original and reduced circuit identities, oracle outcome, attempted reductions, budget/termination state, and the exact minimization guarantee. A completed 1-minimal result is minimal only relative to the configured reduction operators and oracle.
 
+QShrink also provides an opt-in output-directed causal-cone pre-pass for the modeled QCI 1.0 straight-line core. It follows gate/control, measurement, reset, and barrier dependencies for caller-selected quantum/classical outputs. Feature-declared circuits conservatively fall back to the full circuit and mark the analysis incomplete. A cone is a candidate dependency slice, not a formal equivalence proof: QShrink accepts its reduced candidate only when the caller-owned FailureOracle still returns FAIL. This pre-pass does not change the atomic neighborhood used for the final 1-minimality guarantee.
+
 ### 3.3 Shared formal verification foundation
 
 QProof is a platform-wide foundation, not an implementation dependency owned by QOpt. QCI, QOpt, QShrink, QSim/QCUDA, QPlanner, and QOrchestrator may consume formal definitions or theorem evidence when their contracts have a suitable mathematical model. Consumers must preserve QCI version, proof revision, theorem/rule identity, preconditions, and the exact property being claimed. No Rust component needs a Lean runtime dependency merely to use reviewed evidence.
